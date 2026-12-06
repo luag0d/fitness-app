@@ -1,0 +1,17 @@
+# Betriebssystem und Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Node (nur für Tests, keine Abhängigkeiten)
+node_modules/
+
+# Exporte und Mitschnitte nie ins Repo: das sind Gesundheitsdaten
+*.whoop.json
+*.whoop.json.gz
+exports/
+captures/
+
+# Lokale Claude-Einstellungen
+.claude/settings.local.json
