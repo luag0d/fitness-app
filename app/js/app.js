@@ -5,7 +5,7 @@ import {
 } from './store.js';
 import { createExport, verifyExport, shareFile } from './export.js';
 
-export const APP_VERSION = '0.1.0';
+export const APP_VERSION = '0.2.0';
 
 const $ = (id) => document.getElementById(id);
 
@@ -42,6 +42,18 @@ function formatDate(iso) {
   return iso ? new Date(iso).toLocaleString('de-DE') : '–';
 }
 
+/** Share of transfer, storing, acknowledging and gaps in the total download time. */
+function formatTiming(timing, durationMs) {
+  if (!timing || !durationMs) return '–';
+  const share = (ms) => `${Math.round((ms / durationMs) * 100)} %`;
+  return [
+    `Übertragung ${share(timing.transferMs)}`,
+    `Speichern ${share(timing.flushMs)}`,
+    `Quittung ${share(timing.ackMs)} (Ø ${timing.avgAckMs ?? '–'} ms)`,
+    `Lücken ${share(timing.gapMs)}`,
+  ].join(' · ');
+}
+
 const CLOCK_TEXT = {
   ok: 'plausibel',
   'zu-alt': 'veraltet: Uhrzeit vermutlich verloren',
@@ -70,8 +82,10 @@ function render() {
   if (report) {
     const c = report.connection;
     setText('f-device', c.deviceName ?? '–');
-    setText('f-battery', c.batteryPercent != null || c.standardBatteryPercent != null
-      ? `${c.batteryPercent ?? '–'} % (Protokoll) · ${c.standardBatteryPercent ?? '–'} % (Standard)`
+    // The standard battery channel (0x2A19) reported 10 % at 99.7 % real charge in the
+    // Phase 1 test, so only the protocol value counts; the other is shown for comparison.
+    setText('f-battery', c.batteryPercent != null
+      ? `${c.batteryPercent} %${c.standardBatteryPercent != null ? ` (Standard-Kanal: ${c.standardBatteryPercent} %, unzuverlässig)` : ''}`
       : '–');
     setText('f-connect-time', c.totalConnectMs != null
       ? `${formatDuration(c.totalConnectMs)} gesamt, GATT ${c.gattConnectMs} ms`
@@ -90,10 +104,13 @@ function render() {
     setText('f-records', String(download.historicalRecords));
     setText('f-span', download.firstRecord ? `${formatDate(download.firstRecord)} – ${formatDate(download.lastRecord)}` : '–');
     setText('f-bytes', `${formatBytes(download.bytes)} · ${formatBytes(download.bytesPerSecond)}/s`);
-    setText('f-projection', download.projection
-      ? `1 Tag ≈ ${formatDuration(download.projection.syncSecondsPerDay * 1000)} Sync, ${formatBytes(download.projection.bytesPerDay)}`
+    const p = download.projection;
+    setText('f-projection', p
+      ? `1 Tag ≈ ${formatDuration(p.syncSecondsPerDay * 1000)} Sync, ${formatBytes(p.bytesPerDay)} (${p.recordsPerSecond} Datensätze/s)`
       : '–');
+    setText('f-timing', formatTiming(download.timing, download.durationMs));
     setText('f-clock', download.clock ? CLOCK_TEXT[download.clock] : '–', download.clock && download.clock !== 'ok');
+    setText('f-wakelock', download.wakeLock ?? '–');
   }
 }
 
