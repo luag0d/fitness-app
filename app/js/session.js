@@ -107,6 +107,10 @@ export class TestSession extends EventTarget {
       lastRecordUnix: null,
       firstDataAt: null,
       historyEnds: [],
+      // Per-block timings in ms relative to t0, to find where the time goes.
+      t0: performance.now(),
+      currentBlock: null,
+      blockTimings: [],
       wakeLock: null,
       ackChain: Promise.resolve(),
     };
@@ -138,6 +142,7 @@ export class TestSession extends EventTarget {
       downloads: this.downloads,
       current: this.download ? summarize(this.download, Date.now()) : null,
       buffer: this.buffer ? { written: this.buffer.written, writtenBytes: this.buffer.writtenBytes } : null,
+      reassembler: Object.fromEntries([...this.reassemblers].map(([name, r]) => [name, { ...r.stats }])),
     };
   }
 
@@ -234,6 +239,7 @@ export class TestSession extends EventTarget {
     if (download) {
       download.notifications++;
       download.bytes += bytes.byteLength;
+      if (download.currentBlock) download.currentBlock.bytes += bytes.byteLength;
     }
     this.reassemblers.get(name)?.push(bytes);
   }
@@ -256,6 +262,7 @@ export class TestSession extends EventTarget {
     const header = parseHistoricalHeader(frame);
     if (header) {
       download.historicalRecords++;
+      if (download.currentBlock) download.currentBlock.records++;
       download.firstRecordUnix ??= header.unix;
       download.lastRecordUnix = header.unix;
       download.recordVersion ??= header.version;
@@ -267,11 +274,20 @@ export class TestSession extends EventTarget {
 
     switch (metaType(frame)) {
       case MetaType.HISTORY_START:
+        download.currentBlock = {
+          block: download.block, startAt: elapsed(download), endAt: null, records: 0, bytes: 0,
+        };
         this.log(`Block ${download.block}: Start`);
         break;
-      case MetaType.HISTORY_END:
-        download.ackChain = download.ackChain.then(() => this.#onHistoryEnd(download, frame));
+      case MetaType.HISTORY_END: {
+        const timing = download.currentBlock ?? {
+          block: download.block, startAt: null, endAt: null, records: 0, bytes: 0,
+        };
+        timing.endAt = elapsed(download);
+        download.currentBlock = null;
+        download.ackChain = download.ackChain.then(() => this.#onHistoryEnd(download, frame, timing));
         break;
+      }
       case MetaType.HISTORY_COMPLETE:
         download.ackChain = download.ackChain.then(() => this.#finishDownload('fertig'));
         break;
@@ -280,8 +296,9 @@ export class TestSession extends EventTarget {
     }
   }
 
-  async #onHistoryEnd(download, frame) {
+  async #onHistoryEnd(download, frame, timing) {
     if (this.download !== download) return;
+    download.blockTimings.push(timing);
     let end;
     try {
       end = parseHistoryEnd(frame);
@@ -295,12 +312,14 @@ export class TestSession extends EventTarget {
     this.log(`Block ${download.block}: Ende (${formatUnix(end.unix)}, Trim ${end.trim}), ${download.historicalRecords} Datensätze bisher`);
 
     if (download.mode === 'probe') {
+      timing.doneAt = timing.endAt;
       this.probeSucceeded = true;
       await this.#finishDownload('probe-fertig', { sendAbort: true });
       return;
     }
 
     // Full mode: commit everything received so far, only then let the strap free the block.
+    const flushStart = elapsed(download);
     try {
       await this.buffer.flush();
     } catch (error) {
@@ -309,7 +328,11 @@ export class TestSession extends EventTarget {
       return;
     }
     if (this.download !== download) return;
+    const ackStart = elapsed(download);
+    timing.flushMs = ackStart - flushStart;
     await this.#send(Command.HISTORICAL_DATA_RESULT, historyAckPayload(end.ackData), { withResponse: true });
+    timing.doneAt = elapsed(download);
+    timing.ackMs = timing.doneAt - ackStart;
     download.acksSent++;
     download.block++;
     this.#changed();
@@ -423,13 +446,8 @@ export function summarize(download, at) {
     ? download.lastRecordUnix - download.firstRecordUnix
     : null;
   const seconds = durationMs / 1000;
-  const projection = spanSeconds && spanSeconds > 0 && seconds > 0
-    ? {
-      // How long one recorded day would take to transfer, and how big it is.
-      syncSecondsPerDay: Math.round((seconds / spanSeconds) * 86_400),
-      bytesPerDay: Math.round((download.bytes / spanSeconds) * 86_400),
-    }
-    : null;
+  const timing = summarizeBlockTimings(download.blockTimings ?? []);
+  const projection = projectDay(timing, download.historicalRecords, spanSeconds);
   const newest = download.lastRecordUnix ?? download.historyEnds.at(-1)?.unix ?? null;
   return {
     mode: download.mode,
@@ -451,8 +469,94 @@ export function summarize(download, at) {
     historyEnds: download.historyEnds.slice(-20),
     clock: newest !== null ? clockPlausibility(newest, Math.floor(at / 1000)) : null,
     projection,
+    timing,
     wakeLock: download.wakeLockStatus,
   };
+}
+
+const sum = (values) => values.reduce((total, value) => total + value, 0);
+const round = (value) => Math.round(value);
+
+/**
+ * Where the time of a download goes, per phase:
+ * transfer (HISTORY_START → HISTORY_END), flush (IndexedDB commit),
+ * ack (confirmed write) and gap (ack done → next HISTORY_START).
+ * Blocks containing records are summed separately as the basis for the projection.
+ * @param {Array<{block: number, startAt: number|null, endAt: number|null, doneAt?: number,
+ *   flushMs?: number, ackMs?: number, records: number, bytes: number}>} timings
+ */
+export function summarizeBlockTimings(timings) {
+  if (timings.length === 0) return null;
+  const transfer = [];
+  const gaps = [];
+  let dataMs = 0;
+  let dataRecords = 0;
+  let dataBytes = 0;
+  timings.forEach((t, i) => {
+    if (t.startAt !== null && t.endAt !== null) transfer.push(t.endAt - t.startAt);
+    const next = timings[i + 1];
+    if (next?.startAt != null && t.doneAt != null) gaps.push(next.startAt - t.doneAt);
+    if (t.records > 0 && t.startAt !== null) {
+      // A block's cycle runs until the next block starts, so gaps are included.
+      const cycleEnd = next?.startAt ?? t.doneAt ?? t.endAt;
+      if (cycleEnd != null) {
+        dataMs += cycleEnd - t.startAt;
+        dataRecords += t.records;
+        dataBytes += t.bytes;
+      }
+    }
+  });
+  const flush = timings.map((t) => t.flushMs).filter((v) => v != null);
+  const ack = timings.map((t) => t.ackMs).filter((v) => v != null);
+  return {
+    blocks: timings.length,
+    transferMs: round(sum(transfer)),
+    flushMs: round(sum(flush)),
+    ackMs: round(sum(ack)),
+    gapMs: round(sum(gaps)),
+    avgTransferMs: transfer.length ? round(sum(transfer) / transfer.length) : null,
+    avgFlushMs: flush.length ? round(sum(flush) / flush.length) : null,
+    avgAckMs: ack.length ? round(sum(ack) / ack.length) : null,
+    avgGapMs: gaps.length ? round(sum(gaps) / gaps.length) : null,
+    dataBlocks: { ms: round(dataMs), records: dataRecords, bytes: dataBytes },
+    // The last blocks raw, rounded, for closer analysis.
+    recent: timings.slice(-30).map((t) => ({
+      block: t.block,
+      transferMs: t.startAt !== null && t.endAt !== null ? round(t.endAt - t.startAt) : null,
+      flushMs: t.flushMs != null ? round(t.flushMs) : null,
+      ackMs: t.ackMs != null ? round(t.ackMs) : null,
+      records: t.records,
+      bytes: t.bytes,
+    })),
+  };
+}
+
+/**
+ * Project the sync of one recorded day from the record rate of data blocks.
+ * Blocks with only firmware logs are left out, they would distort the rate.
+ * @param {ReturnType<typeof summarizeBlockTimings>} timing
+ * @param {number} records all historical records of the download
+ * @param {number|null} spanSeconds recorded time covered by those records
+ */
+export function projectDay(timing, records, spanSeconds) {
+  const data = timing?.dataBlocks;
+  if (!data || data.records === 0 || data.ms <= 0) return null;
+  const recordsPerSecond = data.records / (data.ms / 1000);
+  const bytesPerRecord = data.bytes / data.records;
+  // Records per recorded second; ~1 at 1 Hz. Measured only over a meaningful span.
+  const recordsPerRecordedSecond = spanSeconds && spanSeconds >= 60 ? records / (spanSeconds + 1) : 1;
+  const recordsPerDay = 86_400 * recordsPerRecordedSecond;
+  return {
+    recordsPerSecond: Math.round(recordsPerSecond * 10) / 10,
+    bytesPerRecord: Math.round(bytesPerRecord),
+    recordsPerRecordedSecond: Math.round(recordsPerRecordedSecond * 100) / 100,
+    syncSecondsPerDay: Math.round(recordsPerDay / recordsPerSecond),
+    bytesPerDay: Math.round(recordsPerDay * bytesPerRecord),
+  };
+}
+
+function elapsed(download) {
+  return performance.now() - download.t0;
 }
 
 function formatUnix(unix) {
