@@ -17,7 +17,7 @@ app/                 die Web-App, wird 1:1 auf GitHub Pages veröffentlicht
   js/export.js       Export als NDJSON (gzip)
   js/protocol/       Frames, CRC, Fragmente, Befehle, Metadata
 tests/               Tests mit node:test
-docs/                Protokoll, Testanleitung, Berechnungsgrundlagen, Deployment-Checkliste
+docs/                Protokoll, Testanleitung, Berechnungsgrundlagen, Mockup, Deployment-Checkliste
 ```
 
 Kein Build-Schritt, keine Abhängigkeiten. Node wird nur für die Tests gebraucht.
@@ -47,4 +47,5 @@ Deployments löst ausschließlich der Mensch aus, siehe [docs/deployment-checkli
 - [docs/protokoll.md](docs/protokoll.md): Bluetooth-Protokoll des WHOOP 4.0, soweit bekannt
 - [docs/phase-1-verbindungstest.md](docs/phase-1-verbindungstest.md): Testanleitung und Vorlage für die Ergebnisse
 - [docs/berechnungsgrundlagen.md](docs/berechnungsgrundlagen.md): welche Werte die App berechnet, wissenschaftliche Grundlage und Richtwerte
+- [docs/mockup.html](docs/mockup.html): Entwurf der Oberfläche mit Beispielwerten, im Browser zu öffnen
 - [docs/deployment-checkliste.md](docs/deployment-checkliste.md): Ablauf für GitHub Pages
