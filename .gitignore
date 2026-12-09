@@ -17,6 +17,7 @@ DerivedData/
 
 # Exporte und Mitschnitte nie ins Repo: das sind Gesundheitsdaten
 whoop-export-*
+fitness-export-*
 exports/
 captures/
 
