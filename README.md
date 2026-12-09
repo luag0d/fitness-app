@@ -3,7 +3,7 @@
 App, die die Daten eines WHOOP 4.0 per Bluetooth abholt und auf dem iPhone auswertet. Kein Server, keine Cloud: Die Daten bleiben auf dem iPhone.
 
 Aktueller Stand:
-- **Native iOS-App** (`ios/`), Schritt 4: Sync im Hintergrund (Version 0.4.0, noch im Test). Sie bleibt von selbst mit dem Armband verbunden und lädt bei jeder Gelegenheit, auch bei gesperrtem iPhone. Jeder Block wird erst in SQLite gespeichert und dann quittiert. Probe, Voll-Download von Hand und Export über das Teilen-Menü gibt es weiterhin. Build in GitHub Actions, Installation per iloader. Die Auswertung folgt.
+- **Native iOS-App** (`ios/`), Schritt 4: Sync im Hintergrund (Version 0.4.1, noch im Test). Sie bleibt von selbst mit dem Armband verbunden und lädt im Hintergrund alle 15 Minuten, auch bei gesperrtem iPhone. Jeder Block wird erst in SQLite gespeichert und dann quittiert. Probe, Voll-Download von Hand und Export über das Teilen-Menü gibt es weiterhin. Build in GitHub Actions, Installation per iloader. Die Auswertung folgt.
 - **Web-App für Bluefy** (`app/`), Phase 1 – Verbindungstest. Sie kann koppeln, den Akku lesen, den Handshake fahren und einen Probe- oder Voll-Download ausführen. Sie bleibt nur, bis die native App im Vordergrund synchronisiert.
 
 ## Aufbau
