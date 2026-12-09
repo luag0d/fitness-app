@@ -31,7 +31,12 @@ public struct SessionReport: Codable, Equatable, Sendable {
     public var id: String
     public var appVersion: String
     public var connection: ConnectionInfo
+    /// The most recent finished downloads (at most `SyncSession.keptDownloads`).
     public var downloads: [DownloadSummary]
+    /// All finished downloads of this connection; nil in reports from before step 4.
+    public var downloadsTotal: Int?
+    /// Records of all finished full downloads of this connection; nil in reports from before step 4.
+    public var recordsTotal: Int?
     public var current: DownloadSummary?
     public var storage: StorageCounts
     public var reassembler: [String: ReassemblerStats]

@@ -125,6 +125,63 @@ struct SyncSessionTests {
         #expect(band.sent.last == .abortHistoricalTransmits)
     }
 
+    @Test("Mehrere Downloads auf einer Verbindung ohne zweiten Handshake, mit Anlass im Bericht")
+    func severalDownloadsOneHandshake() async throws {
+        let (session, band, _) = makeSession(blocks: [records(from: 1_765_000_000, count: 10)])
+        try await session.prepare()
+        try await session.startDownload(.full, trigger: .connected)
+        #expect(await waitForFinish(session) == .completed)
+        try await session.startDownload(.full, trigger: .bandActivity)
+        #expect(await waitForFinish(session) == .completed)
+
+        #expect(band.sent.filter { $0 == .getHelloHarvard }.count == 1)
+        let report = await session.report()
+        #expect(report.downloads.map(\.trigger) == [.connected, .bandActivity])
+        #expect(report.downloadsTotal == 2)
+        #expect(report.recordsTotal == 10)
+    }
+
+    @Test("Der Bericht behält nur die letzten Downloads, zählt aber alle")
+    func reportKeepsRecentDownloads() async throws {
+        let (session, _, _) = makeSession(blocks: [])
+        try await session.prepare()
+        for _ in 0...SyncSession.keptDownloads {
+            try await session.startDownload(.full, trigger: .backgroundRefresh)
+            #expect(await waitForFinish(session) == .completed)
+        }
+        let report = await session.report()
+        #expect(report.downloads.count == SyncSession.keptDownloads)
+        #expect(report.downloadsTotal == SyncSession.keptDownloads + 1)
+    }
+
+    @Test("Pakete außerhalb eines Downloads melden Aktivität, höchstens einmal pro Intervall")
+    func bandActivityOutsideDownload() async throws {
+        let (session, _, store) = makeSession(blocks: [])
+        try await session.prepare()
+        let counter = Task { await countActivity(session) }
+        let event = Frame.build(type: PacketType.event.rawValue, seq: 0, cmd: 0, payload: [0x01])
+        session.receive(.event, event)
+        session.receive(.event, event)
+        try await Task.sleep(for: .milliseconds(100))
+        counter.cancel()
+        #expect(await counter.value == 1)
+        try await session.flush()
+        #expect(await store.count >= 2)
+    }
+
+    @Test("Während eines Downloads gibt es keine Aktivitätsmeldung")
+    func noBandActivityDuringDownload() async throws {
+        let (session, _, _) = makeSession(blocks: [records(from: 1_765_000_000, count: 5)], behaviour: .silent)
+        try await session.prepare()
+        try await session.startDownload(.full)
+        let counter = Task { await countActivity(session) }
+        session.receive(.event, Frame.build(type: PacketType.event.rawValue, seq: 0, cmd: 0, payload: [0x01]))
+        try await Task.sleep(for: .milliseconds(100))
+        counter.cancel()
+        #expect(await counter.value == 0)
+        await session.abortDownload()
+    }
+
     @Test("Der Bericht lässt sich als JSON kodieren und wieder lesen")
     func reportRoundTrip() async throws {
         let (session, _, store) = makeSession(blocks: [records(from: 1_765_000_000, count: 10)])
@@ -138,4 +195,13 @@ struct SyncSessionTests {
         #expect(decoded.connection.responses == report.connection.responses)
         #expect(await !store.sessions.isEmpty)
     }
+}
+
+/// Counts `bandActivity` events until the task is cancelled.
+func countActivity(_ session: SyncSession) async -> Int {
+    var count = 0
+    for await event in session.events {
+        if case .bandActivity = event { count += 1 }
+    }
+    return count
 }

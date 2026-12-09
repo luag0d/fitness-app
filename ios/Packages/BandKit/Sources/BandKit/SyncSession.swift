@@ -10,6 +10,9 @@ public enum SessionEvent: Sendable {
     case log(String)
     case changed
     case downloadFinished(EndReason)
+    /// A packet arrived outside a download while the session is ready, at most once per
+    /// `SyncConfig.activityInterval`. In the background this is a chance to sync.
+    case bandActivity
 }
 
 public enum SyncError: Error, Equatable, Sendable {
@@ -24,14 +27,17 @@ public struct SyncConfig: Sendable {
     public var probeIdleTimeout: Duration
     public var fullIdleTimeout: Duration
     public var flushInterval: Duration
+    /// Minimum distance between two `SessionEvent.bandActivity`.
+    public var activityInterval: Duration
 
     public init(responseTimeout: Duration, settleBeforeDownload: Duration, probeIdleTimeout: Duration,
-                fullIdleTimeout: Duration, flushInterval: Duration) {
+                fullIdleTimeout: Duration, flushInterval: Duration, activityInterval: Duration = .seconds(60)) {
         self.responseTimeout = responseTimeout
         self.settleBeforeDownload = settleBeforeDownload
         self.probeIdleTimeout = probeIdleTimeout
         self.fullIdleTimeout = fullIdleTimeout
         self.flushInterval = flushInterval
+        self.activityInterval = activityInterval
     }
 
     public static let standard = SyncConfig(
@@ -44,6 +50,9 @@ public struct SyncConfig: Sendable {
 }
 
 public actor SyncSession {
+    /// Finished downloads kept in the report. A connection can last for days with many downloads.
+    public static let keptDownloads = 50
+
     public nonisolated let id: String
     /// Log lines and state changes for the UI. Single consumer.
     public nonisolated let events: AsyncStream<SessionEvent>
@@ -79,6 +88,9 @@ public actor SyncSession {
     private var download: DownloadState?
     private var nextDownloadID = 0
     private var downloads: [DownloadSummary] = []
+    private var downloadsTotal = 0
+    private var recordsTotal = 0
+    private var lastActivityAt: ContinuousClock.Instant?
     private var pending: [RawNotification] = []
     private var written = 0
     private var writtenBytes = 0
@@ -136,12 +148,13 @@ public actor SyncSession {
     }
 
     /// Probe never acknowledges; full stores every block before acknowledging it.
-    public func startDownload(_ mode: DownloadMode) async throws {
+    /// Any number of downloads can run one after another on the same connection.
+    public func startDownload(_ mode: DownloadMode, trigger: SyncTrigger = .manual) async throws {
         guard ready, connected else { throw SyncError.notReady }
         guard download == nil else { throw SyncError.downloadRunning }
         nextDownloadID += 1
-        download = DownloadState(id: nextDownloadID, mode: mode, startedAt: Date(), t0: clock.now)
-        log("\(mode == .probe ? "Probe" : "Voll")-Download startet")
+        download = DownloadState(id: nextDownloadID, mode: mode, trigger: trigger, startedAt: Date(), t0: clock.now)
+        log("\(mode == .probe ? "Probe" : "Voll")-Download startet (Anlass: \(trigger.rawValue))")
         armWatchdog()
         do {
             try await send(.sendHistoricalData, withResponse: true)
@@ -169,6 +182,8 @@ public actor SyncSession {
             appVersion: appVersion,
             connection: connection,
             downloads: downloads,
+            downloadsTotal: downloadsTotal,
+            recordsTotal: recordsTotal,
             current: download?.summary(at: Date()),
             storage: StorageCounts(written: written, writtenBytes: writtenBytes, pending: pending.count),
             reassembler: Dictionary(uniqueKeysWithValues: reassemblers.map { ($0.key.rawValue, $0.value.stats) }),
@@ -258,6 +273,7 @@ public actor SyncSession {
         // Store first, then parse: a HISTORY_END is thus always queued before it is handled.
         pending.append(RawNotification(sessionID: id, characteristic: characteristic, receivedAt: receivedAt,
                                        block: download?.block, bytes: bytes))
+        if download == nil, ready { noteActivity() }
         download?.notifications += 1
         download?.bytes += bytes.count
         download?.currentBlock?.bytes += bytes.count
@@ -409,6 +425,10 @@ public actor SyncSession {
         if finished.mode == .probe && finished.historicalRecords > 0 { probeSucceeded = true }
         let summary = finished.summary(at: endedAt)
         downloads.append(summary)
+        if downloads.count > Self.keptDownloads { downloads.removeFirst(downloads.count - Self.keptDownloads) }
+        downloadsTotal += 1
+        // Probes acknowledge nothing, their records come again: count full downloads only.
+        if summary.mode == .full { recordsTotal += summary.historicalRecords }
         log("Download beendet: \(reason.rawValue), \(summary.blocksCompleted) Blöcke, \(summary.historicalRecords) Datensätze, \(summary.bytes) Bytes in \(summary.durationMs) ms")
         if let clock = summary.clock, clock != .ok {
             log("WARNUNG: Zeitstempel unplausibel (\(clock.rawValue)). Das Armband hat womöglich die Uhrzeit verloren.")
@@ -416,6 +436,13 @@ public actor SyncSession {
         await persist()
         changed()
         eventSink.yield(.downloadFinished(reason))
+    }
+
+    private func noteActivity() {
+        let now = clock.now
+        if let last = lastActivityAt, now - last < config.activityInterval { return }
+        lastActivityAt = now
+        eventSink.yield(.bandActivity)
     }
 
     private func armWatchdog() {

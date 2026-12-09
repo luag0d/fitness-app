@@ -274,6 +274,8 @@ final class AppModel {
         switch event {
         case let .log(line):
             appendLog(line)
+        case .bandActivity:
+            break
         case .changed:
             guard self.session === session, refreshTask == nil else { return }
             Task { self.report = await session.report() }
