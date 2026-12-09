@@ -21,10 +21,10 @@ Ab hier braucht SideStore den PC nicht mehr.
 ## Jede neue Version installieren
 
 1. Auf GitHub: **Actions → „iOS“ → „Run workflow“**, den Branch wählen und starten. Der Lauf dauert ein paar Minuten.
-2. Im fertigen Lauf unter **Artifacts** `WhoopApp-<Nummer>` herunterladen, am besten direkt auf dem iPhone in Safari (bei GitHub angemeldet). Die Datei landet in der Dateien-App.
-3. In der Dateien-App auf die Zip-Datei tippen, dann entpackt sie sich zu `WhoopApp.ipa`.
+2. Im fertigen Lauf unter **Artifacts** `FitnessTracker-<Nummer>` herunterladen, am besten direkt auf dem iPhone in Safari (bei GitHub angemeldet). Die Datei landet in der Dateien-App.
+3. In der Dateien-App auf die Zip-Datei tippen, dann entpackt sie sich zu `FitnessTracker.ipa`.
 4. **LocalDevVPN** einschalten.
-5. SideStore → **My Apps** → **+** → `WhoopApp.ipa` wählen.
+5. SideStore → **My Apps** → **+** → `FitnessTracker.ipa` wählen.
 6. App öffnen. Unter „Installierter Stand“ müssen Build und Commit zum Lauf auf GitHub passen.
 
 Eine neue Version über die alte zu installieren **behält die Daten**. Löschst du die App, sind ihre Daten weg.
@@ -38,7 +38,7 @@ Eine neue Version über die alte zu installieren **behält die Daten**. Löschst
 
 - Höchstens **3 Apps** gleichzeitig, SideStore zählt mit.
 - Höchstens **10 App-IDs pro Woche**. Neue Versionen derselben App verbrauchen keine neue ID.
-- SideStore hängt deine Team-ID an die Bundle-ID an (`de.whoopersatz.app.<TeamID>`). Das ist normal.
+- SideStore hängt deine Team-ID an die Bundle-ID an (`de.fitnesstracker.app.<TeamID>`). Das ist normal.
 
 ## Später wichtig (ab dem Sync im Hintergrund)
 

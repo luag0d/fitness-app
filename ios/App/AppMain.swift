@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct WhoopApp: App {
+struct FitnessTrackerApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()

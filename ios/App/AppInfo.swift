@@ -6,7 +6,7 @@ import Foundation
 enum AppInfo {
     static var version: String { string(for: "CFBundleShortVersionString") }
     static var build: String { string(for: "CFBundleVersion") }
-    static var commit: String { string(for: "WhoopCommit") }
+    static var commit: String { string(for: "BuildCommit") }
 
     private static func string(for key: String) -> String {
         Bundle.main.object(forInfoDictionaryKey: key) as? String ?? "–"

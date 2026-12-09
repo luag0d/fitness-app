@@ -1,4 +1,4 @@
-# WHOOP Ersatz-App
+# Fitness Tracker
 
 App, die die Daten eines WHOOP 4.0 per Bluetooth abholt und auf dem iPhone auswertet. Kein Server, keine Cloud: Die Daten bleiben auf dem iPhone.
 

@@ -1,9 +1,9 @@
 # XcodeGen-Spezifikation der iOS-App. Das Xcode-Projekt wird daraus erst beim
 # Build erzeugt (`xcodegen generate`) und liegt nicht im Repo.
-name: WhoopApp
+name: FitnessTracker
 
 options:
-  bundleIdPrefix: de.whoopersatz
+  bundleIdPrefix: de.fitnesstracker
   deploymentTarget:
     iOS: "18.0"
   createIntermediateGroups: true
@@ -15,25 +15,25 @@ settings:
     # kommen beim Build in GitHub Actions dazu.
     MARKETING_VERSION: "0.3.0"
     CURRENT_PROJECT_VERSION: "1"
-    WHOOP_COMMIT: lokal
+    BUILD_COMMIT: lokal
 
 targets:
-  WhoopApp:
+  FitnessTracker:
     type: application
     platform: iOS
     sources:
       - path: App
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: de.whoopersatz.app
+        PRODUCT_BUNDLE_IDENTIFIER: de.fitnesstracker.app
         TARGETED_DEVICE_FAMILY: "1"
     info:
       path: App/Info.plist
       properties:
-        CFBundleDisplayName: WHOOP Ersatz
+        CFBundleDisplayName: Fitness Tracker
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        WhoopCommit: $(WHOOP_COMMIT)
+        BuildCommit: $(BUILD_COMMIT)
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
