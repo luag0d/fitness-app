@@ -7,6 +7,14 @@ Thumbs.db
 # Node (nur für Tests, keine Abhängigkeiten)
 node_modules/
 
+# iOS: Projekt und Info.plist erzeugt XcodeGen beim Build, Builds kommen nie ins Repo
+ios/*.xcodeproj/
+ios/App/Info.plist
+ios/build/
+*.ipa
+xcuserdata/
+DerivedData/
+
 # Exporte und Mitschnitte nie ins Repo: das sind Gesundheitsdaten
 whoop-export-*
 exports/
