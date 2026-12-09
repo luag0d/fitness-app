@@ -8,8 +8,7 @@ Thumbs.db
 node_modules/
 
 # Exporte und Mitschnitte nie ins Repo: das sind Gesundheitsdaten
-*.whoop.json
-*.whoop.json.gz
+whoop-export-*
 exports/
 captures/
 

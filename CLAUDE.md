@@ -2,11 +2,24 @@
 
 ## Tech-Stack
 
-Ergänze den Tech Stack hier.
+- Web-App in **Vanilla JavaScript** (ES-Module, JSDoc), HTML und CSS. **Kein Build-Schritt, keine Laufzeit-Abhängigkeiten.**
+- Zielbrowser: **Bluefy auf dem iPhone** (Web Bluetooth). Safari kann kein Web Bluetooth.
+- Hardware: WHOOP 4.0, Protokoll siehe `docs/protokoll.md`.
+- Speicher: IndexedDB im Browser. Export als NDJSON, gzip über das native `CompressionStream`.
+- Tests: `node:test` (Node ab 22), Aufruf `npm test`.
+- Hosting: GitHub Pages, veröffentlicht wird nur `app/`. Workflow startet nur von Hand.
 
 ## Architektur-Leitplanken
 
-Ergänze die Leitplanken zur Architektur hier.
+- **Alle Daten bleiben auf dem Gerät.** Kein Server, keine Cloud, keine Analytics, keine externen Skripte oder Fonts. Die Content-Security-Policy in `app/index.html` erzwingt das, sie wird nicht gelockert.
+- Gesundheitsdaten (Exporte, Mitschnitte) kommen nie ins Repo.
+- **Befehle ans Armband nur über die Whitelist** in `app/js/protocol/commands.js`. Reboot, Firmware, Ship Mode, Force Trim und ähnliche Befehle werden nie aufgenommen.
+- **Erst speichern, dann quittieren:** Ein Block wird erst quittiert, wenn seine Originalpakete in IndexedDB committet sind.
+- Der Handshake läuft genau einmal pro Verbindung.
+- Originalpakete werden unverändert gespeichert, damit sich Auswertungen später neu berechnen lassen.
+- Protokollwissen aus fremden Projekten nur als Wissen übernehmen, nie deren Code (wearable hat keine Lizenz).
+- Protokoll-Logik (`app/js/protocol/`) bleibt frei von Browser-APIs und wird mit Tests abgedeckt.
+- Werte sind eigene Näherungen, keine medizinischen Messwerte. Keine Erkennung von Rhythmusstörungen.
 
 ## Git
 
