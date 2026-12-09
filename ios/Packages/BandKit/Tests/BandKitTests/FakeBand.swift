@@ -7,6 +7,7 @@ actor FakeStore: RawStore {
     private(set) var sessions: [SessionReport] = []
     private var failuresLeft = 0
     private var failAlways = false
+    private(set) var failedAppends = 0
 
     struct Failure: Error, CustomStringConvertible {
         var description: String { "Speicher voll (simuliert)" }
@@ -17,9 +18,13 @@ actor FakeStore: RawStore {
     var count: Int { stored.count }
 
     func append(_ batch: [RawNotification]) async throws {
-        if failAlways { throw Failure() }
+        if failAlways {
+            failedAppends += 1
+            throw Failure()
+        }
         if failuresLeft > 0 {
             failuresLeft -= 1
+            failedAppends += 1
             throw Failure()
         }
         stored += batch
@@ -40,6 +45,8 @@ final class FakeBand: BandTransport, @unchecked Sendable {
         case silent
         /// Drops the connection in the middle of the first data block.
         case disconnectDuringBlock
+        /// Pauses in the middle of each block, long enough for a periodic flush.
+        case pauseMidBlock
     }
 
     private let lock = NSLock()
@@ -89,7 +96,7 @@ final class FakeBand: BandTransport, @unchecked Sendable {
             break
         case .sendHistoricalData:
             switch behaviour {
-            case .normal: emitBlockOrComplete()
+            case .normal, .pauseMidBlock: await emitBlockOrComplete()
             case .silent: break
             case .disconnectDuringBlock:
                 emit(.data, meta(.historyStart))
@@ -103,7 +110,7 @@ final class FakeBand: BandTransport, @unchecked Sendable {
                 lock.withLock { _violations.append("Quittung bei \(stored) von \(sentSoFar) gespeicherten Paketen") }
             }
             lock.withLock { blockIndex += 1 }
-            emitBlockOrComplete()
+            await emitBlockOrComplete()
         default:
             // Response: seq, status ok, then 0x03e5 = 99.7 % for the battery.
             emit(.cmd, Frame.build(type: PacketType.commandResponse.rawValue, seq: frame.seq,
@@ -111,7 +118,7 @@ final class FakeBand: BandTransport, @unchecked Sendable {
         }
     }
 
-    private func emitBlockOrComplete() {
+    private func emitBlockOrComplete() async {
         let index = lock.withLock { blockIndex }
         guard index < blocks.count else {
             emit(.data, meta(.historyComplete))
@@ -121,7 +128,11 @@ final class FakeBand: BandTransport, @unchecked Sendable {
         if blocks[index].isEmpty {
             emit(.data, Frame.build(type: PacketType.consoleLog.rawValue, seq: 0, cmd: 0, payload: Array("log".utf8)))
         }
-        for unix in blocks[index] { emit(.data, record(unix: unix)) }
+        let records = blocks[index]
+        let half = records.count / 2
+        for unix in records[..<half] { emit(.data, record(unix: unix)) }
+        if behaviour == .pauseMidBlock { try? await Task.sleep(for: .milliseconds(80)) }
+        for unix in records[half...] { emit(.data, record(unix: unix)) }
         emit(.data, historyEnd(trim: UInt32(9000 + index), unix: blocks[index].last ?? 1_765_000_000))
     }
 
