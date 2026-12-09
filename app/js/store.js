@@ -65,16 +65,26 @@ export class NotificationBuffer {
     this.pending.push(record);
   }
 
-  /** Write everything added so far. Calls are serialised. */
+  /**
+   * Write everything added so far. Calls are serialised. Each run takes what is
+   * pending when it starts. A failed batch goes back to the front of the queue,
+   * so a later flush only resolves once it is written as well. That keeps
+   * "store first, then acknowledge" intact even after a failed periodic flush.
+   */
   flush() {
-    const batch = this.pending;
-    this.pending = [];
     const run = async () => {
+      const batch = this.pending;
+      this.pending = [];
       if (batch.length === 0) return;
-      const tx = this.db.transaction('notifications', 'readwrite');
-      const store = tx.objectStore('notifications');
-      for (const record of batch) store.add(record);
-      await done(tx);
+      try {
+        const tx = this.db.transaction('notifications', 'readwrite');
+        const store = tx.objectStore('notifications');
+        for (const record of batch) store.add(record);
+        await done(tx);
+      } catch (error) {
+        this.pending = batch.concat(this.pending);
+        throw error;
+      }
       this.written += batch.length;
       for (const record of batch) this.writtenBytes += record.bytes.byteLength;
     };
