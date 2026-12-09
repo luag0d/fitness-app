@@ -3,7 +3,7 @@
 App, die die Daten eines WHOOP 4.0 per Bluetooth abholt und auf dem iPhone auswertet. Kein Server, keine Cloud: Die Daten bleiben auf dem iPhone.
 
 Aktueller Stand:
-- **Native iOS-App** (`ios/`), Schritt 3: Sync im Vordergrund. Sie koppelt, fährt den Handshake, lädt per Probe oder Voll-Download, speichert in SQLite und quittiert erst danach. Export über das Teilen-Menü. Build in GitHub Actions, Installation per iloader. Sync im Hintergrund und Auswertung folgen. Das Ziel: Der Sync läuft im Hintergrund, während das iPhone gesperrt ist.
+- **Native iOS-App** (`ios/`), Schritt 4: Sync im Hintergrund (Version 0.4.0, noch im Test). Sie bleibt von selbst mit dem Armband verbunden und lädt bei jeder Gelegenheit, auch bei gesperrtem iPhone. Jeder Block wird erst in SQLite gespeichert und dann quittiert. Probe, Voll-Download von Hand und Export über das Teilen-Menü gibt es weiterhin. Build in GitHub Actions, Installation per iloader. Die Auswertung folgt.
 - **Web-App für Bluefy** (`app/`), Phase 1 – Verbindungstest. Sie kann koppeln, den Akku lesen, den Handshake fahren und einen Probe- oder Voll-Download ausführen. Sie bleibt nur, bis die native App im Vordergrund synchronisiert.
 
 ## Aufbau
@@ -73,7 +73,8 @@ Deployments löst ausschließlich der Mensch aus, siehe [docs/deployment-checkli
 
 - [docs/protokoll.md](docs/protokoll.md): Bluetooth-Protokoll des WHOOP 4.0, soweit bekannt
 - [docs/phase-1-verbindungstest.md](docs/phase-1-verbindungstest.md): Testanleitung und Vorlage für die Ergebnisse (Web-App)
-- [docs/schritt-3-sync-vordergrund.md](docs/schritt-3-sync-vordergrund.md): Sync im Vordergrund mit der nativen App, Testanleitung und Vorlage
+- [docs/schritt-3-sync-vordergrund.md](docs/schritt-3-sync-vordergrund.md): Sync im Vordergrund mit der nativen App, Testanleitung, Vorlage und Ergebnis
+- [docs/schritt-4-sync-hintergrund.md](docs/schritt-4-sync-hintergrund.md): Sync im Hintergrund, Regeln für den automatischen Sync, Testanleitung und Vorlage
 - [docs/berechnungsgrundlagen.md](docs/berechnungsgrundlagen.md): welche Werte die App berechnet, wissenschaftliche Grundlage und Richtwerte
 - [docs/mockup.html](docs/mockup.html): Entwurf der Oberfläche mit Beispielwerten, im Browser zu öffnen
 - [docs/ios-installation.md](docs/ios-installation.md): App mit iloader installieren und wöchentlich erneuern, Stand bei SideStore
