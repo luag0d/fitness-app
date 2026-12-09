@@ -72,7 +72,7 @@ public enum Battery {
 
 /// Whether band timestamps look like a running clock. A band that lost its
 /// clock stops logging biometrics (see docs/protokoll.md).
-public enum ClockPlausibility: String, Sendable {
+public enum ClockPlausibility: String, Codable, Sendable {
     case ok
     case tooOld = "zu-alt"
     case inFuture = "in-zukunft"
