@@ -1,44 +1,45 @@
-# iOS-App installieren (SideStore)
+# iOS-App installieren (iloader)
 
-Die App kommt nicht aus dem App Store. GitHub Actions baut sie unsigniert, **SideStore** signiert sie auf dem iPhone mit deiner kostenlosen Apple-ID und installiert sie. Eine Signatur hält 7 Tage. Danach muss SideStore die App erneuern.
+Die App kommt nicht aus dem App Store. GitHub Actions baut sie unsigniert. **iloader** auf dem PC signiert sie mit deiner kostenlosen Apple-ID und installiert sie per Kabel auf dem iPhone. Eine Signatur hält 7 Tage. Danach musst du die App mit iloader erneut installieren.
 
-Stand 09.12.2026. SideStore ändert sich häufig. Bei Abweichungen gilt die offizielle Anleitung unter [docs.sidestore.io](https://docs.sidestore.io/docs/installation).
+Stand 09.12.2026. Eigentlich sollte **SideStore** die App direkt auf dem iPhone installieren und erneuern. Seit dem 20.11.2026 scheitert dort aber die Anmeldung (siehe [unten](#sidestore-zurzeit-nicht-nutzbar)). Bis ein offizielles Update das behebt, läuft alles über iloader.
 
-## Einmalig: SideStore einrichten
+## Einmalig einrichten
 
-Du brauchst einen Windows-PC, WLAN, eine Apple-ID und auf dem iPhone einen Code.
+Du brauchst einen Windows-PC, ein USB-Kabel und eine Apple-ID.
 
 1. **Entwicklermodus** einschalten: Einstellungen → Datenschutz & Sicherheit → Entwicklermodus. Das iPhone startet danach neu.
-2. Auf dem iPhone **LocalDevVPN** aus dem App Store installieren. StosVPN und WireGuard sind veraltet.
-3. Auf dem PC **iloader** installieren (iloader.app). Unter Windows braucht iloader iTunes von der Apple-Website (nicht aus dem Microsoft Store) oder die App „Apple Geräte“.
-4. iPhone per Kabel anschließen und dem PC vertrauen. Dann mit iloader **SideStore** installieren und mit der Apple-ID anmelden.
-   - **Mindestens Version 0.7.0** verwenden. Bis 0.6.4 ist die Anmeldung kaputt.
-5. iloader legt die **Pairing-Datei** auf dem iPhone ab („Manage Pairing File“ → „Place“). Nach einem iOS-Update kann sie ungültig werden. Dann diesen Schritt wiederholen.
-6. Auf dem iPhone dem Entwicklerzertifikat vertrauen: Einstellungen → Allgemein → VPN & Geräteverwaltung.
-
-Ab hier braucht SideStore den PC nicht mehr.
+2. Auf dem PC **iloader** installieren, nur von [iloader.app](https://iloader.app) oder [GitHub](https://github.com/nab138/iloader). Unter Windows braucht iloader iTunes von der Apple-Website (nicht aus dem Microsoft Store) oder die App „Apple Geräte“.
+3. iPhone per Kabel anschließen, dem PC vertrauen und in iloader mit der Apple-ID anmelden.
 
 ## Jede neue Version installieren
 
 1. Auf GitHub: **Actions → „iOS“ → „Run workflow“**, den Branch wählen und starten. Der Lauf dauert ein paar Minuten.
-2. Im fertigen Lauf unter **Artifacts** `FitnessTracker-<Nummer>` herunterladen, am besten direkt auf dem iPhone in Safari (bei GitHub angemeldet). Die Datei landet in der Dateien-App.
-3. In der Dateien-App auf die Zip-Datei tippen, dann entpackt sie sich zu `FitnessTracker.ipa`.
-4. **LocalDevVPN** einschalten.
-5. SideStore → **My Apps** → **+** → `FitnessTracker.ipa` wählen.
-6. App öffnen. Unter „Installierter Stand“ müssen Build und Commit zum Lauf auf GitHub passen.
+2. Im fertigen Lauf unter **Artifacts** `FitnessTracker-<Nummer>` auf den PC herunterladen und entpacken. Darin liegt `FitnessTracker.ipa`.
+3. iPhone per Kabel anschließen. In iloader **„Import IPA“** wählen und `FitnessTracker.ipa` auswählen. iloader signiert und installiert die App.
+4. Beim ersten Mal dem Entwicklerzertifikat vertrauen: Einstellungen → Allgemein → VPN & Geräteverwaltung → Eintrag unter „Entwickler-App“ → „Vertrauen“. Dafür braucht das iPhone Internet.
+5. App öffnen. Unter „Installierter Stand“ müssen Build und Commit zum Lauf auf GitHub passen.
 
 Eine neue Version über die alte zu installieren **behält die Daten**. Löschst du die App, sind ihre Daten weg.
 
 ## Jede Woche erneuern
 
-- SideStore öffnen, LocalDevVPN einschalten, **My Apps → Refresh All**.
-- Läuft die Signatur ab, startet die App nicht mehr. Die Daten bleiben erhalten, nach dem Erneuern geht es weiter.
+- Vor Ablauf der 7 Tage die App mit iloader erneut installieren (Schritt 3 oben). Dafür reicht dieselbe `FitnessTracker.ipa`, ein neuer Build ist nicht nötig. Die Daten bleiben erhalten.
+- Ist die Signatur abgelaufen, startet die App nicht mehr. Die Daten sind dann trotzdem noch da. Nach dem erneuten Installieren geht es weiter.
 
 ## Grenzen der kostenlosen Apple-ID
 
-- Höchstens **3 Apps** gleichzeitig, SideStore zählt mit.
+- Höchstens **3 selbst installierte Apps** gleichzeitig.
 - Höchstens **10 App-IDs pro Woche**. Neue Versionen derselben App verbrauchen keine neue ID.
-- SideStore hängt deine Team-ID an die Bundle-ID an (`de.fitnesstracker.app.<TeamID>`). Das ist normal.
+- Beim Signieren kann deine Team-ID an die Bundle-ID angehängt werden (`de.fitnesstracker.app.<TeamID>`). Das ist normal.
+
+## SideStore: zurzeit nicht nutzbar
+
+Mit SideStore ginge Installieren und Erneuern ohne PC. Die Anmeldung in SideStore 0.7.0 schlägt seit dem 20.11.2026 fehl, je nach Einstellung mit `HTTP 401` (PTM/TK endpoint) oder `503 Service Temporarily Unavailable`. Ursache ist eine Änderung bei Apple, siehe [SideStore Issue #1745](https://github.com/SideStore/SideStore/issues/1745). An Apple-ID oder Passwort liegt es nicht.
+
+- Auf ein **offizielles** SideStore-Update warten, dann SideStore mit iloader neu installieren und die [offizielle Anleitung](https://docs.sidestore.io/docs/installation) befolgen (zusätzlich LocalDevVPN aus dem App Store und die Pairing-Datei über iloader).
+- **Keine inoffiziellen SideStore-Builds mit „Fix“ installieren.** In diese App gibst du dein Apple-ID-Passwort ein.
+- Ein installiertes, nicht nutzbares SideStore kann gelöscht werden. Das gibt einen der 3 App-Plätze frei.
 
 ## Später wichtig (ab dem Sync im Hintergrund)
 
