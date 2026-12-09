@@ -2,6 +2,10 @@
 
 ## Tech-Stack
 
+- **Native iOS-App** unter `ios/`: Swift 6, SwiftUI, Core Bluetooth, Ziel iOS 18. Keine Abhängigkeiten in der App.
+- Das Xcode-Projekt erzeugt **XcodeGen** (feste Version mit Prüfsumme, nur im Build) aus `ios/project.yml`. Projektdatei und `Info.plist` liegen nicht im Repo.
+- Build: GitHub Actions auf macOS (`.github/workflows/ios.yml`), unsignierte `.ipa`, Workflow startet nur von Hand. Installiert wird per SideStore mit kostenloser Apple-ID, siehe `docs/ios-installation.md`. **Lokal gibt es keinen Swift-Compiler**, kompiliert wird nur in CI.
+- **Übergangsweise** gibt es noch die Web-App unter `app/` (siehe folgende Punkte). Sie wird entfernt, sobald der Sync der nativen App im Vordergrund läuft und ein letzter Export aus Bluefy gesichert ist.
 - Web-App in **Vanilla JavaScript** (ES-Module, JSDoc), HTML und CSS. **Kein Build-Schritt, keine Laufzeit-Abhängigkeiten.**
 - Zielbrowser: **Bluefy auf dem iPhone** (Web Bluetooth). Safari kann kein Web Bluetooth.
 - Hardware: WHOOP 4.0, Protokoll siehe `docs/protokoll.md`.
@@ -11,7 +15,7 @@
 
 ## Architektur-Leitplanken
 
-- **Alle Daten bleiben auf dem Gerät.** Kein Server, keine Cloud, keine Analytics, keine externen Skripte oder Fonts. Die Content-Security-Policy in `app/index.html` erzwingt das, sie wird nicht gelockert.
+- **Alle Daten bleiben auf dem Gerät.** Kein Server, keine Cloud, keine Analytics, keine externen Skripte oder Fonts. Die Content-Security-Policy in `app/index.html` erzwingt das, sie wird nicht gelockert. In der iOS-App gibt es keine Netzwerk-APIs (`URLSession`, `Network` und Ähnliches).
 - Gesundheitsdaten (Exporte, Mitschnitte) kommen nie ins Repo.
 - **Befehle ans Armband nur über die Whitelist** in `app/js/protocol/commands.js`. Reboot, Firmware, Ship Mode, Force Trim und ähnliche Befehle werden nie aufgenommen.
 - **Erst speichern, dann quittieren:** Ein Block wird erst quittiert, wenn seine Originalpakete in IndexedDB committet sind.
