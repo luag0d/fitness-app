@@ -64,7 +64,7 @@ Payload-Byte 0 wiederholt die `seq` des Befehls, Byte 1 ist der Status (`01` = o
 | 23 | HISTORICAL_DATA_RESULT | `01` + 8 Bytes | Quittung, **löscht den Block auf dem Armband**. Danach folgt der nächste Block, der Trim-Wert steigt. 🟢 |
 | 20 | ABORT_HISTORICAL_TRANSMITS | `00` | bricht den Download ab, ohne zu löschen. Der nächste Download beginnt wieder beim selben Block. 🟢 |
 
-Jeder andere Befehl wird in `app/js/protocol/commands.js` verweigert. Bewusst nie gesendet: 25 Force Trim (löscht den Verlauf), 29 Reboot, 32 Power Cycle, 36–38/83/142–144 Firmware, 45 BLE-DFU, 96 High-Freq-Sync (liefert laut wearable keine Daten).
+Andere Befehle gibt es im `enum Command` (`ios/Packages/BandKit/Sources/BandKit/Commands.swift`) gar nicht, die Web-App verweigert sie in `app/js/protocol/commands.js`. Bewusst nie gesendet: 25 Force Trim (löscht den Verlauf), 29 Reboot, 32 Power Cycle, 36–38/83/142–144 Firmware, 45 BLE-DFU, 96 High-Freq-Sync (liefert laut wearable keine Daten).
 
 ## Handshake
 
