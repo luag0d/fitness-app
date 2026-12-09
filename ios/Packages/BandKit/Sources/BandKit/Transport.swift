@@ -8,6 +8,19 @@ public enum BandUUID {
     public static let write = make(2)
 }
 
+/// Recognises the band while scanning: by its advertised service or, as a fallback,
+/// by the name prefix it advertises (some firmware versions omit the service).
+public enum BandAdvertisement {
+    public static let namePrefix = "WHOOP"
+
+    public static func matches(name: String?, serviceUUIDs: [String]) -> Bool {
+        if serviceUUIDs.contains(where: { $0.caseInsensitiveCompare(BandUUID.service) == .orderedSame }) {
+            return true
+        }
+        return name?.uppercased().hasPrefix(namePrefix) ?? false
+    }
+}
+
 /// Characteristics the app subscribes to, with the short name used in storage and exports.
 public enum Characteristic: String, Codable, CaseIterable, Sendable {
     case cmd
