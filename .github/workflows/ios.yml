@@ -1,0 +1,77 @@
+# Build der iOS-App als unsignierte .ipa. Startet nur von Hand
+# (Actions → "iOS" → Run workflow → Branch wählen), nie automatisch.
+# Signiert und installiert wird auf dem iPhone mit SideStore, siehe
+# docs/ios-installation.md.
+name: iOS
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    env:
+      XCODE_APP: /Applications/Xcode_26.6.app
+      XCODEGEN_VERSION: 2.49.0
+      XCODEGEN_SHA256: ae5598b33a19ad1e23e775d6648f97375c3529c970905f489358a21055b65e53
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Xcode wählen
+        run: |
+          sudo xcode-select --switch "$XCODE_APP"
+          xcodebuild -version
+
+      - name: XcodeGen installieren (feste Version, Prüfsumme)
+        run: |
+          curl --fail --silent --show-error --location \
+            --output "$RUNNER_TEMP/xcodegen.zip" \
+            "https://github.com/yonaskolb/XcodeGen/releases/download/${XCODEGEN_VERSION}/xcodegen.zip"
+          echo "${XCODEGEN_SHA256}  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 --check -
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
+
+      - name: Xcode-Projekt erzeugen
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: App bauen (unsigniert)
+        working-directory: ios
+        run: |
+          xcodebuild build \
+            -project WhoopApp.xcodeproj \
+            -scheme WhoopApp \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/build" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            WHOOP_COMMIT="${GITHUB_SHA::7}"
+
+      - name: .ipa packen
+        run: |
+          app="$RUNNER_TEMP/build/Build/Products/Release-iphoneos/WhoopApp.app"
+          test -d "$app"
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$app" "$RUNNER_TEMP/ipa/Payload/"
+          cd "$RUNNER_TEMP/ipa"
+          zip -q -r -y "$GITHUB_WORKSPACE/WhoopApp.ipa" Payload
+          ls -l "$GITHUB_WORKSPACE/WhoopApp.ipa"
+
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: WhoopApp-${{ github.run_number }}
+          path: WhoopApp.ipa
+          if-no-files-found: error
+          retention-days: 14
