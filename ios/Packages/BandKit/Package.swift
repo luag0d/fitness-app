@@ -10,7 +10,17 @@ let package = Package(
         .library(name: "BandKit", targets: ["BandKit"]),
     ],
     targets: [
-        .target(name: "BandKit"),
-        .testTarget(name: "BandKitTests", dependencies: ["BandKit"]),
+        // On Apple platforms the SDK module SQLite3 is used; on Linux this system library.
+        .systemLibrary(name: "CSQLite", path: "Sources/CSQLite"),
+        // zlib for gzip exports, on all platforms.
+        .systemLibrary(name: "CZlib", path: "Sources/CZlib"),
+        .target(
+            name: "BandKit",
+            dependencies: [
+                .target(name: "CSQLite", condition: .when(platforms: [.linux])),
+                "CZlib",
+            ]
+        ),
+        .testTarget(name: "BandKitTests", dependencies: ["BandKit", "CZlib"]),
     ]
 )
