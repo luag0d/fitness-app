@@ -55,6 +55,12 @@ struct BLEError: LocalizedError, Sendable {
 /// Core Bluetooth for exactly one band. All state lives on `queue`, Core Bluetooth
 /// calls back on the same queue. Notifications go straight to the handler in arrival
 /// order; until a handler is set they are buffered, so none gets lost.
+///
+/// Background (step 4): the manager uses a restore identifier, so iOS relaunches the app
+/// for Bluetooth events after it was terminated by the system. A connection that is still
+/// up after such a relaunch is dropped and made anew, so the handshake never runs twice
+/// on one connection. A connection request without timeout stays open at iOS until the
+/// band is in range, also while the iPhone is locked.
 final class BandCentral: NSObject, BandTransport, @unchecked Sendable {
     typealias NotificationHandler = @Sendable (Characteristic, [UInt8], Date) -> Void
 
@@ -68,7 +74,11 @@ final class BandCentral: NSObject, BandTransport, @unchecked Sendable {
     nonisolated(unsafe) private static let notifyUUIDs: [CBUUID: Characteristic] = Dictionary(
         uniqueKeysWithValues: Characteristic.allCases.map { (CBUUID(string: $0.uuid), $0) }
     )
-    private static let connectTimeout: TimeInterval = 20
+    /// Timeout of a connection request started by hand; automatic requests have none.
+    static let manualConnectTimeout: TimeInterval = 20
+    private static let restoreIdentifier = "de.fitnesstracker.app.central"
+    /// Wait for the end of a restored connection before connecting anew.
+    private static let restoreDropTimeout: TimeInterval = 5
     /// Generous, because the first confirmed write waits for the iOS pairing dialog.
     private static let writeTimeout: TimeInterval = 60
 
@@ -85,6 +95,11 @@ final class BandCentral: NSObject, BandTransport, @unchecked Sendable {
     private var confirmedWrites: [PendingWrite] = []
     private var unconfirmedWrites: [PendingWrite] = []
     private var nextWriteID = 0
+    /// Peripherals handed over by state restoration, handled once Bluetooth is on.
+    private var restored: [CBPeripheral] = []
+    /// Restored connections being dropped; a connect to one of them waits for the end.
+    private var droppingRestored: Set<UUID> = []
+    private var deferredConnect: (id: UUID, timeout: TimeInterval?)?
 
     private struct Buffered {
         let characteristic: Characteristic
@@ -104,7 +119,8 @@ final class BandCentral: NSObject, BandTransport, @unchecked Sendable {
         eventSink = sink
         super.init()
         queue.async {
-            self.manager = CBCentralManager(delegate: self, queue: self.queue)
+            self.manager = CBCentralManager(delegate: self, queue: self.queue,
+                                            options: [CBCentralManagerOptionRestoreIdentifierKey: Self.restoreIdentifier])
         }
     }
 
@@ -145,37 +161,81 @@ final class BandCentral: NSObject, BandTransport, @unchecked Sendable {
         }
     }
 
-    func connect(to id: UUID) {
-        queue.async {
-            guard let manager = self.manager, manager.state == .poweredOn else {
-                self.eventSink.yield(.disconnected(reason: "Bluetooth ist nicht an"))
-                return
-            }
-            guard self.peripheral == nil else {
-                self.log("Schon verbunden oder beim Verbinden")
-                return
-            }
-            if manager.isScanning { manager.stopScan() }
-            guard let peripheral = manager.retrievePeripherals(withIdentifiers: [id]).first else {
-                self.eventSink.yield(.disconnected(reason: "Armband nicht bekannt, bitte neu suchen"))
-                return
-            }
-            self.connectAttempt += 1
-            let attempt = self.connectAttempt
-            self.peripheral = peripheral
-            peripheral.delegate = self
-            self.connectStartedAt = Date()
-            self.log("Verbinde mit \(peripheral.name ?? "Armband") …")
-            manager.connect(peripheral)
-            self.queue.asyncAfter(deadline: .now() + Self.connectTimeout) {
-                guard self.connectAttempt == attempt, self.peripheral != nil, !self.ready else { return }
-                self.drop("Keine Verbindung nach \(Int(Self.connectTimeout)) s")
+    /// Connects to a known band. Without `timeout` the request stays open until the band
+    /// is in range; iOS then connects on its own, also in the background.
+    func connect(to id: UUID, timeout: TimeInterval?) {
+        queue.async { self.performConnect(id, timeout: timeout) }
+    }
+
+    private func performConnect(_ id: UUID, timeout: TimeInterval?) {
+        guard let manager, manager.state == .poweredOn else {
+            eventSink.yield(.disconnected(reason: "Bluetooth ist nicht an"))
+            return
+        }
+        guard peripheral == nil else {
+            log("Schon verbunden oder beim Verbinden")
+            return
+        }
+        if droppingRestored.contains(id) {
+            // The old connection from before the relaunch is still ending; connect afterwards.
+            deferredConnect = (id, timeout)
+            return
+        }
+        if manager.isScanning { manager.stopScan() }
+        guard let peripheral = manager.retrievePeripherals(withIdentifiers: [id]).first else {
+            eventSink.yield(.disconnected(reason: "Armband nicht bekannt, bitte neu suchen"))
+            return
+        }
+        connectAttempt += 1
+        let attempt = connectAttempt
+        self.peripheral = peripheral
+        peripheral.delegate = self
+        connectStartedAt = Date()
+        log(timeout == nil ? "Warte auf \(peripheral.name ?? "Armband") …" : "Verbinde mit \(peripheral.name ?? "Armband") …")
+        manager.connect(peripheral)
+        guard let timeout else { return }
+        queue.asyncAfter(deadline: .now() + timeout) {
+            guard self.connectAttempt == attempt, self.peripheral != nil, !self.ready else { return }
+            self.drop("Keine Verbindung nach \(Int(timeout)) s")
+        }
+    }
+
+    /// Handles what state restoration handed over. Only called with Bluetooth on.
+    private func handleRestored() {
+        let peripherals = restored
+        restored = []
+        for peripheral in peripherals {
+            switch peripheral.state {
+            case .connecting:
+                // An open connection request from before the relaunch: keep waiting for it.
+                guard self.peripheral == nil else { continue }
+                self.peripheral = peripheral
+                peripheral.delegate = self
+                connectStartedAt = Date()
+                log("Verbindungsauftrag von vor dem Neustart übernommen")
+            case .connected:
+                // The handshake already ran on this connection: drop it and connect anew.
+                droppingRestored.insert(peripheral.identifier)
+                log("Verbindung von vor dem Neustart wird neu aufgebaut")
+                manager?.cancelPeripheralConnection(peripheral)
+                let id = peripheral.identifier
+                queue.asyncAfter(deadline: .now() + Self.restoreDropTimeout) { self.restoredDropped(id) }
+            default:
+                break
             }
         }
     }
 
+    private func restoredDropped(_ id: UUID) {
+        guard droppingRestored.remove(id) != nil else { return }
+        guard let deferred = deferredConnect, deferred.id == id else { return }
+        deferredConnect = nil
+        performConnect(deferred.id, timeout: deferred.timeout)
+    }
+
     func disconnect() {
         queue.async {
+            self.deferredConnect = nil
             guard self.peripheral != nil else { return }
             self.drop(nil)
         }
@@ -254,7 +314,14 @@ final class BandCentral: NSObject, BandTransport, @unchecked Sendable {
 // MARK: - CBCentralManagerDelegate
 
 extension BandCentral: CBCentralManagerDelegate {
+    func centralManager(_ central: CBCentralManager, willRestoreState dict: [String: Any]) {
+        // Called before the first state update; commands are only allowed once Bluetooth is on.
+        restored = dict[CBCentralManagerRestoredStatePeripheralsKey] as? [CBPeripheral] ?? []
+        if !restored.isEmpty { log("Von iOS im Hintergrund neu gestartet") }
+    }
+
     func centralManagerDidUpdateState(_ central: CBCentralManager) {
+        if central.state == .poweredOn, !restored.isEmpty { handleRestored() }
         eventSink.yield(.state(BluetoothState(central.state)))
         if central.state != .poweredOn, peripheral != nil {
             drop("Bluetooth ist nicht mehr an")
@@ -285,6 +352,10 @@ extension BandCentral: CBCentralManagerDelegate {
 
     func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral,
                         error: (any Error)?) {
+        if droppingRestored.contains(peripheral.identifier), !isCurrent(peripheral) {
+            restoredDropped(peripheral.identifier)
+            return
+        }
         guard isCurrent(peripheral) else { return }
         drop(error.map { "Verbindung getrennt: \($0.localizedDescription)" } ?? "Verbindung vom Armband getrennt")
     }

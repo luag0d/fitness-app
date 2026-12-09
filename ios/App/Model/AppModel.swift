@@ -202,7 +202,7 @@ final class AppModel {
         guard bluetooth == .poweredOn, phase == .idle || phase == .scanning else { return }
         scanTimeout?.cancel()
         phase = .connecting
-        central.connect(to: id)
+        central.connect(to: id, timeout: BandCentral.manualConnectTimeout)
     }
 
     private func handle(_ event: CentralEvent) {
