@@ -167,6 +167,8 @@ public struct HistoryEndInfo: Codable, Equatable, Sendable {
 /// Measurements of one download, as shown in the app and in the report.
 public struct DownloadSummary: Codable, Equatable, Sendable {
     public var mode: DownloadMode
+    /// Why the download started; nil in reports from before step 4.
+    public var trigger: SyncTrigger?
     public var startedAt: Date
     public var endReason: EndReason?
     public var durationMs: Int
@@ -192,6 +194,7 @@ public struct DownloadSummary: Codable, Equatable, Sendable {
 struct DownloadState: Sendable {
     let id: Int
     let mode: DownloadMode
+    let trigger: SyncTrigger
     let startedAt: Date
     let t0: ContinuousClock.Instant
     var endedAt: Date?
@@ -211,9 +214,11 @@ struct DownloadState: Sendable {
     var currentBlock: BlockTiming?
     var blockTimings: [BlockTiming] = []
 
-    init(id: Int, mode: DownloadMode, startedAt: Date, t0: ContinuousClock.Instant = .now) {
+    init(id: Int, mode: DownloadMode, trigger: SyncTrigger = .manual, startedAt: Date,
+         t0: ContinuousClock.Instant = .now) {
         self.id = id
         self.mode = mode
+        self.trigger = trigger
         self.startedAt = startedAt
         self.t0 = t0
     }
@@ -227,6 +232,7 @@ struct DownloadState: Sendable {
         let seconds = Double(durationMs) / 1000
         return DownloadSummary(
             mode: mode,
+            trigger: trigger,
             startedAt: startedAt,
             endReason: endReason,
             durationMs: durationMs,
