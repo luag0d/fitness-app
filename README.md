@@ -3,7 +3,7 @@
 App, die die Daten eines WHOOP 4.0 per Bluetooth abholt und auf dem iPhone auswertet. Kein Server, keine Cloud: Die Daten bleiben auf dem iPhone.
 
 Aktueller Stand:
-- **Native iOS-App** (`ios/`), Schritt 1: Grundgerüst, Build in GitHub Actions, Installation per SideStore. Bluetooth, Sync im Hintergrund und Auswertung folgen. Das Ziel: Der Sync läuft im Hintergrund, während das iPhone gesperrt ist.
+- **Native iOS-App** (`ios/`), Schritt 3: Sync im Vordergrund. Sie koppelt, fährt den Handshake, lädt per Probe oder Voll-Download, speichert in SQLite und quittiert erst danach. Export über das Teilen-Menü. Build in GitHub Actions, Installation per SideStore. Sync im Hintergrund und Auswertung folgen. Das Ziel: Der Sync läuft im Hintergrund, während das iPhone gesperrt ist.
 - **Web-App für Bluefy** (`app/`), Phase 1 – Verbindungstest. Sie kann koppeln, den Akku lesen, den Handshake fahren und einen Probe- oder Voll-Download ausführen. Sie bleibt nur, bis die native App im Vordergrund synchronisiert.
 
 ## Aufbau
@@ -11,7 +11,10 @@ Aktueller Stand:
 ```
 ios/                 native iOS-App (Swift, SwiftUI)
   project.yml        XcodeGen-Spezifikation, daraus entsteht beim Build das Xcode-Projekt
-  App/               App-Schicht: SwiftUI, später Core Bluetooth
+  App/               App-Schicht, bewusst dünn
+    BLE/             Core Bluetooth: suchen, verbinden, schreiben, Benachrichtigungen
+    Model/           Zustand und Aktionen des Bildschirms
+    Views/           SwiftUI
   Packages/BandKit/  Logik ohne Apple-Frameworks: Protokoll, Sync, Speicher, später Auswertung
 scripts/
   swift-test.sh      testet BandKit lokal in Docker (offizielles Swift-Image plus SQLite-Header)
@@ -69,7 +72,8 @@ Deployments löst ausschließlich der Mensch aus, siehe [docs/deployment-checkli
 ## Doku
 
 - [docs/protokoll.md](docs/protokoll.md): Bluetooth-Protokoll des WHOOP 4.0, soweit bekannt
-- [docs/phase-1-verbindungstest.md](docs/phase-1-verbindungstest.md): Testanleitung und Vorlage für die Ergebnisse
+- [docs/phase-1-verbindungstest.md](docs/phase-1-verbindungstest.md): Testanleitung und Vorlage für die Ergebnisse (Web-App)
+- [docs/schritt-3-sync-vordergrund.md](docs/schritt-3-sync-vordergrund.md): Sync im Vordergrund mit der nativen App, Testanleitung und Vorlage
 - [docs/berechnungsgrundlagen.md](docs/berechnungsgrundlagen.md): welche Werte die App berechnet, wissenschaftliche Grundlage und Richtwerte
 - [docs/mockup.html](docs/mockup.html): Entwurf der Oberfläche mit Beispielwerten, im Browser zu öffnen
 - [docs/ios-installation.md](docs/ios-installation.md): SideStore einrichten, App installieren und wöchentlich erneuern
