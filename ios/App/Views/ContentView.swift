@@ -1,8 +1,9 @@
 import BandKit
 import SwiftUI
 
-/// Foreground sync (step 3): connect, probe, full download, storage, export and
-/// the measurement report. Values are own approximations, not medical readings.
+/// Connect, automatic sync in the background (step 4), probe and full download by hand,
+/// storage, export and the measurement report. Values are own approximations, not
+/// medical readings.
 struct ContentView: View {
     let model: AppModel
     @State private var confirmFull = false
@@ -11,6 +12,7 @@ struct ContentView: View {
         NavigationStack {
             List {
                 BandSection(model: model)
+                AutoSyncSection(model: model)
                 DownloadSection(model: model, confirmFull: $confirmFull)
                 StorageSection(model: model)
                 LogSection(model: model)
@@ -82,6 +84,47 @@ private struct BandSection: View {
     }
 }
 
+private struct AutoSyncSection: View {
+    let model: AppModel
+
+    var body: some View {
+        Section {
+            Toggle("Automatisch synchronisieren", isOn: Binding(
+                get: { model.autoSync },
+                set: { model.setAutoSync($0) }
+            ))
+            .disabled(model.rememberedBand == nil)
+            LabeledContent("Letzter Sync",
+                           value: model.lastCompletedSyncAt.map { $0.formatted(.relative(presentation: .named)) } ?? "noch keiner")
+            ForEach(Array(model.recentSyncs.enumerated()), id: \.offset) { entry in
+                SyncRow(download: entry.element)
+            }
+        } header: {
+            Text("Automatischer Sync")
+        } footer: {
+            Text("Die App hält die Verbindung und lädt bei jeder Gelegenheit, im Hintergrund höchstens alle 30 Minuten. Die App nicht im App-Umschalter wegwischen, sonst weckt iOS sie nicht mehr. „Trennen“ schaltet den automatischen Sync aus.")
+        }
+    }
+}
+
+private struct SyncRow: View {
+    let download: DownloadSummary
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack {
+                Text(DisplayFormat.date(download.startedAt))
+                Spacer()
+                Text(download.trigger?.label ?? "–")
+                    .foregroundStyle(.secondary)
+            }
+            Text("\(download.historicalRecords) Datensätze in \(DisplayFormat.duration(ms: download.durationMs)), \(download.endReason?.label ?? "läuft")")
+                .font(.caption)
+                .foregroundStyle(download.endReason == .completed || download.endReason == .idle ? Color.secondary : Color.orange)
+        }
+    }
+}
+
 private struct DownloadSection: View {
     let model: AppModel
     @Binding var confirmFull: Bool
@@ -111,6 +154,9 @@ private struct DownloadDetails: View {
 
     var body: some View {
         LabeledContent("Art", value: download.mode == .probe ? "Probe" : "Voll-Download")
+        if let trigger = download.trigger {
+            LabeledContent("Anlass", value: trigger.label)
+        }
         LabeledContent("Stand", value: download.endReason?.label ?? "läuft")
         LabeledContent("Dauer", value: DisplayFormat.duration(ms: download.durationMs))
         LabeledContent("Blöcke", value: "\(download.blocksCompleted) fertig, \(download.acksSent) quittiert")
