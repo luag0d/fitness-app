@@ -17,12 +17,18 @@ settings:
     CURRENT_PROJECT_VERSION: "1"
     BUILD_COMMIT: lokal
 
+packages:
+  BandKit:
+    path: Packages/BandKit
+
 targets:
   FitnessTracker:
     type: application
     platform: iOS
     sources:
       - path: App
+    dependencies:
+      - package: BandKit
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: de.fitnesstracker.app
