@@ -4,12 +4,12 @@ Deployments löst ausschließlich der Mensch aus.
 
 ## iOS-App
 
-Der Workflow `.github/workflows/ios.yml` läuft nur, wenn er von Hand gestartet wird. Er erzeugt mit XcodeGen das Projekt, baut die App unsigniert und stellt `WhoopApp.ipa` als Artefakt bereit (14 Tage aufbewahrt).
+Der Workflow `.github/workflows/ios.yml` läuft nur, wenn er von Hand gestartet wird. Er erzeugt mit XcodeGen das Projekt, baut die App unsigniert und stellt `FitnessTracker.ipa` als Artefakt bereit (14 Tage aufbewahrt).
 
 - [ ] Keine Exporte oder Mitschnitte im Commit (`git status`, siehe `.gitignore`)
 - [ ] Branch gepusht
 - [ ] Actions → „iOS“ → „Run workflow“ → Branch wählen → starten
-- [ ] Artefakt `WhoopApp-<Nummer>` laden und mit SideStore installieren, siehe [ios-installation.md](ios-installation.md)
+- [ ] Artefakt `FitnessTracker-<Nummer>` laden und mit SideStore installieren, siehe [ios-installation.md](ios-installation.md)
 - [ ] In der App unter „Installierter Stand“ Build-Nummer und Commit prüfen
 
 ## Web-App (GitHub Pages, übergangsweise)

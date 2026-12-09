@@ -47,8 +47,8 @@ jobs:
         working-directory: ios
         run: |
           xcodebuild build \
-            -project WhoopApp.xcodeproj \
-            -scheme WhoopApp \
+            -project FitnessTracker.xcodeproj \
+            -scheme FitnessTracker \
             -configuration Release \
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
@@ -57,21 +57,21 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
-            WHOOP_COMMIT="${GITHUB_SHA::7}"
+            BUILD_COMMIT="${GITHUB_SHA::7}"
 
       - name: .ipa packen
         run: |
-          app="$RUNNER_TEMP/build/Build/Products/Release-iphoneos/WhoopApp.app"
+          app="$RUNNER_TEMP/build/Build/Products/Release-iphoneos/FitnessTracker.app"
           test -d "$app"
           mkdir -p "$RUNNER_TEMP/ipa/Payload"
           cp -R "$app" "$RUNNER_TEMP/ipa/Payload/"
           cd "$RUNNER_TEMP/ipa"
-          zip -q -r -y "$GITHUB_WORKSPACE/WhoopApp.ipa" Payload
-          ls -l "$GITHUB_WORKSPACE/WhoopApp.ipa"
+          zip -q -r -y "$GITHUB_WORKSPACE/FitnessTracker.ipa" Payload
+          ls -l "$GITHUB_WORKSPACE/FitnessTracker.ipa"
 
       - uses: actions/upload-artifact@v7.0.2
         with:
-          name: WhoopApp-${{ github.run_number }}
-          path: WhoopApp.ipa
+          name: FitnessTracker-${{ github.run_number }}
+          path: FitnessTracker.ipa
           if-no-files-found: error
           retention-days: 14

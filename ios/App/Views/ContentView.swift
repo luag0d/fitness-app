@@ -18,7 +18,7 @@ struct ContentView: View {
                     Text("Eigene Näherungen, kein Medizinprodukt. Alle Daten bleiben auf diesem iPhone.")
                 }
             }
-            .navigationTitle("WHOOP Ersatz")
+            .navigationTitle("Fitness Tracker")
         }
     }
 }
