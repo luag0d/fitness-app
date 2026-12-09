@@ -42,6 +42,7 @@
 ## Arbeitsweise
 
 - Bei fehlender oder uneindeutiger Vorgabe **nachfragen statt annehmen**; bei Unsicherheit über projekt- oder framework-spezifische Interna erst in Code bzw. Doku nachschlagen — **nicht raten**. Vor dem Bauen erst einen **Plan** vorschlagen (Plan-Mode), dann in kleinen Commits umsetzen.
+- **Erst lokal kompilieren, dann CI:** Bevor ein Stand als bereit für einen Build in GitHub Actions gemeldet wird, muss `scripts/swift-test.sh` lokal grün sein. Für Code in `ios/App/`, den lokal niemand kompilieren kann, wird das ausdrücklich dazugesagt.
 - Neue Abhängigkeiten nur nach menschlicher Freigabe; feste Versionsnummern; nur etablierte, gepflegte Open-Source-Pakete. Ein Paket mit einer Handvoll GitHub-Stars kommt nicht in den Auth- oder Zahlungs-Pfad.
 - **Deployments löst ausschließlich der Mensch aus.** Die KI bereitet vor (Skripte, Doku, Checklisten), triggert aber kein Deployment.
 - Stößt du beim Arbeiten auf übrig gebliebene Vorlagen-Kommentare (PFLICHT-/OPTIONAL-Anweisungen), die längst durch echten Inhalt ersetzt sind: den Nutzer mit einer **deutlichen Warnung** darauf hinweisen und die Platzhalter in einem **separaten Commit** entfernen.
