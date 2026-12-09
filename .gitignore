@@ -22,3 +22,7 @@ captures/
 
 # Lokale Claude-Einstellungen
 .claude/settings.local.json
+
+# Swift-Pakete: Build-Ordner von swift build/test
+.build/
+.swiftpm/
