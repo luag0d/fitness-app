@@ -41,6 +41,7 @@ Mit SideStore ginge Installieren und Erneuern ohne PC. Die Anmeldung in SideStor
 - **Keine inoffiziellen SideStore-Builds mit „Fix“ installieren.** In diese App gibst du dein Apple-ID-Passwort ein.
 - Ein installiertes, nicht nutzbares SideStore kann gelöscht werden. Das gibt einen der 3 App-Plätze frei.
 
-## Später wichtig (ab dem Sync im Hintergrund)
+## Wichtig für den Sync im Hintergrund (ab 0.4.0)
 
 - Die App **nicht im App-Umschalter wegwischen**. Sonst weckt iOS sie für Bluetooth nicht mehr im Hintergrund, bis du sie wieder öffnest.
+- Läuft die Signatur ab, synchronisiert die App auch im Hintergrund nicht mehr. Deshalb rechtzeitig erneuern.
