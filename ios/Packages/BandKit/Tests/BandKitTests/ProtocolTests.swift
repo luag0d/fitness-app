@@ -87,3 +87,24 @@ struct ProtocolTests {
         #expect(ClockPlausibility.judge(unix: now + 86_400, now: now) == .inFuture)
     }
 }
+
+@Suite("Armband erkennen")
+struct BandAdvertisementTests {
+    @Test("Erkannt am Dienst, unabhängig von der Schreibweise")
+    func byService() {
+        #expect(BandAdvertisement.matches(name: nil, serviceUUIDs: [BandUUID.service.uppercased()]))
+        #expect(BandAdvertisement.matches(name: "Irgendwas", serviceUUIDs: ["180F", BandUUID.service]))
+    }
+
+    @Test("Erkannt am Namen, wenn der Dienst fehlt")
+    func byName() {
+        #expect(BandAdvertisement.matches(name: "WHOOP 4C1234567", serviceUUIDs: []))
+        #expect(BandAdvertisement.matches(name: "whoop", serviceUUIDs: []))
+    }
+
+    @Test("Fremde Geräte werden ignoriert")
+    func others() {
+        #expect(!BandAdvertisement.matches(name: "Kopfhörer", serviceUUIDs: ["180D"]))
+        #expect(!BandAdvertisement.matches(name: nil, serviceUUIDs: []))
+    }
+}
