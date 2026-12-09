@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WHOOP Ersatz-App · Mockup</title>
+<style>
+html{background:#050607;color:#ebe7dd;font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
+body{margin:0;padding:32px 0 48px}
+.intro{max-width:720px;margin:0 auto 36px;padding:0 20px;font-size:13px;line-height:1.6;color:#8f8a80}
+.intro h1{margin:0 0 12px;font-size:22px;font-weight:500;color:#ebe7dd}
+.intro p{margin:0 0 10px}
+.intro a{color:#ebe7dd}
+.screens{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:40px 32px}
+.screen{scroll-margin-top:16px}
+.screen-title{margin:0 0 10px;padding:0 20px;font-size:11px;font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:#8f8a80}
+.frame{outline:1px solid #1e2128}
+#heute a{color:#ebe7dd;text-decoration:none}
+#heute a:hover{color:#ffffff}
+#heute .m{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#8f8a80}
+#heute .s{font-weight:500;line-height:1.15;letter-spacing:-.02em}
+#heute .hr{height:1px;background:#1e2128;margin:16px 0}
+#heute .col{padding:0 0 0 14px;border-left:1px solid #1e2128}
+#heute .trk{position:relative;height:2px;background:#262a33}
+#heute .tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 0 6px;min-height:44px;font-size:9px;letter-spacing:.02em;text-transform:uppercase;color:#8f8a80}
+#schlaf a{color:#ebe7dd;text-decoration:none}
+#schlaf a:hover{color:#ffffff}
+#schlaf .m{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#8f8a80}
+#schlaf .s{font-weight:500;line-height:1.15;letter-spacing:-.02em}
+#schlaf .hr{height:1px;background:#1e2128;margin:16px 0}
+#schlaf .col{padding:0 0 0 14px;border-left:1px solid #1e2128}
+#schlaf .tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 0 6px;min-height:44px;font-size:9px;letter-spacing:.02em;text-transform:uppercase;color:#8f8a80}
+#verlauf a{color:#ebe7dd;text-decoration:none}
+#verlauf a:hover{color:#ffffff}
+#verlauf .m{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#8f8a80}
+#verlauf .s{font-weight:500;line-height:1.15;letter-spacing:-.02em}
+#verlauf .row{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;align-items:end;padding:12px 0;border-top:1px solid #1e2128}
+#verlauf .seg{min-height:44px;padding:0;border:0;background:transparent;font:inherit;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#8f8a80}
+#verlauf .tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 0 6px;min-height:44px;font-size:9px;letter-spacing:.02em;text-transform:uppercase;color:#8f8a80}
+#sync a{color:#ebe7dd;text-decoration:none}
+#sync a:hover{color:#ffffff}
+#sync .m{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#8f8a80}
+#sync .s{font-weight:500;line-height:1.15;letter-spacing:-.02em}
+#sync .hr{height:1px;background:#1e2128;margin:16px 0}
+#sync .col{padding:0 0 0 14px;border-left:1px solid #1e2128}
+#sync .p{margin:0;font-size:11px;line-height:1.5;color:#8f8a80}
+#sync .btn{flex:1;min-height:46px;border:1px solid #3a3f4b;border-radius:2px;background:transparent;color:#ebe7dd;font:inherit;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+#sync .tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 0 6px;min-height:44px;font-size:9px;letter-spacing:.02em;text-transform:uppercase;color:#8f8a80}
+#einstellungen a{color:#ebe7dd;text-decoration:none}
+#einstellungen a:hover{color:#ffffff}
+#einstellungen .m{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#8f8a80}
+#einstellungen .s{font-weight:500;line-height:1.15;letter-spacing:-.02em}
+#einstellungen .p{margin:8px 0 0;font-size:11px;line-height:1.5;color:#8f8a80}
+#einstellungen .grp{border-bottom:1px solid #1e2128;margin-top:8px}
+#einstellungen .row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;border:0;border-top:1px solid #1e2128;padding:0;font-size:12.5px;color:#ebe7dd}
+#einstellungen button.row{width:100%;background:transparent;font:inherit;font-size:12.5px;text-align:left}
+#einstellungen .val{color:#8f8a80}
+#einstellungen .inp{width:120px;background:transparent;border:0;color:#8f8a80;font:inherit;font-size:12.5px;text-align:right}
+#einstellungen .tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 0 6px;min-height:44px;font-size:9px;letter-spacing:.02em;text-transform:uppercase;color:#8f8a80}
+</style>
+</head>
+<body>
+<header class="intro">
+<h1>WHOOP Ersatz-App · Mockup</h1>
+<p>Entwurf der Oberfläche, Stand 07.12.2026. Alle Zahlen sind Beispielwerte, keine echten Messdaten. Berechnet wird erst, wenn echte Tagesdaten vom eigenen Armband vorliegen.</p>
+<p>Welche Werte gezeigt werden und woher die Richtwerte stammen, steht in <a href="berechnungsgrundlagen.md">berechnungsgrundlagen.md</a>. Bewusst nicht dabei: Strain 0–21, Recovery in Prozent, Stress 0–3.</p>
+<p>Im Beispiel nicht sichtbar: Steht die Erholung auf „Unter Normal“, erscheinen mögliche Ursachen (Alkohol, spätes Training, Infekt). Ergeben Lage und Puls verschiedene Schlaffenster, wird die Nacht als unsicher markiert.</p>
+<p>Die Tab-Leiste springt zwischen den Screens. Die Datei lädt nichts von außen. Ist IBM Plex Mono nicht installiert, erscheint die Mono-Schrift des Systems.</p>
+</header>
+<div class="screens">
+<section class="screen" id="heute">
+<h2 class="screen-title">Heute</h2>
+<div class="frame">
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0a0b0d; color: #ebe7dd; font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace; display: flex; flex-direction: column">
+<div style="flex: 1; padding: 22px 20px 8px; overflow: hidden">
+<header style="display: flex; justify-content: space-between; align-items: flex-end">
+<div>
+<div class="m">Sonntag · 06.12.</div>
+<h1 class="s" style="margin: 6px 0 0; font-size: 26px">Heute</h1>
+</div>
+<a href="#sync" class="m" style="display: flex; align-items: center; gap: 7px; min-height: 44px; color: #8f8a80">
+<span style="width: 6px; height: 6px; background: #ff6a3d"></span>Daten bis 08:12</a>
+</header>
+
+<section style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 18px">
+<div style="padding-right: 14px">
+<div class="m">Erholung</div>
+<div class="s" style="font-size: 22px; margin-top: 6px">Normal</div>
+<div class="m" style="margin-top: 6px">HRV · Puls</div>
+<div class="trk" style="margin-top: 10px" role="img" aria-label="HRV und Ruhepuls liegen im eigenen Normalbereich">
+<div style="position: absolute; left: 28%; width: 44%; top: -2px; height: 6px; background: #2f3440"></div>
+<div style="position: absolute; left: 56%; width: 2px; top: -4px; height: 10px; background: #ebe7dd"></div>
+</div>
+</div>
+<div class="col" style="padding-right: 14px">
+<div class="m">Belastung</div>
+<div class="s" style="font-size: 22px; margin-top: 6px">84</div>
+<div class="m" style="margin-top: 6px">TRIMP · Ø 71</div>
+<div class="trk" style="margin-top: 10px" role="img" aria-label="Belastung heute 84, eigener Durchschnitt 71">
+<div style="position: absolute; left: 0; width: 59%; top: 0; height: 2px; background: #ff6a3d"></div>
+<div style="position: absolute; left: 50%; width: 1px; top: -4px; height: 10px; background: #8f8a80"></div>
+</div>
+</div>
+<a href="#schlaf" class="col" style="display: block">
+<div class="m">Schlaf</div>
+<div class="s" style="font-size: 22px; margin-top: 6px">7:01</div>
+<div class="m" style="margin-top: 6px">Ziel 7:45 h</div>
+<div class="trk" style="margin-top: 10px" role="img" aria-label="91 Prozent des eigenen Schlafziels">
+<div style="position: absolute; left: 0; width: 91%; top: 0; height: 2px; background: #9db4ff"></div>
+</div>
+</a>
+</section>
+
+<div class="hr"></div>
+
+<section>
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 class="m" style="margin: 0; font-weight: 500; color: #ff6a3d">Aktivierung in Ruhe</h2>
+<span class="m">Puls über deiner Baseline</span>
+</div>
+<svg width="100%" height="48" viewBox="0 0 312 50" preserveAspectRatio="none" role="img" aria-label="Puls in Ruhe über der eigenen Baseline: zwei Spitzen am Vormittag und Nachmittag. Schlaf, Training und 3,5 Stunden danach ausgeblendet, der Rest des Tages blass" style="display: block; margin-top: 8px">
+<rect x="0" y="0" width="91" height="50" fill="#9db4ff" opacity="0.09"></rect>
+<rect x="234" y="0" width="13" height="50" fill="#ebe7dd" opacity="0.14"></rect>
+<rect x="247" y="0" width="45.5" height="50" fill="#ebe7dd" opacity="0.07"></rect>
+<rect x="292.5" y="0" width="19.5" height="50" fill="#ebe7dd" opacity="0.03"></rect>
+<line x1="0" x2="312" y1="38" y2="38" stroke="#5c5952" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"></line>
+<path d="M91,38 L104,36 L117,38 L130,13.2 L143,30 L156,27 L169,37 L182,38 L195,10.1 L208,31 L221,37.5 L234,38 Z" fill="#ff6a3d" opacity="0.28"></path>
+<polyline points="91,39 104,36 117,38.5 130,13.2 143,30 156,27 169,37 182,39.5 195,10.1 208,31 221,37.5 234,38" fill="none" stroke="#ff6a3d" stroke-width="1.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"></polyline>
+<polyline points="292.5,40 299,41 312,40.5" fill="none" stroke="#ff6a3d" stroke-width="1.5" opacity="0.45" vector-effect="non-scaling-stroke"></polyline>
+</svg>
+<div style="display: flex; justify-content: space-between; align-items: baseline; margin-top: 12px">
+<h2 class="m" style="margin: 0; font-weight: 500; color: #ebe7dd">Puls</h2>
+<span class="m">Ø 71 · min 51 · max 156</span>
+</div>
+<svg width="100%" height="84" viewBox="0 0 312 100" preserveAspectRatio="none" role="img" aria-label="Pulskurve des Tages: niedrig in der Nacht, Training am Abend" style="display: block; margin-top: 8px">
+<rect x="0" y="0" width="91" height="100" fill="#9db4ff" opacity="0.09"></rect>
+<rect x="234" y="0" width="13" height="100" fill="#ebe7dd" opacity="0.14"></rect>
+<line x1="0" x2="312" y1="99" y2="99" stroke="#1e2128" stroke-width="1" vector-effect="non-scaling-stroke"></line>
+<polyline points="0,78.5 13,80.2 26,81 39,81.8 52,80.2 65,77.7 78,75.3 91,63.8 104,60.5 117,62.2 130,47.5 143,60.5 156,57.3 169,62.2 182,63 195,45 208,58.9 221,61.4 234,8.2 247,32.7 260,57.3 273,63.8 286,67.1 299,72 312,76.9" fill="none" stroke="#ebe7dd" stroke-width="1.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"></polyline>
+</svg>
+<div class="m" style="display: flex; justify-content: space-between; margin-top: 6px; font-size: 9.5px">
+<span>00</span><span>06</span><span>12</span><span>18</span><span>24</span>
+</div>
+<div class="m" style="display: flex; gap: 14px; margin-top: 8px; font-size: 9.5px">
+<span><span style="color: #9db4ff">■</span> Schlaf</span><span><span style="color: #ebe7dd">■</span> Training</span><span><span style="color: #5c5952">■</span> 3,5 h danach ausgeblendet</span>
+</div>
+</section>
+
+<div class="hr"></div>
+
+<section>
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 class="m" style="margin: 0; font-weight: 500; color: #ebe7dd">Bewegung diese Woche</h2>
+<span class="m">Richtwert WHO</span>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px">
+<span class="m">Nach eigener Intensität</span><span><span class="s" style="font-size: 19px">228</span> <span class="m">/ 150–300 min</span></span>
+</div>
+<div class="trk" style="margin-top: 6px" role="img" aria-label="228 Minuten bei einem Richtwert von 150 bis 300: 132 moderat und 48 intensiv, intensive zählen doppelt">
+<div style="position: absolute; left: 0; width: 44%; top: 0; height: 2px; background: #ebe7dd"></div>
+<div style="position: absolute; left: 44%; width: 32%; top: 0; height: 2px; background: #ff6a3d"></div>
+<div style="position: absolute; left: 50%; width: 1px; top: -4px; height: 10px; background: #ebe7dd"></div>
+</div>
+<div class="m" style="display: flex; justify-content: space-between; margin-top: 8px; font-size: 9.5px">
+<span><span style="color: #ebe7dd">■</span> moderat 132</span><span><span style="color: #ff6a3d">■</span> intensiv 48 × 2</span><span>Ziel ab 150</span>
+</div>
+<p style="margin: 10px 0 0; font-size: 11px; line-height: 1.5; color: #8f8a80">Intensive Minuten zählen doppelt. Krafttraining wird nicht erfasst.</p>
+</section>
+
+<div class="hr"></div>
+
+<section style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr))">
+<div>
+<div class="m">Ruhepuls</div>
+<div class="s" style="font-size: 20px; margin-top: 4px">55</div>
+<div class="m" style="margin-top: 4px">+1 zum Median</div>
+<div class="m" style="margin-top: 2px; font-size: 9.5px">Mittel der Nacht</div>
+</div>
+<div class="col">
+<div class="m">HRV · 7 Tage</div>
+<div class="s" style="font-size: 20px; margin-top: 4px">58 <span style="font-size: 12px">ms</span></div>
+<div class="m" style="margin-top: 4px">normal 51–63</div>
+<div class="m" style="margin-top: 2px; font-size: 9.5px">letzte Nacht 61</div>
+</div>
+<div class="col">
+<div class="m">Atmung</div>
+<div class="s" style="font-size: 20px; margin-top: 4px">14,2</div>
+<div class="m" style="margin-top: 4px">normal 13,5–15</div>
+<div class="m" style="margin-top: 2px; font-size: 9.5px">pro Minute</div>
+</div>
+</section>
+</div>
+
+<nav aria-label="Bereiche" style="display: flex; border-top: 1px solid #1e2128; padding-bottom: 12px">
+<a href="#heute" class="tab" aria-current="page" style="color: #ebe7dd; box-shadow: inset 0 1px 0 #ff6a3d">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg>Heute</a>
+<a href="#schlaf" class="tab">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg>Schlaf</a>
+<a href="#verlauf" class="tab">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19v-8M12 19V5M19 19v-5"></path></svg>Verlauf</a>
+<a href="#sync" class="tab">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"></path></svg>Sync</a>
+<a href="#einstellungen" class="tab">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"></path><circle cx="15" cy="7" r="2"></circle><circle cx="9" cy="17" r="2"></circle></svg>Einstellungen</a>
+</nav>
+</div>
+</div>
+</section>
+<section class="screen" id="schlaf">
+<h2 class="screen-title">Schlaf</h2>
+<div class="frame">
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0a0b0d; color: #ebe7dd; font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace; display: flex; flex-direction: column">
+<div style="flex: 1; padding: 22px 20px 8px; overflow: hidden">
+<header>
+<div class="m">Nacht zum Sonntag · 23:12 – 06:48</div>
+<h1 class="s" style="margin: 6px 0 0; font-size: 26px">Schlaf</h1>
+<div class="m" style="display: flex; align-items: center; gap: 7px; margin-top: 8px; font-size: 9.5px"><span style="width: 6px; height: 6px; background: #9db4ff"></span>Fenster sicher · Lage und Puls stimmen überein</div>
+</header>
+
+<section style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 18px">
+<div>
+<div class="m">Geschlafen</div>
+<div class="s" style="font-size: 22px; margin-top: 6px">7:01</div>
+<div class="m" style="margin-top: 6px">soll 7–9 h</div>
+</div>
+<div class="col">
+<div class="m">Effizienz</div>
+<div class="s" style="font-size: 22px; margin-top: 6px">92 <span style="font-size: 13px">%</span></div>
+<div class="m" style="margin-top: 6px">ab 85 % gut</div>
+</div>
+<div class="col">
+<div class="m">Dein Ziel</div>
+<div class="s" style="font-size: 22px; margin-top: 6px; color: #9db4ff">91 <span style="font-size: 13px">%</span></div>
+<div class="m" style="margin-top: 6px">von 7:45 h</div>
+</div>
+</section>
+
+<div class="hr"></div>
+
+<section>
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 class="m" style="margin: 0; font-weight: 500; color: #ebe7dd">Durchschlafen und Rhythmus</h2>
+<span class="m">≥ mindestens</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 12px">
+<div>
+<div class="m" style="font-size: 9.5px">Wachzeit</div>
+<div class="s" style="font-size: 20px; margin-top: 4px">≥35 <span style="font-size: 12px">min</span></div>
+<div class="m" style="margin-top: 3px; font-size: 9.5px">gut ≤ 20</div>
+</div>
+<div class="col" style="padding-left: 10px">
+<div class="m" style="font-size: 9.5px">Aufgewacht</div>
+<div class="s" style="font-size: 20px; margin-top: 4px">≥2×</div>
+<div class="m" style="margin-top: 3px; font-size: 9.5px">gut ≤ 1×</div>
+</div>
+<div class="col" style="padding-left: 10px">
+<div class="m" style="font-size: 9.5px">Regelmäßig</div>
+<div class="s" style="font-size: 20px; margin-top: 4px">84</div>
+<div class="m" style="margin-top: 3px; font-size: 9.5px">Schnitt 81</div>
+</div>
+<div class="col" style="padding-left: 10px">
+<div class="m" style="font-size: 9.5px">Einschlafen</div>
+<div class="s" style="font-size: 20px; margin-top: 4px">±38 <span style="font-size: 12px">min</span></div>
+<div class="m" style="margin-top: 3px; font-size: 9.5px">ruhig ≤ 30</div>
+</div>
+</div>
+</section>
+
+<div class="hr"></div>
+
+<section>
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 class="m" style="margin: 0; font-weight: 500; color: #ebe7dd">Schlafphasen</h2>
+<span class="m">Schätzung ± 30 min</span>
+</div>
+<svg width="100%" height="118" viewBox="0 0 350 118" role="img" aria-label="Hypnogramm der Nacht mit Wach, REM, Leicht und Tief" style="display: block; margin-top: 12px">
+<g font-family="IBM Plex Mono, monospace" font-size="9.5" letter-spacing="0.8" fill="#8f8a80"><text x="0" y="15">WACH</text><text x="0" y="45">REM</text><text x="0" y="75">LEICHT</text><text x="0" y="105">TIEF</text></g>
+<g stroke="#1e2128"><line x1="54" x2="350" y1="27" y2="27"></line><line x1="54" x2="350" y1="57" y2="57"></line><line x1="54" x2="350" y1="87" y2="87"></line><line x1="54" x2="350" y1="117" y2="117"></line></g>
+<g fill="#ff6a3d"><rect x="54" y="4" width="9" height="18"></rect><rect x="187.1" y="4" width="6.5" height="18"></rect><rect x="342.9" y="4" width="7.1" height="18"></rect></g>
+<g fill="#9db4ff"><rect x="125.4" y="34" width="11.7" height="18"></rect><rect x="222.9" y="34" width="19.4" height="18"></rect><rect x="278" y="34" width="22.7" height="18"></rect><rect x="326.7" y="34" width="16.2" height="18"></rect></g>
+<g fill="#4c577d"><rect x="63" y="64" width="17" height="18"></rect><rect x="115.7" y="64" width="9.7" height="18"></rect><rect x="137.1" y="64" width="27.3" height="18"></rect><rect x="193.6" y="64" width="29.3" height="18"></rect><rect x="242.3" y="64" width="26" height="18"></rect><rect x="300.7" y="64" width="26" height="18"></rect></g>
+<g fill="#e3e9ff"><rect x="80" y="94" width="35.7" height="18"></rect><rect x="164.4" y="94" width="22.7" height="18"></rect><rect x="268.3" y="94" width="9.7" height="18"></rect></g>
+</svg>
+<div class="m" style="display: flex; justify-content: space-between; margin: 6px 0 0 54px; font-size: 9.5px">
+<span>23:12</span><span>01:00</span><span>03:00</span><span>05:00</span><span>06:48</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 16px">
+<div>
+<div class="m"><span style="color: #e3e9ff">■</span> Tief</div>
+<div class="s" style="font-size: 18px; margin-top: 4px">1:45</div>
+<div class="m" style="margin-top: 3px">Ø 1:38</div>
+</div>
+<div class="col" style="padding-left: 10px">
+<div class="m"><span style="color: #9db4ff">■</span> REM</div>
+<div class="s" style="font-size: 18px; margin-top: 4px">1:48</div>
+<div class="m" style="margin-top: 3px">Ø 1:41</div>
+</div>
+<div class="col" style="padding-left: 10px">
+<div class="m"><span style="color: #7482b3">■</span> Leicht</div>
+<div class="s" style="font-size: 18px; margin-top: 4px">3:28</div>
+<div class="m" style="margin-top: 3px">Ø 3:40</div>
+</div>
+<div class="col" style="padding-left: 10px">
+<div class="m"><span style="color: #ff6a3d">■</span> Wach</div>
+<div class="s" style="font-size: 18px; margin-top: 4px">0:35</div>
+<div class="m" style="margin-top: 3px">Ø 0:28</div>
+</div>
+</div>
+</section>
+
+<button type="button" style="width: 100%; min-height: 46px; margin-top: 20px; border: 1px solid #3a3f4b; border-radius: 2px; background: transparent; color: #ebe7dd; font: inherit; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase">Schlafzeiten korrigieren</button>
+<p style="margin: 12px 0 0; font-size: 11px; line-height: 1.5; color: #8f8a80">Dauer und Rhythmus sind verlässlich. Wachzeit erkennt das Armband nur etwa zur Hälfte, die Effizienz fällt rund 4 Punkte zu hoch aus. Phasen sind eine grobe Schätzung.</p>
+</div>
+
+<nav aria-label="Bereiche" style="display: flex; border-top: 1px solid #1e2128; padding-bottom: 12px">
+<a href="#heute" class="tab">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg>Heute</a>
+<a href="#schlaf" class="tab" aria-current="page" style="color: #ebe7dd; box-shadow: inset 0 1px 0 #ff6a3d">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg>Schlaf</a>
+<a href="#verlauf" class="tab">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19v-8M12 19V5M19 19v-5"></path></svg>Verlauf</a>
+<a href="#sync" class="tab">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"></path></svg>Sync</a>
+<a href="#einstellungen" class="tab">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"></path><circle cx="15" cy="7" r="2"></circle><circle cx="9" cy="17" r="2"></circle></svg>Einstellungen</a>
+</nav>
+</div>
+</div>
+</section>
+<section class="screen" id="verlauf">
+<h2 class="screen-title">Verlauf</h2>
+<div class="frame">
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0a0b0d; color: #ebe7dd; font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace; display: flex; flex-direction: column">
+<div style="flex: 1; padding: 22px 20px 8px; overflow: hidden">
+<header style="display: flex; justify-content: space-between; align-items: flex-end">
+<div>
+<div class="m">23.11. – 06.12.</div>
+<h1 class="s" style="margin: 6px 0 0; font-size: 26px">Verlauf</h1>
+</div>
+<div role="group" aria-label="Zeitraum" style="display: flex; gap: 18px">
+<button type="button" class="seg" aria-pressed="false">7 T</button>
+<button type="button" class="seg" aria-pressed="true" style="color: #ebe7dd; box-shadow: inset 0 -1px 0 #ff6a3d">14 T</button>
+<button type="button" class="seg" aria-pressed="false">30 T</button>
+</div>
+</header>
+
+<div style="margin-top: 14px">
+<section class="row">
+<div>
+<h2 class="m" style="margin: 0; font-weight: 400">HRV · 7 Tage</h2>
+<div class="s" style="font-size: 20px; margin-top: 4px">58 <span style="font-size: 12px">ms</span></div>
+<div class="m" style="margin-top: 4px">normal 51–63</div>
+</div>
+<svg width="100%" height="50" viewBox="0 0 232 50" preserveAspectRatio="none" role="img" aria-label="HRV als Mittel über 7 Nächte: steigt in der zweiten Woche von 53 auf 58 und bleibt im eigenen Normalbereich von 51 bis 63. Einzelne Nächte als Punkte" style="display: block">
+<rect x="0" y="8.9" width="232" height="21.5" fill="#ebe7dd" opacity="0.09"></rect>
+<g fill="#5c5952"><circle cx="8.3" cy="28.6" r="1.6"></circle><circle cx="24.9" cy="23.2" r="1.6"></circle><circle cx="41.4" cy="33.9" r="1.6"></circle><circle cx="58.0" cy="21.4" r="1.6"></circle><circle cx="74.6" cy="17.9" r="1.6"></circle><circle cx="91.2" cy="32.1" r="1.6"></circle><circle cx="107.7" cy="37.5" r="1.6"></circle><circle cx="124.3" cy="23.2" r="1.6"></circle><circle cx="140.9" cy="14.3" r="1.6"></circle><circle cx="157.4" cy="19.6" r="1.6"></circle><circle cx="174.0" cy="10.7" r="1.6"></circle><circle cx="190.6" cy="25.0" r="1.6"></circle><circle cx="207.2" cy="19.6" r="1.6"></circle><circle cx="223.7" cy="12.5" r="1.6"></circle></g>
+<polyline points="8.3,25.9 24.9,25.4 41.4,26.4 58.0,26.8 74.6,26.1 91.2,27.1 107.7,27.9 124.3,27.0 140.9,25.7 157.4,23.7 174.0,22.1 190.6,23.2 207.2,21.4 223.7,17.9" fill="none" stroke="#ebe7dd" stroke-width="1.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"></polyline>
+<circle cx="223.7" cy="17.9" r="2.6" fill="#ebe7dd"></circle>
+</svg>
+</section>
+
+<section class="row">
+<div>
+<h2 class="m" style="margin: 0; font-weight: 400">Ruhepuls</h2>
+<div class="s" style="font-size: 20px; margin-top: 4px">55 <span style="font-size: 12px">/min</span></div>
+<div class="m" style="margin-top: 4px">Median 54</div>
+<div class="m" style="margin-top: 2px"></div>
+</div>
+<div style="position: relative; display: flex; align-items: flex-end; gap: 3px; height: 50px">
+
+<div style="flex: 1; height: 30px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 27px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 33px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 27px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 30px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 37px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 43px; background: #8a3f28"></div>
+
+<div style="flex: 1; height: 30px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 27px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 30px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 27px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 33px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 30px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 33px; background: #ebe7dd"></div>
+
+<div style="position: absolute; left: 0; right: 0; bottom: 30px; height: 1px; background: #8f8a80; opacity: 1"></div>
+</div>
+</section>
+
+<section class="row">
+<div>
+<h2 class="m" style="margin: 0; font-weight: 400">Atmung</h2>
+<div class="s" style="font-size: 20px; margin-top: 4px">14,2 <span style="font-size: 12px">/min</span></div>
+<div class="m" style="margin-top: 4px">normal 13,5–15</div>
+<div class="m" style="margin-top: 2px"></div>
+</div>
+<div style="position: relative; display: flex; align-items: flex-end; gap: 3px; height: 50px">
+
+<div style="flex: 1; height: 18px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 22px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 17px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 23px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 20px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 27px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 32px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 22px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 18px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 20px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 17px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 22px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 18px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 20px; background: #ebe7dd"></div>
+
+<div style="position: absolute; left: 0; right: 0; bottom: 0px; height: 1px; background: #8f8a80; opacity: 0"></div>
+</div>
+</section>
+
+<section class="row">
+<div>
+<h2 class="m" style="margin: 0; font-weight: 400">Schlaf</h2>
+<div class="s" style="font-size: 20px; margin-top: 4px">7 <span style="font-size: 12px">h</span></div>
+<div class="m" style="margin-top: 4px">Ø 6,9</div>
+<div class="m" style="margin-top: 2px"></div>
+</div>
+<div style="position: relative; display: flex; align-items: flex-end; gap: 3px; height: 50px">
+
+<div style="flex: 1; height: 28px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 32px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 21px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 35px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 39px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 16px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 24px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 30px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 33px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 36px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 29px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 22px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 31px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 30px; background: #9db4ff"></div>
+
+<div style="position: absolute; left: 0; right: 0; bottom: 0px; height: 1px; background: #8f8a80; opacity: 0"></div>
+</div>
+</section>
+
+<section class="row">
+<div>
+<h2 class="m" style="margin: 0; font-weight: 400">Belastung</h2>
+<div class="s" style="font-size: 20px; margin-top: 4px">84 <span style="font-size: 12px">TRIMP</span></div>
+<div class="m" style="margin-top: 4px">7 T 490</div>
+<div class="m" style="margin-top: 2px">28 T 1.990</div>
+</div>
+<div style="position: relative; display: flex; align-items: flex-end; gap: 3px; height: 50px">
+
+<div style="flex: 1; height: 21px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 32px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 13px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 40px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 18px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 45px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 7px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 23px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 29px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 16px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 35px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 20px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 12px; background: #2a2e38"></div>
+
+<div style="flex: 1; height: 28px; background: #ff6a3d"></div>
+
+<div style="position: absolute; left: 0; right: 0; bottom: 0px; height: 1px; background: #8f8a80; opacity: 0"></div>
+</div>
+</section>
+
+
+<section class="row">
+<div>
+<h2 class="m" style="margin: 0; font-weight: 400">Aktivierung</h2>
+<div class="s" style="font-size: 20px; margin-top: 4px">3:15 <span style="font-size: 12px">h</span></div>
+<div class="m" style="margin-top: 4px">Ø 3:04</div>
+</div>
+<div style="display: flex; align-items: flex-end; gap: 3px; height: 50px">
+
+<div style="flex: 1; display: flex; flex-direction: column; gap: 1px; opacity: 0.45">
+<div style="height: 27px; background: #8a3f28"></div>
+<div style="height: 4px; background: #ff6a3d"></div>
+</div>
+
+<div style="flex: 1; display: flex; flex-direction: column; gap: 1px; opacity: 0.45">
+<div style="height: 34px; background: #8a3f28"></div>
+<div style="height: 8px; background: #ff6a3d"></div>
+</div>
+
+<div style="flex: 1; display: flex; flex-direction: column; gap: 1px; opacity: 0.45">
+<div style="height: 22px; background: #8a3f28"></div>
+<div style="height: 2px; background: #ff6a3d"></div>
+</div>
+
+<div style="flex: 1; display: flex; flex-direction: column; gap: 1px; opacity: 0.45">
+<div style="height: 31px; background: #8a3f28"></div>
+<div style="height: 5px; background: #ff6a3d"></div>
+</div>
+
+<div style="flex: 1; display: flex; flex-direction: column; gap: 1px; opacity: 0.45">
+<div style="height: 25px; background: #8a3f28"></div>
+<div style="height: 5px; background: #ff6a3d"></div>
+</div>
+
+<div style="flex: 1; display: flex; flex-direction: column; gap: 1px; opacity: 0.45">
+<div style="height: 38px; background: #8a3f28"></div>
+<div style="height: 11px; background: #ff6a3d"></div>
+</div>
+
+<div style="flex: 1; display: flex; flex-direction: column; gap: 1px; opacity: 0.45">
+<div style="height: 18px; background: #8a3f28"></div>
+<div style="height: 2px; background: #ff6a3d"></div>
+</div>
+
+<div style="flex: 1; display: flex; flex-direction: column; gap: 1px; opacity: 0.45">
+<div style="height: 29px; background: #8a3f28"></div>
+<div style="height: 6px; background: #ff6a3d"></div>
+</div>
+
+<div style="flex: 1; display: flex; flex-direction: column; gap: 1px; opacity: 0.45">
+<div style="height: 33px; background: #8a3f28"></div>
+<div style="height: 7px; background: #ff6a3d"></div>
+</div>
+
+<div style="flex: 1; display: flex; flex-direction: column; gap: 1px; opacity: 0.45">
+<div style="height: 24px; background: #8a3f28"></div>
+<div style="height: 3px; background: #ff6a3d"></div>
+</div>
+
+<div style="flex: 1; display: flex; flex-direction: column; gap: 1px; opacity: 0.45">
+<div style="height: 36px; background: #8a3f28"></div>
+<div style="height: 9px; background: #ff6a3d"></div>
+</div>
+
+<div style="flex: 1; display: flex; flex-direction: column; gap: 1px; opacity: 0.45">
+<div style="height: 27px; background: #8a3f28"></div>
+<div style="height: 5px; background: #ff6a3d"></div>
+</div>
+
+<div style="flex: 1; display: flex; flex-direction: column; gap: 1px; opacity: 0.45">
+<div style="height: 20px; background: #8a3f28"></div>
+<div style="height: 2px; background: #ff6a3d"></div>
+</div>
+
+<div style="flex: 1; display: flex; flex-direction: column; gap: 1px; opacity: 1">
+<div style="height: 29px; background: #8a3f28"></div>
+<div style="height: 6px; background: #ff6a3d"></div>
+</div>
+
+</div>
+</section>
+
+<div class="row" style="align-items: start; padding-top: 8px">
+<div class="m" style="font-size: 9.5px; line-height: 1.6"><span style="color: #8a3f28">■</span> erhöht<br><span style="color: #ff6a3d">■</span> stark erhöht</div>
+<div class="m" style="display: flex; justify-content: space-between; font-size: 9.5px"><span>23.11.</span><span>30.11.</span><span>heute</span></div>
+</div>
+</div>
+</div>
+
+<nav aria-label="Bereiche" style="display: flex; border-top: 1px solid #1e2128; padding-bottom: 12px">
+<a href="#heute" class="tab">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg>Heute</a>
+<a href="#schlaf" class="tab">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg>Schlaf</a>
+<a href="#verlauf" class="tab" aria-current="page" style="color: #ebe7dd; box-shadow: inset 0 1px 0 #ff6a3d">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19v-8M12 19V5M19 19v-5"></path></svg>Verlauf</a>
+<a href="#sync" class="tab">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"></path></svg>Sync</a>
+<a href="#einstellungen" class="tab">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"></path><circle cx="15" cy="7" r="2"></circle><circle cx="9" cy="17" r="2"></circle></svg>Einstellungen</a>
+</nav>
+</div>
+</div>
+</section>
+<section class="screen" id="sync">
+<h2 class="screen-title">Sync</h2>
+<div class="frame">
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0a0b0d; color: #ebe7dd; font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace; display: flex; flex-direction: column">
+<div style="flex: 1; padding: 22px 20px 8px; overflow: hidden">
+<header>
+<div class="m">Armband und Datensicherung</div>
+<h1 class="s" style="margin: 6px 0 0; font-size: 26px">Sync</h1>
+</header>
+
+<section style="display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); margin-top: 18px">
+<div>
+<div class="m">WHOOP 4.0</div>
+<div class="s" style="font-size: 22px; margin-top: 6px">Verbunden</div>
+</div>
+<div class="col">
+<div class="m">Akku</div>
+<div class="s" style="font-size: 22px; margin-top: 6px">64 <span style="font-size: 13px">%</span></div>
+</div>
+</section>
+
+<div class="hr"></div>
+
+<section>
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 class="m" style="margin: 0; font-weight: 500; color: #ff6a3d">Sync läuft</h2>
+<span class="m">noch ca. 11 min</span>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 10px">
+<div class="s" style="font-size: 40px">44 <span style="font-size: 20px">%</span></div>
+<div class="m" style="text-align: right; line-height: 1.7; padding-bottom: 6px">Block 18 von 41<br>seit gestern 08:12</div>
+</div>
+<div style="height: 2px; background: #262a33; margin-top: 12px" role="img" aria-label="Fortschritt 44 Prozent"><div style="width: 44%; height: 2px; background: #ff6a3d"></div></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 16px">
+<div>
+<div class="m">Gespeichert</div>
+<div class="s" style="font-size: 19px; margin-top: 4px">17 <span style="font-size: 12px">Blöcke</span></div>
+</div>
+<div class="col">
+<div class="m">Quittiert</div>
+<div class="s" style="font-size: 19px; margin-top: 4px">17 <span style="font-size: 12px">Blöcke</span></div>
+</div>
+</div>
+<p class="p" style="margin-top: 14px">Display anlassen und die App nicht wechseln. Abbrechen ist jederzeit sicher, quittierte Blöcke liegen schon auf dem iPhone.</p>
+<div style="display: flex; margin-top: 14px">
+<button type="button" class="btn">Abbrechen</button>
+</div>
+</section>
+
+<div class="hr"></div>
+
+<section>
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 class="m" style="margin: 0; font-weight: 500; color: #ebe7dd">Datensicherung</h2>
+<span class="m" style="color: #ff6a3d">Export vor 8 Tagen</span>
+</div>
+<p class="p" style="margin-top: 8px">Der letzte Export ist älter als eine Woche. Bluefy kann den Speicher löschen, der Export liegt dann noch in der Dateien-App.</p>
+<div style="display: flex; gap: 10px; margin-top: 14px">
+<button type="button" class="btn" style="background: #ebe7dd; border-color: #ebe7dd; color: #0a0b0d; font-weight: 500">Export erstellen</button>
+<button type="button" class="btn">Importieren</button>
+</div>
+<div class="m" style="display: flex; justify-content: space-between; margin-top: 14px; font-size: 9.5px">
+<span>Auf dem iPhone 64 MB</span><span>Dauerhafter Speicher: nein</span>
+</div>
+</section>
+</div>
+
+<nav aria-label="Bereiche" style="display: flex; border-top: 1px solid #1e2128; padding-bottom: 12px">
+<a href="#heute" class="tab">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg>Heute</a>
+<a href="#schlaf" class="tab">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg>Schlaf</a>
+<a href="#verlauf" class="tab">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19v-8M12 19V5M19 19v-5"></path></svg>Verlauf</a>
+<a href="#sync" class="tab" aria-current="page" style="color: #ebe7dd; box-shadow: inset 0 1px 0 #ff6a3d">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"></path></svg>Sync</a>
+<a href="#einstellungen" class="tab">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"></path><circle cx="15" cy="7" r="2"></circle><circle cx="9" cy="17" r="2"></circle></svg>Einstellungen</a>
+</nav>
+</div>
+</div>
+</section>
+<section class="screen" id="einstellungen">
+<h2 class="screen-title">Einstellungen</h2>
+<div class="frame">
+<div style="width: 390px; height: 1400px; box-sizing: border-box; background: #0a0b0d; color: #ebe7dd; font-family: 'IBM Plex Mono', ui-monospace, Menlo, monospace; display: flex; flex-direction: column">
+<div style="flex: 1; padding: 22px 20px 16px; display: flex; flex-direction: column; gap: 26px">
+<header>
+<div class="m">Profil, Daten und Armband</div>
+<h1 class="s" style="margin: 6px 0 0; font-size: 26px">Einstellungen</h1>
+</header>
+
+<section>
+<h2 class="m" style="margin: 0; font-weight: 500; color: #ebe7dd">Profil</h2>
+<div class="grp">
+<label class="row" for="p-age">Alter<input id="p-age" class="inp" type="number" value="38"></label>
+<label class="row" for="p-sex">Geschlecht<select id="p-sex" class="inp"><option>auswählen</option><option>weiblich</option><option>männlich</option></select></label>
+<label class="row" for="p-height">Größe<input id="p-height" class="inp" type="text" value="182 cm"></label>
+<label class="row" for="p-weight">Gewicht<input id="p-weight" class="inp" type="text" value="80 kg"></label>
+</div>
+<p class="p">Alter für den Maximalpuls, Geschlecht und Gewicht für Belastung und Kalorien. Bleibt auf dem iPhone.</p>
+</section>
+
+<section>
+<h2 class="m" style="margin: 0; font-weight: 500; color: #ebe7dd">Herz und Schlaf</h2>
+<div class="grp">
+<button type="button" class="row"><span>Maximalpuls</span><span class="val">181 ± 10 · aus dem Alter</span></button>
+<div class="row">
+<span id="l-learn">Aus Höchstwerten lernen</span>
+<button type="button" role="switch" aria-checked="true" aria-labelledby="l-learn" style="flex: none; min-height: 44px; padding: 0; border: 0; background: transparent; display: flex; align-items: center"><span style="width: 40px; height: 22px; box-sizing: border-box; border-radius: 2px; background: #ebe7dd; padding: 3px; display: flex; justify-content: flex-end"><span style="width: 16px; height: 16px; border-radius: 1px; background: #0a0b0d"></span></span></button>
+</div>
+<button type="button" class="row"><span>Schlafziel</span><span class="val">7:45 h</span></button>
+<button type="button" class="row"><span>Baseline-Zeitraum</span><span class="val">28 Tage</span></button>
+</div>
+</section>
+
+<section>
+<h2 class="m" style="margin: 0; font-weight: 500; color: #ebe7dd">Daten</h2>
+<div class="grp">
+<button type="button" class="row"><span>Originalpakete aufbewahren</span><span class="val">14 Tage</span></button>
+<button type="button" class="row"><span>Export-Erinnerung</span><span class="val">nach 7 Tagen</span></button>
+<div class="row"><span>Dauerhafter Speicher</span><button type="button" style="min-height: 32px; padding: 0 10px; border: 1px solid #3a3f4b; border-radius: 2px; background: transparent; color: #ebe7dd; font: inherit; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase">nein · anfordern</button></div>
+<button type="button" class="row"><span>Export erstellen</span><span class="val" aria-hidden="true">→</span></button>
+<button type="button" class="row"><span>Aus Export wiederherstellen</span><span class="val" aria-hidden="true">→</span></button>
+</div>
+<p class="p">Auf dem iPhone: 64 MB. Der Export enthält Ergebnisse, Minutenwerte und auf Wunsch die Originalpakete.</p>
+</section>
+
+<section>
+<h2 class="m" style="margin: 0; font-weight: 500; color: #ebe7dd">Armband</h2>
+<div class="grp">
+<div class="row"><span>WHOOP 4.0</span><span class="val">gekoppelt · Akku 64 %</span></div>
+<button type="button" class="row"><span>Verbindung trennen</span><span class="val" aria-hidden="true">→</span></button>
+</div>
+</section>
+
+<section>
+<h2 class="m" style="margin: 0; font-weight: 500; color: #ebe7dd">Über</h2>
+<div class="grp">
+<div class="row"><span>Version</span><span class="val">0.2.0</span></div>
+</div>
+<p class="p">Alle Werte sind eigene Näherungen, keine medizinischen Messwerte. Keine Daten verlassen das Gerät.</p>
+</section>
+
+<button type="button" style="min-height: 46px; border: 1px solid #ff6a3d; border-radius: 2px; background: transparent; color: #ff6a3d; font: inherit; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase">Alle Daten auf diesem iPhone löschen</button>
+</div>
+
+<nav aria-label="Bereiche" style="display: flex; border-top: 1px solid #1e2128; padding-bottom: 12px">
+<a href="#heute" class="tab">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg>Heute</a>
+<a href="#schlaf" class="tab">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg>Schlaf</a>
+<a href="#verlauf" class="tab">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19v-8M12 19V5M19 19v-5"></path></svg>Verlauf</a>
+<a href="#sync" class="tab">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"></path></svg>Sync</a>
+<a href="#einstellungen" class="tab" aria-current="page" style="color: #ebe7dd; box-shadow: inset 0 1px 0 #ff6a3d">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"></path><circle cx="15" cy="7" r="2"></circle><circle cx="9" cy="17" r="2"></circle></svg>Einstellungen</a>
+</nav>
+</div>
+</div>
+</section>
+</div>
+</body>
+</html>
