@@ -18,8 +18,10 @@ if ! docker image inspect "$IMAGE" >/dev/null 2>&1; then
   docker build --quiet --tag "$IMAGE" --file "$DOCKERFILE" "$ROOT/scripts" >/dev/null
 fi
 
+# --ulimit core=0: ein abstürzender Testprozess schreibt keine Speicherabbilder ins Paket.
 exec docker run --rm \
   --network none \
+  --ulimit core=0 \
   --user "$(id -u):$(id -g)" \
   --env HOME=/tmp \
   --volume "$ROOT:/src" \

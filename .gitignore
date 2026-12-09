@@ -27,3 +27,6 @@ captures/
 # Swift-Pakete: Build-Ordner von swift build/test
 .build/
 .swiftpm/
+
+# Speicherabbilder abgestürzter Testprozesse
+core.[0-9]*
