@@ -13,7 +13,7 @@ settings:
     SWIFT_VERSION: "6.0"
     # Version nach Semver mit drei Segmenten. Die Build-Nummer und der Commit
     # kommen beim Build in GitHub Actions dazu.
-    MARKETING_VERSION: "0.3.0"
+    MARKETING_VERSION: "0.4.0"
     CURRENT_PROJECT_VERSION: "1"
     BUILD_COMMIT: lokal
 
@@ -44,8 +44,12 @@ targets:
         NSBluetoothAlwaysUsageDescription: Die App verbindet sich per Bluetooth mit deinem Armband und lädt dessen Messdaten auf dieses iPhone.
         # Bluetooth im Hintergrund: Verbindung halten, bei Ereignissen geweckt werden,
         # nach einem Beenden durch iOS neu gestartet werden (Wiederherstellung).
+        # fetch: Hintergrund-Aktualisierung als zusätzlicher Anlass für einen Sync.
         UIBackgroundModes:
           - bluetooth-central
+          - fetch
+        BGTaskSchedulerPermittedIdentifiers:
+          - de.fitnesstracker.app.sync
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait

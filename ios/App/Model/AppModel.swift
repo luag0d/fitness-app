@@ -1,3 +1,4 @@
+import BackgroundTasks
 import BandKit
 import Foundation
 import Observation
@@ -22,6 +23,29 @@ struct RememberedBand: Codable, Equatable {
     }
 }
 
+/// Settings and times of the automatic sync, kept in UserDefaults (readable while locked).
+enum SyncDefaults {
+    private static let autoSyncKey = "autoSync"
+    private static let lastCompletedKey = "lastCompletedSyncAt"
+    private static let lastAttemptKey = "lastSyncAttemptAt"
+
+    /// On unless switched off.
+    static var autoSync: Bool {
+        get { UserDefaults.standard.object(forKey: autoSyncKey) as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: autoSyncKey) }
+    }
+
+    static var lastCompletedAt: Date? {
+        get { UserDefaults.standard.object(forKey: lastCompletedKey) as? Date }
+        set { UserDefaults.standard.set(newValue, forKey: lastCompletedKey) }
+    }
+
+    static var lastAttemptAt: Date? {
+        get { UserDefaults.standard.object(forKey: lastAttemptKey) as? Date }
+        set { UserDefaults.standard.set(newValue, forKey: lastAttemptKey) }
+    }
+}
+
 enum ExportState: Equatable {
     case none
     case running(notifications: Int)
@@ -30,7 +54,8 @@ enum ExportState: Equatable {
 }
 
 /// Location of the database: Application Support, excluded from backups, so the
-/// health data stays on this iPhone and never ends up in iCloud.
+/// health data stays on this iPhone and never ends up in iCloud. Readable after the
+/// first unlock, so the sync can write while the iPhone is locked.
 enum StoreLocation {
     static func databasePath() throws -> String {
         let base = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
@@ -40,12 +65,21 @@ enum StoreLocation {
         var values = URLResourceValues()
         values.isExcludedFromBackup = true
         try directory.setResourceValues(values)
+        // Not .complete: then SQLite could not write while the iPhone is locked.
+        // New files in the directory (database, WAL, SHM) inherit this class.
+        try FileManager.default.setAttributes([.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication],
+                                              ofItemAtPath: directory.path)
         return directory.appendingPathComponent("fitness.sqlite").path
     }
 }
 
 /// State and actions of the screen. One SyncSession per connection, so the
-/// handshake runs exactly once per connection.
+/// handshake runs exactly once per connection; on that connection any number of
+/// downloads run one after another.
+///
+/// Automatic sync (step 4): with `autoSync` on, the app keeps an open connection
+/// request for the remembered band and asks `AutoSyncPolicy` on every wake-up
+/// (connected, foreground, band activity, background refresh) whether to download.
 @MainActor
 @Observable
 final class AppModel {
@@ -58,6 +92,8 @@ final class AppModel {
         case downloading
     }
 
+    static let refreshTaskID = "de.fitnesstracker.app.sync"
+
     private(set) var bluetooth: BluetoothState = .unknown
     private(set) var phase: Phase = .idle
     private(set) var discovered: [DiscoveredBand] = []
@@ -69,10 +105,23 @@ final class AppModel {
     private(set) var storeError: String?
     private(set) var export: ExportState = .none
     private(set) var reportCopied = false
+    private(set) var autoSync = SyncDefaults.autoSync
+    private(set) var lastCompletedSyncAt = SyncDefaults.lastCompletedAt
+    /// Trigger of the running download, nil if none runs.
+    private(set) var runningTrigger: SyncTrigger?
+    /// The latest full downloads of all connections, newest first.
+    private(set) var recentSyncs: [DownloadSummary] = []
 
     private let central = BandCentral()
+    private let policy = AutoSyncPolicy.standard
     @ObservationIgnored private var store: SQLiteStore?
     @ObservationIgnored private var session: SyncSession?
+    @ObservationIgnored private var sessionWasReady = false
+    @ObservationIgnored private var runningMode: DownloadMode?
+    @ObservationIgnored private var failuresInRow = 0
+    @ObservationIgnored private var reconnectNotBefore: Date?
+    @ObservationIgnored private var reconnectTask: Task<Void, Never>?
+    @ObservationIgnored private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
     @ObservationIgnored private var refreshTask: Task<Void, Never>?
     @ObservationIgnored private var scanTimeout: Task<Void, Never>?
 
@@ -94,10 +143,11 @@ final class AppModel {
         switch phase {
         case .idle: "Nicht verbunden"
         case .scanning: "Suche läuft"
-        case .connecting: "Verbinde …"
+        case .connecting: autoSync ? "Warte auf \(rememberedBand?.name ?? "Armband") …" : "Verbinde …"
         case .preparing: "Koppeln und Handshake …"
         case .ready: "Bereit: \(connectedName ?? "Armband")"
-        case .downloading: "Download läuft"
+        case .downloading:
+            runningTrigger.map { $0 == .manual ? "Download läuft" : "Automatischer Sync läuft" } ?? "Download läuft"
         }
     }
 
@@ -125,26 +175,60 @@ final class AppModel {
     func connect(to band: DiscoveredBand) {
         rememberedBand = RememberedBand(id: band.id, name: band.name)
         rememberedBand?.save()
+        failuresInRow = 0
+        reconnectNotBefore = nil
         connect(id: band.id)
     }
 
     func connectRemembered() {
         guard let band = rememberedBand else { return }
+        failuresInRow = 0
+        reconnectNotBefore = nil
         connect(id: band.id)
     }
 
+    /// Disconnecting by hand also switches the automatic sync off, otherwise it would
+    /// reconnect at once.
     func disconnect() {
+        if autoSync { setAutoSync(false) }
+        reconnectTask?.cancel()
+        reconnectTask = nil
         central.disconnect()
+        if phase == .connecting { phase = .idle }
     }
 
-    func startDownload(_ mode: DownloadMode) {
+    func setAutoSync(_ enabled: Bool) {
+        guard enabled != autoSync else { return }
+        autoSync = enabled
+        SyncDefaults.autoSync = enabled
+        appendLog(enabled ? "Automatischer Sync an" : "Automatischer Sync aus")
+        if enabled {
+            failuresInRow = 0
+            reconnectNotBefore = nil
+            autoConnectIfNeeded()
+            considerSync(.foreground)
+        } else if phase == .connecting {
+            // An open request without timeout would otherwise wait forever.
+            central.disconnect()
+        }
+    }
+
+    func startDownload(_ mode: DownloadMode, trigger: SyncTrigger = .manual) {
         guard let session, phase == .ready else { return }
         phase = .downloading
-        UIApplication.shared.isIdleTimerDisabled = true
-        startRefreshLoop()
+        runningTrigger = trigger
+        runningMode = mode
+        if mode == .full {
+            let now = Date()
+            SyncDefaults.lastAttemptAt = now
+        }
+        // By hand the user waits in front of the screen; an automatic sync may let it lock.
+        if trigger == .manual { UIApplication.shared.isIdleTimerDisabled = true }
+        beginBackgroundTime()
+        if isActive { startRefreshLoop() }
         Task {
             do {
-                try await session.startDownload(mode)
+                try await session.startDownload(mode, trigger: trigger)
             } catch {
                 // The session reports the end itself (downloadFinished), here only the reason.
                 self.appendLog("Download nicht gestartet: \(error)")
@@ -196,13 +280,95 @@ final class AppModel {
         }
     }
 
+    // MARK: - Wake-ups
+
+    /// The app came to the foreground.
+    func appBecameActive() {
+        autoConnectIfNeeded()
+        considerSync(.foreground)
+        if phase == .downloading { startRefreshLoop() }
+        Task {
+            await refreshStoredCount()
+            await loadRecentSyncs()
+        }
+    }
+
+    /// The app went to the background: no screen updates, ask iOS for a later refresh.
+    func appEnteredBackground() {
+        stopRefreshLoop()
+        scheduleBackgroundRefresh()
+    }
+
+    /// iOS granted a background refresh. A started download keeps the app awake through
+    /// its own Bluetooth traffic and background time, so the task ends once it is decided.
+    func handleBackgroundRefresh(_ task: BGAppRefreshTask) {
+        scheduleBackgroundRefresh()
+        appendLog("Hintergrund-Aktualisierung")
+        autoConnectIfNeeded()
+        let decision = considerSync(.backgroundRefresh)
+        Task {
+            await decision?.value
+            task.setTaskCompleted(success: true)
+        }
+    }
+
+    func scheduleBackgroundRefresh() {
+        guard autoSync, rememberedBand != nil else { return }
+        let request = BGAppRefreshTaskRequest(identifier: Self.refreshTaskID)
+        request.earliestBeginDate = Date().addingTimeInterval(policy.backgroundInterval)
+        do {
+            try BGTaskScheduler.shared.submit(request)
+        } catch {
+            appendLog("Hintergrund-Aktualisierung nicht angemeldet: \(error)")
+        }
+    }
+
+    // MARK: - Automatic sync
+
+    /// Opens a connection request for the remembered band, unless one is open or a
+    /// backoff after failures is still running.
+    private func autoConnectIfNeeded() {
+        guard autoSync, let band = rememberedBand, bluetooth == .poweredOn, phase == .idle,
+              reconnectTask == nil else { return }
+        if let notBefore = reconnectNotBefore, notBefore > Date() {
+            let wait = notBefore.timeIntervalSinceNow
+            reconnectTask = Task {
+                try? await Task.sleep(for: .seconds(wait))
+                self.reconnectTask = nil
+                guard !Task.isCancelled else { return }
+                self.autoConnectIfNeeded()
+            }
+            return
+        }
+        reconnectNotBefore = nil
+        connect(id: band.id)
+    }
+
+    /// Asks the policy and starts a full download if one is due. The returned task ends
+    /// once that is decided (and the download, if any, has started).
+    @discardableResult
+    private func considerSync(_ trigger: SyncTrigger) -> Task<Void, Never>? {
+        guard autoSync, let session, phase == .ready else { return nil }
+        return Task {
+            let isReady = await session.isReady
+            let isDownloading = await session.isDownloading
+            guard self.session === session, self.phase == .ready else { return }
+            let due = self.policy.shouldSync(trigger, now: Date(), lastCompletedAt: SyncDefaults.lastCompletedAt,
+                                             lastAttemptAt: SyncDefaults.lastAttemptAt,
+                                             isReady: isReady, isDownloading: isDownloading)
+            guard due else { return }
+            self.appendLog("Automatischer Sync (Anlass: \(trigger.rawValue))")
+            self.startDownload(.full, trigger: trigger)
+        }
+    }
+
     // MARK: - Events
 
     private func connect(id: UUID) {
         guard bluetooth == .poweredOn, phase == .idle || phase == .scanning else { return }
         scanTimeout?.cancel()
         phase = .connecting
-        central.connect(to: id, timeout: BandCentral.manualConnectTimeout)
+        central.connect(to: id, timeout: autoSync ? nil : BandCentral.manualConnectTimeout)
     }
 
     private func handle(_ event: CentralEvent) {
@@ -210,6 +376,7 @@ final class AppModel {
         case let .state(state):
             bluetooth = state
             if state != .poweredOn, phase == .scanning { phase = .idle }
+            if state == .poweredOn { autoConnectIfNeeded() }
         case let .discovered(band):
             guard phase == .scanning else { return }
             if let index = discovered.firstIndex(where: { $0.id == band.id }) {
@@ -231,8 +398,21 @@ final class AppModel {
             session = nil
             connectedName = nil
             phase = .idle
+            runningTrigger = nil
+            runningMode = nil
             stopRefreshLoop()
             UIApplication.shared.isIdleTimerDisabled = false
+            // A connection that never got ready counts as a failure and delays the next attempt.
+            if sessionWasReady {
+                failuresInRow = 0
+            } else {
+                failuresInRow += 1
+            }
+            sessionWasReady = false
+            let delay = policy.reconnectDelay(failuresInRow: failuresInRow)
+            reconnectNotBefore = delay == .zero ? nil : Date().addingTimeInterval(TimeInterval(delay.components.seconds))
+            autoConnectIfNeeded()
+            endBackgroundTime()
         case let .log(text):
             appendLog(text)
         }
@@ -241,13 +421,17 @@ final class AppModel {
     private func startSession(name: String, connectMs: Int) {
         guard let store else {
             appendLog("Ohne Speicher wird nichts heruntergeladen")
+            setAutoSync(false)
             central.disconnect()
             return
         }
         let session = SyncSession(transport: central, store: store, deviceName: name,
                                   appVersion: AppInfo.label, gattConnectMs: connectMs)
         self.session = session
+        sessionWasReady = false
         phase = .preparing
+        // Handshake and first download may happen in the background.
+        beginBackgroundTime()
         central.setNotificationHandler { characteristic, bytes, receivedAt in
             session.receive(characteristic, bytes, at: receivedAt)
         }
@@ -262,7 +446,12 @@ final class AppModel {
                 try await session.prepare()
                 guard self.session === session else { return }
                 self.phase = .ready
+                self.sessionWasReady = true
+                self.failuresInRow = 0
                 self.report = await session.report()
+                await self.considerSync(.connected)?.value
+                // No download started: the extra background time is no longer needed.
+                if self.phase == .ready { self.endBackgroundTime() }
             } catch {
                 self.appendLog("Vorbereitung fehlgeschlagen: \(error)")
                 if self.session === session { self.central.disconnect() }
@@ -275,25 +464,53 @@ final class AppModel {
         case let .log(line):
             appendLog(line)
         case .bandActivity:
-            break
+            guard self.session === session else { return }
+            considerSync(.bandActivity)
         case .changed:
-            guard self.session === session, refreshTask == nil else { return }
+            guard self.session === session, refreshTask == nil, isActive else { return }
             Task { self.report = await session.report() }
         case let .downloadFinished(reason):
             appendLog("Download beendet: \(reason.label)")
+            if runningMode == .full, reason == .completed || reason == .idle {
+                let now = Date()
+                lastCompletedSyncAt = now
+                SyncDefaults.lastCompletedAt = now
+            }
+            runningTrigger = nil
+            runningMode = nil
             stopRefreshLoop()
             UIApplication.shared.isIdleTimerDisabled = false
             Task {
-                self.report = await session.report()
-                await self.refreshStoredCount()
+                if self.isActive {
+                    self.report = await session.report()
+                    await self.refreshStoredCount()
+                    await self.loadRecentSyncs()
+                }
                 if self.session === session, self.phase == .downloading {
                     self.phase = await session.isReady ? .ready : .idle
                 }
+                self.endBackgroundTime()
             }
         }
     }
 
     // MARK: - Helpers
+
+    private var isActive: Bool { UIApplication.shared.applicationState == .active }
+
+    /// Extra time after the last Bluetooth event, so the last commit and the report get written.
+    private func beginBackgroundTime() {
+        guard backgroundTask == .invalid else { return }
+        backgroundTask = UIApplication.shared.beginBackgroundTask(withName: "Sync") { [weak self] in
+            MainActor.assumeIsolated { self?.endBackgroundTime() }
+        }
+    }
+
+    private func endBackgroundTime() {
+        guard backgroundTask != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(backgroundTask)
+        backgroundTask = .invalid
+    }
 
     private func startRefreshLoop() {
         refreshTask?.cancel()
@@ -314,6 +531,14 @@ final class AppModel {
     private func refreshStoredCount() async {
         guard let store else { return }
         storedNotifications = try? await store.notificationCount()
+    }
+
+    private func loadRecentSyncs() async {
+        guard let store, let sessions = try? await store.sessions() else { return }
+        recentSyncs = Array(sessions.flatMap(\.downloads)
+            .filter { $0.mode == .full }
+            .sorted { $0.startedAt > $1.startedAt }
+            .prefix(20))
     }
 
     private func exportProgress(_ count: Int) {
@@ -337,6 +562,18 @@ extension EndReason {
         case .storageError: "Speicherfehler, nicht quittiert"
         case .error: "Fehler"
         case .disconnected: "Verbindung getrennt"
+        }
+    }
+}
+
+extension SyncTrigger {
+    var label: String {
+        switch self {
+        case .manual: "von Hand"
+        case .connected: "Verbindung"
+        case .foreground: "App geöffnet"
+        case .bandActivity: "Armband aktiv"
+        case .backgroundRefresh: "Hintergrund"
         }
     }
 }
