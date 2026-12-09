@@ -41,6 +41,7 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         BuildCommit: $(BUILD_COMMIT)
         ITSAppUsesNonExemptEncryption: false
+        NSBluetoothAlwaysUsageDescription: Die App verbindet sich per Bluetooth mit deinem Armband und lädt dessen Messdaten auf dieses iPhone.
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
