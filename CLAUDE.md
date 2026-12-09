@@ -5,7 +5,7 @@
 - **Native iOS-App** unter `ios/`: Swift 6, SwiftUI, Core Bluetooth, Ziel iOS 18. Keine Abhängigkeiten in der App.
 - Das Xcode-Projekt erzeugt **XcodeGen** (feste Version mit Prüfsumme, nur im Build) aus `ios/project.yml`. Projektdatei und `Info.plist` liegen nicht im Repo.
 - Build: GitHub Actions auf macOS (`.github/workflows/ios.yml`), unsignierte `.ipa`, Workflow startet nur von Hand. Installiert wird per SideStore mit kostenloser Apple-ID, siehe `docs/ios-installation.md`.
-- **Logik gehört in das Paket `ios/Packages/BandKit`** (Protokoll, Sync-Ablauf, Speicherformat, Auswertungen). Es nutzt keine Apple-Frameworks außer Foundation und muss unter Linux bauen. Getestet wird lokal mit `scripts/swift-test.sh` (offizielles Docker-Image `swift`, feste Version) und in CI. Tests mit Swift Testing.
+- **Logik gehört in das Paket `ios/Packages/BandKit`** (Protokoll, Sync-Ablauf, Speicherformat, Auswertungen). Es nutzt keine Apple-Frameworks außer Foundation und muss unter Linux bauen. Getestet wird lokal mit `scripts/swift-test.sh` (offizielles Docker-Image `swift` in fester Version plus SQLite-Header, `scripts/swift.Dockerfile`) und in CI. Tests mit Swift Testing.
 - Die App-Schicht in `ios/App/` (SwiftUI, Core Bluetooth) bleibt dünn. Sie lässt sich nur in CI kompilieren, weil es lokal kein iOS-SDK gibt.
 - **Übergangsweise** gibt es noch die Web-App unter `app/` (siehe folgende Punkte). Sie wird entfernt, sobald der Sync der nativen App im Vordergrund läuft und ein letzter Export aus Bluefy gesichert ist.
 - Web-App in **Vanilla JavaScript** (ES-Module, JSDoc), HTML und CSS. **Kein Build-Schritt, keine Laufzeit-Abhängigkeiten.**

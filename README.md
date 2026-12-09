@@ -12,9 +12,10 @@ Aktueller Stand:
 ios/                 native iOS-App (Swift, SwiftUI)
   project.yml        XcodeGen-Spezifikation, daraus entsteht beim Build das Xcode-Projekt
   App/               App-Schicht: SwiftUI, später Core Bluetooth
-  Packages/BandKit/  Logik ohne Apple-Frameworks: Protokoll, später Sync und Auswertung
+  Packages/BandKit/  Logik ohne Apple-Frameworks: Protokoll, Sync, Speicher, später Auswertung
 scripts/
-  swift-test.sh      testet BandKit lokal im offiziellen Swift-Docker-Image
+  swift-test.sh      testet BandKit lokal in Docker (offizielles Swift-Image plus SQLite-Header)
+  swift.Dockerfile   das Image dazu, wird beim ersten Aufruf gebaut
 .github/workflows/
   ios.yml            Build der unsignierten .ipa, startet nur von Hand
   pages.yml          Veröffentlichung der Web-App, startet nur von Hand
@@ -56,6 +57,8 @@ Die Logik in `ios/Packages/BandKit` lässt sich lokal kompilieren und testen. Da
 ```bash
 scripts/swift-test.sh
 ```
+
+Beim ersten Aufruf baut das Skript aus `scripts/swift.Dockerfile` ein lokales Image: das offizielle Image `swift:6.3.3-noble` plus `libsqlite3-dev`, weil BandKit unter Linux die SQLite-Header braucht. Dafür ist einmal Netz nötig. Die Tests selbst laufen ohne Netz (`--network none`). Ändert sich das Dockerfile, baut das Skript das Image neu.
 
 Die App selbst braucht das iOS-SDK, und das gibt es nur auf macOS. Gebaut wird sie deshalb in GitHub Actions: **Actions → „iOS“ → „Run workflow“**, Branch wählen. Das Ergebnis ist eine unsignierte `.ipa` unter „Artifacts“. SideStore signiert und installiert sie auf dem iPhone. Die Anleitung steht in [docs/ios-installation.md](docs/ios-installation.md).
 
