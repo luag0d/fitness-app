@@ -40,7 +40,7 @@ public struct AutoSyncPolicy: Equatable, Sendable {
 
     public static let standard = AutoSyncPolicy(
         foregroundInterval: 5 * 60,
-        backgroundInterval: 30 * 60,
+        backgroundInterval: 15 * 60,
         retryInterval: 5 * 60,
         reconnectDelays: [.zero, .seconds(5), .seconds(30), .seconds(120), .seconds(300)]
     )

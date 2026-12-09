@@ -36,11 +36,11 @@ struct AutoSyncTests {
         #expect(due(.foreground, completed: nil))
     }
 
-    @Test("Im Hintergrund nach 30 Minuten")
+    @Test("Im Hintergrund nach 15 Minuten")
     func backgroundInterval() {
         for trigger in [SyncTrigger.bandActivity, .backgroundRefresh] {
-            #expect(!due(trigger, completed: minutesAgo(29)))
-            #expect(due(trigger, completed: minutesAgo(30)))
+            #expect(!due(trigger, completed: minutesAgo(14)))
+            #expect(due(trigger, completed: minutesAgo(15)))
             #expect(due(trigger, completed: nil))
         }
     }

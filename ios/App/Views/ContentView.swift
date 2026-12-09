@@ -102,7 +102,7 @@ private struct AutoSyncSection: View {
         } header: {
             Text("Automatischer Sync")
         } footer: {
-            Text("Die App hält die Verbindung und lädt bei jeder Gelegenheit, im Hintergrund höchstens alle 30 Minuten. Die App nicht im App-Umschalter wegwischen, sonst weckt iOS sie nicht mehr. „Trennen“ schaltet den automatischen Sync aus.")
+            Text("Die App hält die Verbindung und lädt bei jeder Gelegenheit, im Hintergrund höchstens alle 15 Minuten. Die App nicht im App-Umschalter wegwischen, sonst weckt iOS sie nicht mehr. „Trennen“ schaltet den automatischen Sync aus.")
         }
     }
 }

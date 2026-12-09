@@ -12,11 +12,11 @@ iOS gibt einer App im Hintergrund keine Zeitgeber. Sie wird nur kurz geweckt, we
 |---|---|---|
 | Verbindung (`connected`) | neue Verbindung steht, Handshake fertig | immer |
 | App geöffnet (`foreground`) | App kommt in den Vordergrund | 5 min |
-| Armband aktiv (`bandActivity`) | Paket vom Armband außerhalb eines Downloads, höchstens einmal pro Minute gemeldet | 30 min |
-| Hintergrund (`backgroundRefresh`) | Hintergrund-Aktualisierung von iOS, Zeitpunkt bestimmt iOS | 30 min |
+| Armband aktiv (`bandActivity`) | Paket vom Armband außerhalb eines Downloads, höchstens einmal pro Minute gemeldet | 15 min |
+| Hintergrund (`backgroundRefresh`) | Hintergrund-Aktualisierung von iOS, Zeitpunkt bestimmt iOS | 15 min |
 | von Hand (`manual`) | Knopf „Voll-Download starten“ | immer |
 
-Ein gescheiterter Versuch wird frühestens nach 5 Minuten wiederholt. Als „vollständig“ zählt ein Voll-Download, der mit „fertig“ oder „Leerlauf“ endet.
+Bis Version 0.4.0 galten im Hintergrund 30 Minuten, ab 0.4.1 sind es 15. Ein gescheiterter Versuch wird frühestens nach 5 Minuten wiederholt. Als „vollständig“ zählt ein Voll-Download, der mit „fertig“ oder „Leerlauf“ endet.
 
 ## Was die App macht
 
@@ -31,12 +31,12 @@ Ein gescheiterter Versuch wird frühestens nach 5 Minuten wiederholt. Als „vol
 ## Grenzen
 
 - **Nicht wegwischen.** Wischt man die App im App-Umschalter weg, weckt iOS sie nicht mehr, bis man sie wieder öffnet.
-- **Das Armband schickt auch in Ruhe von selbst Pakete** (Test vom 09.12.2026). Dadurch wird die App laufend geweckt, und der Anlass „Armband aktiv“ startet im Hintergrund alle 30 Minuten einen Sync. Die Hintergrund-Aktualisierung von iOS wird dafür nicht gebraucht.
+- **Das Armband schickt auch in Ruhe von selbst Pakete** (Test vom 09.12.2026). Dadurch wird die App laufend geweckt, und der Anlass „Armband aktiv“ startet im Hintergrund alle 15 Minuten einen Sync (bis 0.4.0: 30 Minuten). Die Hintergrund-Aktualisierung von iOS wird dafür nicht gebraucht.
 - Nach einem Neustart des iPhones läuft erst wieder etwas, wenn das iPhone einmal entsperrt wurde.
 
 ## Vorbereitung
 
-- Version 0.4.0 aus GitHub Actions mit iloader installieren, siehe [ios-installation.md](ios-installation.md). Die Daten bleiben erhalten.
+- Version 0.4.1 oder neuer aus GitHub Actions mit iloader installieren, siehe [ios-installation.md](ios-installation.md). Die Daten bleiben erhalten.
 - Armband tragen, Bluefy geschlossen lassen.
 
 ## Ablauf
@@ -92,6 +92,8 @@ Messprotokoll der Verbindung ab 20:46:
 | Hochrechnung | 19 bis 24 min Sync pro Tag (Schritt 3: 22 min), ≈ 9 MB pro Tag |
 
 **Bewertung: trägt bisher.** Die offene Frage aus dem Plan ist beantwortet: Das Armband weckt die App von selbst, ein weiterer Anlass ist nicht nötig. Über den Tag verteilt kostet der Sync etwa 30 Sekunden alle 30 Minuten. Fertig ist Schritt 4 erst nach dem Test über Nacht und dem Reichweitentest.
+
+**Änderung danach (0.4.1):** Der Abstand im Hintergrund ist auf Wunsch von 30 auf 15 Minuten gesenkt, damit die Daten frischer sind. Die Menge pro Tag bleibt gleich, sie verteilt sich nur auf doppelt so viele, halb so lange Syncs (≈ 1.000 Datensätze in ≈ 15 s). Die Tests über Nacht und zur Reichweite laufen mit 0.4.1.
 
 ## Danach
 

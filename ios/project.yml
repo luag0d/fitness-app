@@ -13,7 +13,7 @@ settings:
     SWIFT_VERSION: "6.0"
     # Version nach Semver mit drei Segmenten. Die Build-Nummer und der Commit
     # kommen beim Build in GitHub Actions dazu.
-    MARKETING_VERSION: "0.4.0"
+    MARKETING_VERSION: "0.4.1"
     CURRENT_PROJECT_VERSION: "1"
     BUILD_COMMIT: lokal
 
