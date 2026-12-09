@@ -3,7 +3,7 @@
 App, die die Daten eines WHOOP 4.0 per Bluetooth abholt und auf dem iPhone auswertet. Kein Server, keine Cloud: Die Daten bleiben auf dem iPhone.
 
 Aktueller Stand:
-- **Native iOS-App** (`ios/`), Schritt 3: Sync im Vordergrund. Sie koppelt, fährt den Handshake, lädt per Probe oder Voll-Download, speichert in SQLite und quittiert erst danach. Export über das Teilen-Menü. Build in GitHub Actions, Installation per SideStore. Sync im Hintergrund und Auswertung folgen. Das Ziel: Der Sync läuft im Hintergrund, während das iPhone gesperrt ist.
+- **Native iOS-App** (`ios/`), Schritt 3: Sync im Vordergrund. Sie koppelt, fährt den Handshake, lädt per Probe oder Voll-Download, speichert in SQLite und quittiert erst danach. Export über das Teilen-Menü. Build in GitHub Actions, Installation per iloader. Sync im Hintergrund und Auswertung folgen. Das Ziel: Der Sync läuft im Hintergrund, während das iPhone gesperrt ist.
 - **Web-App für Bluefy** (`app/`), Phase 1 – Verbindungstest. Sie kann koppeln, den Akku lesen, den Handshake fahren und einen Probe- oder Voll-Download ausführen. Sie bleibt nur, bis die native App im Vordergrund synchronisiert.
 
 ## Aufbau
@@ -63,7 +63,7 @@ scripts/swift-test.sh
 
 Beim ersten Aufruf baut das Skript aus `scripts/swift.Dockerfile` ein lokales Image: das offizielle Image `swift:6.3.3-noble` plus `libsqlite3-dev`, weil BandKit unter Linux die SQLite-Header braucht. Dafür ist einmal Netz nötig. Die Tests selbst laufen ohne Netz (`--network none`). Ändert sich das Dockerfile, baut das Skript das Image neu.
 
-Die App selbst braucht das iOS-SDK, und das gibt es nur auf macOS. Gebaut wird sie deshalb in GitHub Actions: **Actions → „iOS“ → „Run workflow“**, Branch wählen. Das Ergebnis ist eine unsignierte `.ipa` unter „Artifacts“. SideStore signiert und installiert sie auf dem iPhone. Die Anleitung steht in [docs/ios-installation.md](docs/ios-installation.md).
+Die App selbst braucht das iOS-SDK, und das gibt es nur auf macOS. Gebaut wird sie deshalb in GitHub Actions: **Actions → „iOS“ → „Run workflow“**, Branch wählen. Das Ergebnis ist eine unsignierte `.ipa` unter „Artifacts“. iloader signiert sie auf dem PC und installiert sie per Kabel auf dem iPhone. SideStore wäre der Weg ohne PC, die Anmeldung dort ist aber zurzeit kaputt. Die Anleitung steht in [docs/ios-installation.md](docs/ios-installation.md).
 
 ## Deployment
 
@@ -76,5 +76,5 @@ Deployments löst ausschließlich der Mensch aus, siehe [docs/deployment-checkli
 - [docs/schritt-3-sync-vordergrund.md](docs/schritt-3-sync-vordergrund.md): Sync im Vordergrund mit der nativen App, Testanleitung und Vorlage
 - [docs/berechnungsgrundlagen.md](docs/berechnungsgrundlagen.md): welche Werte die App berechnet, wissenschaftliche Grundlage und Richtwerte
 - [docs/mockup.html](docs/mockup.html): Entwurf der Oberfläche mit Beispielwerten, im Browser zu öffnen
-- [docs/ios-installation.md](docs/ios-installation.md): SideStore einrichten, App installieren und wöchentlich erneuern
+- [docs/ios-installation.md](docs/ios-installation.md): App mit iloader installieren und wöchentlich erneuern, Stand bei SideStore
 - [docs/deployment-checkliste.md](docs/deployment-checkliste.md): Ablauf für den iOS-Build und für GitHub Pages
