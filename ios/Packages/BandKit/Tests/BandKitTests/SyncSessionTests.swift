@@ -68,11 +68,15 @@ struct SyncSessionTests {
 
     @Test("Ein gescheiterter Zwischenspeicher verliert keine Pakete")
     func failedPeriodicFlushLosesNothing() async throws {
-        let (session, band, store) = makeSession(blocks: [records(from: 1_765_000_000, count: 30), records(from: 1_765_000_030, count: 30)])
+        let (session, band, store) = makeSession(
+            blocks: [records(from: 1_765_000_000, count: 30), records(from: 1_765_000_030, count: 30)],
+            behaviour: .pauseMidBlock
+        )
         try await session.prepare()
         await store.fail(times: 1)
         try await session.startDownload(.full)
         #expect(await waitForFinish(session) == .completed)
+        #expect(await store.failedAppends == 1)
         #expect(band.violations.isEmpty)
         #expect(await store.count == band.emitted)
     }
