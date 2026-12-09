@@ -31,7 +31,7 @@ Ein gescheiterter Versuch wird frühestens nach 5 Minuten wiederholt. Als „vol
 ## Grenzen
 
 - **Nicht wegwischen.** Wischt man die App im App-Umschalter weg, weckt iOS sie nicht mehr, bis man sie wieder öffnet.
-- **Ob das Armband im Ruhezustand von selbst Pakete schickt, ist noch unbekannt.** Schickt es nichts, synchronisiert die App im Hintergrund nur nach einer neuen Verbindung, bei der Hintergrund-Aktualisierung von iOS und beim Öffnen der App. Genau das soll der Test zeigen.
+- **Das Armband schickt auch in Ruhe von selbst Pakete** (Test vom 09.12.2026). Dadurch wird die App laufend geweckt, und der Anlass „Armband aktiv“ startet im Hintergrund alle 30 Minuten einen Sync. Die Hintergrund-Aktualisierung von iOS wird dafür nicht gebraucht.
 - Nach einem Neustart des iPhones läuft erst wieder etwas, wenn das iPhone einmal entsperrt wurde.
 
 ## Vorbereitung
@@ -64,6 +64,34 @@ Ein gescheiterter Versuch wird frühestens nach 5 Minuten wiederholt. Als „vol
 | Über Nacht: Syncs, Lücken? | |
 | Dauer eines Syncs nach 30–60 min Tragen | |
 | Akku von iPhone und Armband auffällig? | |
+
+## Zwischenergebnis vom 09.12.2026 (Version 0.4.0, Build 4, `4eaf044`)
+
+WHOOP 4.0 (`WHOOP 4C2529814`), iOS 27.2, installiert mit iloader. Ausgewertet sind die Liste der Syncs von 19:39 bis 22:25 und das Messprotokoll der Verbindung ab 20:46. Uhrzeiten in Ortszeit.
+
+| Frage | Ergebnis |
+|---|---|
+| Automatisch verbunden nach dem Öffnen? | ja, Sync mit „Verbindung“ um 19:39 (4.408 Datensätze in 1 min) |
+| Syncs im Hintergrund: wie viele, in welchen Abständen, welche Anlässe? | 10 Syncs in 2 h 46 min. „Armband aktiv“ um 20:16, 21:23 und 22:00, dazwischen „App geöffnet“ und einmal „Verbindung“. Alle endeten mit „fertig, alle Blöcke gespeichert und quittiert“. |
+| Kam „Armband aktiv“ vor? Wie oft? | ja, 3-mal, **jeweils genau 30 Minuten nach dem letzten Sync**. Laut Protokoll 2 bzw. 4 Sekunden nach Ablauf der 30 Minuten. Das Armband schickt also auch in Ruhe laufend Pakete. |
+| Kam „Hintergrund“ vor? Wie oft? | nein. Wird bisher nicht gebraucht. |
+| Nach Rückkehr in Reichweite: Sync mit „Verbindung“? Nach wie langer Zeit? | noch offen |
+| Bluetooth aus und an: wieder verbunden? | **ja.** Ohne Tippen neu verbunden, Sync mit „Verbindung“ um 20:46 (1.888 Datensätze, 31 s). Geöffnet wurde die App erst um 20:53. Auf der neuen Verbindung lief der Handshake genau einmal. |
+| Über Nacht: Syncs, Lücken? | noch offen |
+| Dauer eines Syncs nach 30–60 min Tragen | 30 Minuten Tragen ≈ 1.900 bis 2.000 Datensätze in 42 Blöcken, **≈ 30 s Sync**. Nach 6 bis 7 Minuten ≈ 400 Datensätze in 5 bis 7 s. |
+| Akku von iPhone und Armband auffällig? | Armband 86 % um 20:46. iPhone hing am Ladegerät, daher nicht beurteilbar. |
+
+Messprotokoll der Verbindung ab 20:46:
+
+| Kennzahl | Wert |
+|---|---|
+| Downloads | 7 auf einer Verbindung, ein Handshake, alle `fertig`, Uhr des Armbands `ok` |
+| Datensätze | 8.239. Zwischen den Downloads lückenlos: Jeder beginnt in derselben oder der nächsten Sekunde, in der der vorige endete. |
+| Datensicherheit | 0 CRC-Fehler, 0 verworfene Bytes bei 9.054 Daten-Frames. 9.260 Pakete gespeichert, 0 offen. |
+| Durchsatz | 6,7 bis 8,4 KB/s, Quittung ≈ 120 ms pro Block wie in Schritt 3 |
+| Hochrechnung | 19 bis 24 min Sync pro Tag (Schritt 3: 22 min), ≈ 9 MB pro Tag |
+
+**Bewertung: trägt bisher.** Die offene Frage aus dem Plan ist beantwortet: Das Armband weckt die App von selbst, ein weiterer Anlass ist nicht nötig. Über den Tag verteilt kostet der Sync etwa 30 Sekunden alle 30 Minuten. Fertig ist Schritt 4 erst nach dem Test über Nacht und dem Reichweitentest.
 
 ## Danach
 
