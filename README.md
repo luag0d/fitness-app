@@ -11,7 +11,10 @@ Aktueller Stand:
 ```
 ios/                 native iOS-App (Swift, SwiftUI)
   project.yml        XcodeGen-Spezifikation, daraus entsteht beim Build das Xcode-Projekt
-  App/               Quellcode der App
+  App/               App-Schicht: SwiftUI, später Core Bluetooth
+  Packages/BandKit/  Logik ohne Apple-Frameworks: Protokoll, später Sync und Auswertung
+scripts/
+  swift-test.sh      testet BandKit lokal im offiziellen Swift-Docker-Image
 .github/workflows/
   ios.yml            Build der unsignierten .ipa, startet nur von Hand
   pages.yml          Veröffentlichung der Web-App, startet nur von Hand
@@ -48,7 +51,13 @@ Danach `http://localhost:8000` öffnen. Web Bluetooth funktioniert auf `localhos
 
 ## iOS-App bauen und installieren
 
-Lokal gibt es keinen Mac und keinen Swift-Compiler. Gebaut wird in GitHub Actions: **Actions → „iOS“ → „Run workflow“**, Branch wählen. Das Ergebnis ist eine unsignierte `.ipa` unter „Artifacts“. SideStore signiert und installiert sie auf dem iPhone. Die Anleitung steht in [docs/ios-installation.md](docs/ios-installation.md).
+Die Logik in `ios/Packages/BandKit` lässt sich lokal kompilieren und testen. Dafür braucht es nur Docker:
+
+```bash
+scripts/swift-test.sh
+```
+
+Die App selbst braucht das iOS-SDK, und das gibt es nur auf macOS. Gebaut wird sie deshalb in GitHub Actions: **Actions → „iOS“ → „Run workflow“**, Branch wählen. Das Ergebnis ist eine unsignierte `.ipa` unter „Artifacts“. SideStore signiert und installiert sie auf dem iPhone. Die Anleitung steht in [docs/ios-installation.md](docs/ios-installation.md).
 
 ## Deployment
 
