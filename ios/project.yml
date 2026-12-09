@@ -42,6 +42,10 @@ targets:
         BuildCommit: $(BUILD_COMMIT)
         ITSAppUsesNonExemptEncryption: false
         NSBluetoothAlwaysUsageDescription: Die App verbindet sich per Bluetooth mit deinem Armband und lädt dessen Messdaten auf dieses iPhone.
+        # Bluetooth im Hintergrund: Verbindung halten, bei Ereignissen geweckt werden,
+        # nach einem Beenden durch iOS neu gestartet werden (Wiederherstellung).
+        UIBackgroundModes:
+          - bluetooth-central
         UILaunchScreen: {}
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
