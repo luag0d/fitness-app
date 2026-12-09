@@ -1,0 +1,109 @@
+# Bluetooth-Protokoll des WHOOP 4.0
+
+Stand 06.12.2026. Das Wissen stammt aus den Mitschnitten von bWanShiTong/reverse-engineering-whoop-post, aus der Doku von johnmiddleton12/wearable und aus dem eigenen Verbindungstest (Phase 1). wearable hat keine Lizenz. Übernommen ist nur Protokollwissen, der Code hier ist eigenständig geschrieben.
+
+Legende:
+- ✅ von beiden Quellen bestätigt
+- 🟢 am eigenen Gerät bestätigt: WHOOP 4.0, Bluefy 3.9.3, iOS 18.7, Phase 1 am 06.12.2026
+- 🔸 nur aus wearable, noch nicht geprüft
+
+## GATT
+
+| Zweck | UUID | |
+|---|---|---|
+| Service | `61080001-8d6d-82b8-614a-1c8cb0f8dcc6` | 🟢 |
+| Befehle schreiben | `61080002-…` | 🟢 |
+| Antworten (Notify) | `61080003-…` | 🟢 |
+| Events (Notify) | `61080004-…` | 🟢 |
+| Daten (Notify) | `61080005-…` | 🟢 |
+| Standard-Akku | `0x180F` / `0x2A19` | 🟢 lesbar, aber **unzuverlässig**: 10 % bei tatsächlich 99,7 % |
+
+Das Armband erscheint im Auswahldialog von Web Bluetooth als `WHOOP <Seriennummer>`. 🟢
+
+**Gekoppelt wird über einen bestätigten Schreibzugriff** (`writeValueWithResponse`) auf `…0002` mit `GET_BATTERY_LEVEL` (26). iOS zeigt dabei keinen eigenen Kopplungsdialog. Der Schreibzugriff war nach 0,7 s bestätigt. 🟢
+
+## Frame
+
+```
+AA | len u16 LE | crc8 | type | seq | cmd | payload … | crc32 LE
+```
+
+- `len` = Länge von type, seq, cmd und payload plus 4 Bytes CRC32. Der ganze Frame ist 4 + len Bytes lang. ✅ 🟢
+- CRC8: Polynom `0x07`, Startwert 0, nur über die beiden Längenbytes. ✅ 🟢
+- CRC32: zlib, über type, seq, cmd und payload. ✅ 🟢
+- Große Frames sollen in Fragmenten von ca. 244 B kommen, nur das erste beginnt mit `AA`. 🔸 Phase 1 hat das nicht gemessen, die Datensätze vom Typ 47 sind nur rund 110 B groß. Ab 0.2.0 stehen die Zähler des Reassemblers im Messprotokoll.
+
+## Pakettypen
+
+| Typ | Bedeutung |
+|---|---|
+| 35 | Befehl (App → Armband) |
+| 36 | Antwort auf einen Befehl, `cmd` = Befehlsnummer |
+| 40 | Realtime |
+| 43 | Realtime-Rohdaten |
+| 47 | Historische Daten 🟢 |
+| 48 | Event 🟢 |
+| 49 | Metadata, `cmd` = Metadata-Typ 🟢 |
+| 50 | Firmware-Logs als Text, kommen beim Download mit 🟢 |
+
+## Antworten (Typ 36)
+
+Payload-Byte 0 wiederholt die `seq` des Befehls, Byte 1 ist der Status (`01` = ok), danach folgen die Daten. 🟢 Beispiel für die Akku-Antwort: `07 01 e5 03 …` → seq 7, ok, 0x03e5 = 997 → 99,7 %.
+
+## Befehle, die die App sendet (Whitelist)
+
+| Nr. | Name | Payload | Zweck |
+|---|---|---|---|
+| 26 | GET_BATTERY_LEVEL | `00` | Koppeln und Akku. u16 an Payload-Offset 2, geteilt durch 10. 🟢 |
+| 35 | GET_HELLO_HARVARD | `00` | Begrüßung. Die Antwort enthält unter anderem die Seriennummer als Text. 🟢 |
+| 76 | GET_ADVERTISING_NAME_HARVARD | `00` | Name 🟢 |
+| 10 | SET_CLOCK | Unix u32 LE + 4 × `00` | Uhrzeit setzen ✅. **Antwortet nicht**, die Zeitstempel stimmen trotzdem. 🟢 |
+| 63 | SEND_R10_R11_REALTIME | `00` | stoppt den Realtime-Rohdatenstrom 🟢. Beim Download kam danach kein Typ 43 mehr. |
+| 34 | GET_DATA_RANGE | `00` | Umfang der gespeicherten Daten. Enthält unter anderem den aktuellen Lese-Cursor, der dem Trim-Wert des nächsten Blockendes entspricht. 🟢 |
+| 22 | SEND_HISTORICAL_DATA | `00` | startet den Download ✅ 🟢 |
+| 23 | HISTORICAL_DATA_RESULT | `01` + 8 Bytes | Quittung, **löscht den Block auf dem Armband**. Danach folgt der nächste Block, der Trim-Wert steigt. 🟢 |
+| 20 | ABORT_HISTORICAL_TRANSMITS | `00` | bricht den Download ab, ohne zu löschen. Der nächste Download beginnt wieder beim selben Block. 🟢 |
+
+Jeder andere Befehl wird in `app/js/protocol/commands.js` verweigert. Bewusst nie gesendet: 25 Force Trim (löscht den Verlauf), 29 Reboot, 32 Power Cycle, 36–38/83/142–144 Firmware, 45 BLE-DFU, 96 High-Freq-Sync (liefert laut wearable keine Daten).
+
+## Handshake
+
+Genau **einmal pro Verbindung**, laut wearable bricht mehrfaches Senden den Download ab. 🔸 Einmal gesendet, klappt er. 🟢
+
+1. Benachrichtigungen auf `…0003`, `…0004`, `…0005` einschalten (klappte schon vor dem Koppeln 🟢)
+2. Bestätigter Schreibzugriff mit 26 → Kopplung
+3. 35 → 76 → 10 → 63 → 34 → 26
+4. 1,5 s warten
+5. 22 `[00]`
+
+Vom Verbinden bis „bereit“ vergingen 8,3 s, davon 1,8 s GATT-Verbindung. Den Rest machen hauptsächlich die 2,5 s Wartezeit auf die fehlende Antwort von SET_CLOCK und die 1,5 s Pause aus.
+
+## Download
+
+```
+22 [00]
+  → Metadata 1  HISTORY_START
+  → Datenframes (Typ 47, außerdem 48 und 50)
+  → Metadata 2  HISTORY_END
+  → Quittung 23 = [01] + Frame-Bytes 17 bis 24          (bestätigter Schreibzugriff)
+  → … nächster Block …
+  → Metadata 3  HISTORY_COMPLETE
+```
+
+- HISTORY_END-Payload: `unix u32 | subsec u16 | unbekannt u32 | trim u32 | u32 …`. Die Quittungsbytes sind Payload-Offset 10 bis 17, also Frame-Offset 17 bis 24. 🟢
+- Ein Block mit Daten enthält rund 50 Datensätze. Blöcke nur mit Firmware-Logs (Typ 50) sind ebenfalls häufig. 🟢
+- **Erst speichern, dann quittieren.** Nach der Quittung gibt das Armband den Block frei.
+- **Ohne Quittung lässt sich nur der erste Block lesen.** Abbrechen und neu starten liefert immer wieder denselben Block. 🟢
+- Durchsatz in Bluefy: konstant **etwa 7,1–7,5 KB/s**, rund 65 Datensätze pro Sekunde. 🟢
+
+## Historische Datensätze (Typ 47)
+
+Frame-Offsets: Zeit (Unix u32 LE) an 11 ✅ 🟢, Puls an 21 ✅ 🟢, Anzahl RR an 22 ✅, RR-Intervalle (u16 LE, ms) ab 23 ✅.
+
+Das Feld `seq` gibt die Formatversion an. Beim eigenen Gerät ist das Version 24. 🟢 Rund 114 Bytes pro Datensatz inklusive Übertragung, etwa ein Datensatz pro Sekunde. 🟢 Laut wearable liegt bei Version 24 die Lage ab Offset 40, der Hautkontakt an 55 und die Rohwerte für SpO2, Temperatur und Atmung ab 68. 🔸
+
+Am Ladegerät zeichnet das Armband offenbar nichts auf, und der erste Datensatz danach hat Puls 0. 🟢
+
+## Uhrzeit des Armbands
+
+Laut wearable zeichnet ein Armband ohne gültige Uhrzeit **keine Biometrie** auf. 🔸 Beim eigenen Gerät war die Uhrzeit korrekt. 🟢 Die App prüft die Zeitstempel (nicht vor 2021, nicht in der Zukunft) und warnt nur. Ein Reboot zum Übernehmen der Uhrzeit ist bewusst gesperrt.

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>WHOOP Verbindungstest</title>
+<link rel="stylesheet" href="css/app.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<header>
+  <h1>WHOOP Verbindungstest</h1>
+  <p class="lead">Phase 1: klappt Koppeln, Handshake und Download im Browser? Alle Daten bleiben auf diesem Gerät.</p>
+  <p id="no-bluetooth" class="warning" hidden>Dieser Browser kann kein Web Bluetooth. Öffne die Seite in Bluefy.</p>
+</header>
+
+<main>
+  <section aria-labelledby="h-connect">
+    <h2 id="h-connect"><span class="step">1</span>Verbinden</h2>
+    <p class="hint">Armband am Handgelenk, WHOOP-App geschlossen. Display anlassen, bis alles fertig ist.</p>
+    <div class="actions">
+      <button id="btn-connect" type="button" class="primary">Verbinden</button>
+      <button id="btn-disconnect" type="button" disabled>Trennen</button>
+    </div>
+    <dl class="facts">
+      <dt>Gerät</dt><dd id="f-device">–</dd>
+      <dt>Status</dt><dd id="f-status">nicht verbunden</dd>
+      <dt>Akku</dt><dd id="f-battery">–</dd>
+      <dt>Aufbau</dt><dd id="f-connect-time">–</dd>
+      <dt>Handshake</dt><dd id="f-handshake">–</dd>
+    </dl>
+  </section>
+
+  <section aria-labelledby="h-probe">
+    <h2 id="h-probe"><span class="step">2</span>Probe-Download</h2>
+    <p class="hint">Liest nur, quittiert nichts. Nach dem ersten Block bricht die App ab, auf dem Armband wird nichts gelöscht.</p>
+    <div class="actions">
+      <button id="btn-probe" type="button" class="primary" disabled>Probe starten</button>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-export">
+    <h2 id="h-export"><span class="step">3</span>Export</h2>
+    <p class="hint">Erstellt eine Datei mit allen gespeicherten Daten und prüft sie. Danach über „Teilen“ in der Dateien-App unter „Auf meinem iPhone“ sichern.</p>
+    <div class="actions">
+      <button id="btn-export" type="button" class="primary">Export erstellen</button>
+      <button id="btn-share" type="button" disabled>Datei teilen</button>
+    </div>
+    <p id="f-export" class="result">–</p>
+  </section>
+
+  <section aria-labelledby="h-full">
+    <h2 id="h-full"><span class="step">4</span>Voll-Download</h2>
+    <p class="hint">Holt alle Daten. Jeder Block wird erst gespeichert und dann quittiert. Quittierte Blöcke löscht das Armband endgültig.</p>
+    <label class="check"><input id="chk-full" type="checkbox"> Export liegt in der Dateien-App, ich habe ihn gesehen.</label>
+    <div class="actions">
+      <button id="btn-full" type="button" class="primary" disabled>Voll-Download starten</button>
+      <button id="btn-abort" type="button" class="danger" disabled>Abbrechen</button>
+    </div>
+    <p id="f-full-gate" class="hint">Freigabe nach erfolgreicher Probe und erstelltem Export.</p>
+  </section>
+
+  <section aria-labelledby="h-progress">
+    <h2 id="h-progress">Download</h2>
+    <dl class="facts">
+      <dt>Modus</dt><dd id="f-mode">–</dd>
+      <dt>Dauer</dt><dd id="f-duration">–</dd>
+      <dt>Blöcke</dt><dd id="f-blocks">–</dd>
+      <dt>Datensätze</dt><dd id="f-records">–</dd>
+      <dt>Daten von–bis</dt><dd id="f-span">–</dd>
+      <dt>Übertragen</dt><dd id="f-bytes">–</dd>
+      <dt>Zeitanteile</dt><dd id="f-timing">–</dd>
+      <dt>Hochrechnung</dt><dd id="f-projection">–</dd>
+      <dt>Uhrzeit Armband</dt><dd id="f-clock">–</dd>
+      <dt>Wake Lock</dt><dd id="f-wakelock">–</dd>
+    </dl>
+  </section>
+
+  <section aria-labelledby="h-storage">
+    <h2 id="h-storage">Speicher</h2>
+    <div class="actions">
+      <button id="btn-persist" type="button">Dauerhaften Speicher anfordern</button>
+    </div>
+    <dl class="facts">
+      <dt>Dauerhaft</dt><dd id="f-persisted">–</dd>
+      <dt>Belegt</dt><dd id="f-usage">–</dd>
+      <dt>Originalpakete</dt><dd id="f-notifications">–</dd>
+    </dl>
+  </section>
+
+  <section aria-labelledby="h-report">
+    <h2 id="h-report">Messprotokoll</h2>
+    <p class="hint">Nach dem Test kopieren und weitergeben. Es enthält Messwerte und Antworten des Armbands, aber keine Pulsdaten.</p>
+    <div class="actions">
+      <button id="btn-copy" type="button">Messprotokoll kopieren</button>
+    </div>
+    <pre id="log" class="log" aria-live="polite"></pre>
+  </section>
+</main>
+
+<footer>
+  <p>Version <span id="app-version"></span>. Eigene Näherungen, kein Medizinprodukt.</p>
+</footer>
+</body>
+</html>
