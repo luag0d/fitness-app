@@ -1,4 +1,4 @@
-public struct ReassemblerStats: Equatable, Sendable {
+public struct ReassemblerStats: Codable, Equatable, Sendable {
     public var frames = 0
     public var droppedBytes = 0
     public var crcErrors = 0
