@@ -39,6 +39,8 @@ public struct StoredNotification: Equatable, Sendable {
 public struct DeriveProgress: Equatable, Sendable {
     public let notifications: Int
     public let samples: Int
+    /// Records in a format other than `HistoricalRecord.confirmedVersion`, not derived.
+    public let otherVersions: Int
     /// True when this step reached the newest stored notification.
     public let finished: Bool
 }
@@ -208,7 +210,8 @@ public actor SQLiteStore: RawStore {
     /// Derives heart rates from at most `limit` notifications after the last run and saves
     /// them together with the point to continue from, in one transaction. Call repeatedly
     /// until `finished`; every call is short, so a running sync is not held up for long.
-    /// Records read twice replace their earlier value; heart rate 0 is skipped.
+    /// Records read twice replace their earlier value; heart rate 0 and records of an
+    /// unconfirmed format version are skipped.
     ///
     /// Between calls the reader stays in memory, so a frame split across two calls is not
     /// lost. The saved point is the last one without a half frame; after a restart the
@@ -225,9 +228,16 @@ public actor SQLiteStore: RawStore {
         }
         let rows = try notifications(after: lastRead, limit: limit)
         var samples: [HeartSample] = []
+        var otherVersions = 0
         for row in rows {
-            for record in reader.push(row) where record.heartRate > 0 {
-                samples.append(HeartSample(unix: record.unix, heartRate: record.heartRate))
+            for record in reader.push(row) {
+                guard record.version == HistoricalRecord.confirmedVersion else {
+                    otherVersions += 1
+                    continue
+                }
+                if record.heartRate > 0 {
+                    samples.append(HeartSample(unix: record.unix, heartRate: record.heartRate))
+                }
             }
             lastRead = row.id
         }
@@ -252,7 +262,8 @@ public actor SQLiteStore: RawStore {
             throw error
         }
         heartReader = (reader, lastRead)
-        return DeriveProgress(notifications: rows.count, samples: samples.count, finished: rows.count < limit)
+        return DeriveProgress(notifications: rows.count, samples: samples.count, otherVersions: otherVersions,
+                              finished: rows.count < limit)
     }
 
     /// Heart rates of the seconds in `from..<to`, in time order.
