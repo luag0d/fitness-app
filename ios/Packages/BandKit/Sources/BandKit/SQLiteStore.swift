@@ -24,6 +24,11 @@ public struct SQLiteError: Error, CustomStringConvertible, Sendable {
 public struct StoredNotification: Equatable, Sendable {
     public let id: Int64
     public let notification: RawNotification
+
+    public init(id: Int64, notification: RawNotification) {
+        self.id = id
+        self.notification = notification
+    }
 }
 
 public actor SQLiteStore: RawStore {

@@ -77,6 +77,24 @@ struct ExporterTests {
         return (store, notifications)
     }
 
+    @Test("Ein Export lässt sich wieder als gespeicherte Pakete lesen")
+    func readBack() async throws {
+        let (store, notifications) = try await filledStore()
+        let url = temporaryURL(".ndjson.gz")
+        defer { try? FileManager.default.removeItem(at: url) }
+        _ = try await Exporter.write(store: store, to: url, appVersion: "0.6.0", now: Date(), batchSize: 5)
+        var read: [StoredNotification] = []
+        try Exporter.forEachNotification(in: url) { read.append($0) }
+        #expect(read.map(\.id) == Array(1...23))
+        for (stored, original) in zip(read, notifications) {
+            #expect(stored.notification.sessionID == original.sessionID)
+            #expect(stored.notification.characteristic == original.characteristic)
+            #expect(stored.notification.block == original.block)
+            #expect(stored.notification.bytes == original.bytes)
+            #expect(SQLiteStore.millis(stored.notification.receivedAt) == SQLiteStore.millis(original.receivedAt))
+        }
+    }
+
     @Test("Export enthält Kopf, Sitzungen und alle Pakete unverändert")
     func fullExport() async throws {
         let (store, notifications) = try await filledStore()
