@@ -58,6 +58,11 @@ enum ExportState: Equatable {
 /// first unlock, so the sync can write while the iPhone is locked.
 enum StoreLocation {
     static func databasePath() throws -> String {
+        try directory().appendingPathComponent("fitness.sqlite").path
+    }
+
+    /// The folder "Daten" for the database and the profile (profil.json).
+    static func directory() throws -> URL {
         let base = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
                                                appropriateFor: nil, create: true)
         var directory = base.appendingPathComponent("Daten", isDirectory: true)
@@ -69,7 +74,7 @@ enum StoreLocation {
         // New files in the directory (database, WAL, SHM) inherit this class.
         try FileManager.default.setAttributes([.protectionKey: FileProtectionType.completeUntilFirstUserAuthentication],
                                               ofItemAtPath: directory.path)
-        return directory.appendingPathComponent("fitness.sqlite").path
+        return directory
     }
 }
 
