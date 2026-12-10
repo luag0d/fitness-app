@@ -94,9 +94,7 @@ public enum Exporter {
     /// Reads an export back and counts its lines per kind.
     public static func verify(_ url: URL) throws -> ExportCheck {
         var check = ExportCheck()
-        var rest: [UInt8] = []
         func handle(_ line: ArraySlice<UInt8>) {
-            guard !line.isEmpty else { return }
             guard let object = try? JSONSerialization.jsonObject(with: Data(line)) as? [String: Any],
                   let kind = object["kind"] as? String else {
                 check.invalid += 1
@@ -116,18 +114,57 @@ public enum Exporter {
             default: check.invalid += 1
             }
         }
+        try forEachLine(in: url, handle)
+        return check
+    }
+
+    /// Reads the notification lines of an export in file order, as stored notifications.
+    /// Other lines are skipped; a notification line that cannot be read throws.
+    public static func forEachNotification(in url: URL, _ body: (StoredNotification) throws -> Void) throws {
+        var failure: Error?
+        try forEachLine(in: url) { line in
+            guard failure == nil,
+                  let object = try? JSONSerialization.jsonObject(with: Data(line)) as? [String: Any],
+                  object["kind"] as? String == "notification" else { return }
+            guard let id = (object["id"] as? NSNumber)?.int64Value,
+                  let sessionID = object["sessionId"] as? String,
+                  let characteristic = (object["char"] as? String).flatMap(Characteristic.init(rawValue:)),
+                  let receivedAt = (object["receivedAt"] as? NSNumber)?.doubleValue,
+                  let base64 = object["bytes"] as? String,
+                  let bytes = Data(base64Encoded: base64) else {
+                failure = ExportReadError.invalidNotification
+                return
+            }
+            let notification = RawNotification(
+                sessionID: sessionID, characteristic: characteristic,
+                receivedAt: Date(timeIntervalSince1970: receivedAt / 1000),
+                block: (object["block"] as? NSNumber)?.intValue, bytes: [UInt8](bytes))
+            do { try body(StoredNotification(id: id, notification: notification)) } catch { failure = error }
+        }
+        if let failure { throw failure }
+    }
+
+    /// Splits the decompressed file into lines without the newline; empty lines are skipped.
+    private static func forEachLine(in url: URL, _ body: (ArraySlice<UInt8>) -> Void) throws {
+        var rest: [UInt8] = []
         try Gzip.forEachChunk(of: url) { chunk in
             rest += chunk
             var start = rest.startIndex
             while let newline = rest[start...].firstIndex(of: 0x0A) {
-                handle(rest[start..<newline])
+                if newline > start { body(rest[start..<newline]) }
                 start = newline + 1
             }
             rest.removeSubrange(..<start)
         }
-        handle(rest[...])
-        return check
+        if !rest.isEmpty { body(rest[...]) }
     }
+}
+
+public enum ExportReadError: Error, Equatable, Sendable {
+    case invalidNotification
+}
+
+extension Exporter {
 
     // MARK: - Lines
 
