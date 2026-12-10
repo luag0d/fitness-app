@@ -105,7 +105,7 @@ Ausgewertet sind die Liste der Syncs und das Messprotokoll der Verbindung ab 23:
 | Syncs im Hintergrund: wie viele, in welchen Abständen, welche Anlässe? | Bis 00:47 noch dreimal „App geöffnet“ und einmal „Armband aktiv“. Danach **25 Syncs von 01:07 bis 08:39, alle „Armband aktiv“**, ohne dass die App geöffnet wurde. Alle endeten mit „fertig“. |
 | Kam „Armband aktiv“ vor? Wie oft? | ja, 26-mal. Abstand **16:39 bis 20:07 Minuten, im Mittel 18:50**, nicht 15. Ausgelöst wird erst beim nächsten Paket nach Ablauf der 15 Minuten. Nachts schickt das Armband offenbar seltener etwas: 113 Event-Frames in gut 9 Stunden, also etwa eines alle 5 Minuten. Am Abend vorher lösten die 30 Minuten noch auf die Sekunde genau aus. |
 | Kam „Hintergrund“ vor? Wie oft? | nein |
-| Nach Rückkehr in Reichweite: Sync mit „Verbindung“? Nach wie langer Zeit? | noch offen |
+| Nach Rückkehr in Reichweite: Sync mit „Verbindung“? Nach wie langer Zeit? | nicht getestet, zurückgestellt (siehe unten) |
 | Bluetooth aus und an: wieder verbunden? | bestanden am 09.12. (siehe oben) |
 | Über Nacht: Syncs, Lücken? | **Eine Verbindung die ganze Nacht**, von 23:49 bis mindestens 08:59, ein Handshake. Zwischen den Downloads lückenlos bis auf zwei Stellen, an denen das Armband selbst nichts aufgezeichnet hat: 38 s um 05:48 (fehlen auch im folgenden Download, vermutlich eine kurze Aufzeichnungspause im Schlaf) und etwa 08:22 bis 08:34 (Armband abgelegt). |
 | Dauer eines Syncs nach 15–20 min Tragen | 1.080 bis 1.300 Datensätze in 22 bis 27 Blöcken, **14 bis 19 s Sync** |
@@ -121,8 +121,15 @@ Messprotokoll der Verbindung ab 23:49:
 | Durchsatz | 6,9 bis 8,6 KB/s, Quittung im Mittel 112 bis 128 ms pro Block |
 | Hochrechnung | 18 bis 21 min Sync pro Tag, ≈ 9,3 MB pro Tag |
 
-**Bewertung: Nachttest bestanden.** Die Verbindung hält über 9 Stunden bei gesperrtem iPhone, die App synchronisiert ohne Zutun etwa alle 19 Minuten und verliert dabei nichts. Dass es nachts nicht genau 15 Minuten sind, ist unkritisch: Die Daten bleiben bis zum nächsten Sync auf dem Armband. Offen ist noch der Reichweitentest.
+**Bewertung: Nachttest bestanden.** Die Verbindung hält über 9 Stunden bei gesperrtem iPhone, die App synchronisiert ohne Zutun etwa alle 19 Minuten und verliert dabei nichts. Dass es nachts nicht genau 15 Minuten sind, ist unkritisch: Die Daten bleiben bis zum nächsten Sync auf dem Armband.
+
+## Ergebnis
+
+**Schritt 4 ist am 10.12.2026 abgeschlossen** (Version 0.4.1). Das Armband weckt die App von selbst, ein weiterer Anlass ist nicht nötig. Die Hintergrund-Aktualisierung von iOS wird nicht gebraucht.
+
+Der **Reichweitentest ist bewusst zurückgestellt** und wird bei Bedarf nachgeholt (Ablauf Punkt 5). Der Mechanismus dahinter, der Verbindungsauftrag ohne Zeitlimit, hat beim Test mit Bluetooth aus und an schon ohne Tippen neu verbunden.
 
 ## Danach
 
-Je nachdem, wie oft iOS die App im Ruhezustand weckt, ist der Sync im Hintergrund fertig. Sonst kommt ein weiterer Anlass dazu.
+- Oberfläche nach den Mockups: [plan-swiftui-geruest.md](plan-swiftui-geruest.md)
+- Schritt 3a: letzter Export aus Bluefy, danach die Web-App entfernen
