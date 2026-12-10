@@ -70,7 +70,7 @@ Alle unter `ios/App/Design/`.
 
 ## Bildschirme
 
-Unter `ios/App/Views/`. `RootView` hält die vier Bereiche und die eigene Tab-Leiste: der aktive Tab ist eine helle Pille mit Symbol und Namen, die anderen zeigen nur das Symbol. Die Einstellungen öffnen als Blatt, erreichbar über das Symbol oben auf Heute und die Zeile „Profil und Ziele“ auf Armband. Die App startet auf Heute.
+Unter `ios/App/Views/`. `RootView` hält die vier Bereiche und die eigene Tab-Leiste: der aktive Tab ist eine helle Pille mit Symbol und Namen, die anderen zeigen nur das Symbol. Die Einstellungen öffnen als Blatt, erreichbar über das Symbol oben auf Heute und die Zeile „Profil und Ziele“ auf Armband. Die App startet auf Heute. Nach Mitternacht oder beim Öffnen an einem neuen Tag zeichnet sie die Bildschirme neu, damit Datum und Tagesdiagramme stimmen.
 
 | Bildschirm | Datei | Daten |
 |---|---|---|
@@ -85,7 +85,7 @@ Unter `ios/App/Views/`. `RootView` hält die vier Bereiche und die eigene Tab-Le
 
 **Schlaf:** Dauer mit Bettzeit, Verlauf der Nacht, Effizienz, Wachzeit und Aufwachen, Werte der Nacht (Ruhepuls, HRV, Atmung), Regelmäßigkeit über sieben Nächte. Knöpfe für die vorige und nächste Nacht aus dem Mockup kommen erst mit echten Nächten.
 
-**Verlauf:** Zeitraum 7, 28 oder 90 Tage. Karten für HRV mit Normalbereich, Ruhepuls, Schlafdauer mit Ziellinie, Belastung und Atmung im Schlaf. Jede Karte schaltet einzeln zwischen Balken und Verlauf um.
+**Verlauf:** Zeitraum 7, 28 oder 90 Tage. Tage ohne Wert bleiben im Liniendiagramm eine Lücke, die Linie wird nicht darüber gezogen. Karten für HRV mit Normalbereich, Ruhepuls, Schlafdauer mit Ziellinie, Belastung und Atmung im Schlaf. Jede Karte schaltet einzeln zwischen Balken und Verlauf um.
 
 **Armband:**
 
@@ -110,7 +110,7 @@ Unter `ios/App/Views/`. `RootView` hält die vier Bereiche und die eigene Tab-Le
 
 ## Profil
 
-`ios/App/Model/ProfileStore.swift` lädt und speichert das Profil als `profil.json` im Ordner „Daten“ neben der Datenbank: nur auf diesem iPhone, von Backups ausgenommen, gleiche Dateischutz-Klasse. Größe, Gewicht und Geburtsjahr sind Gesundheitsdaten und gehören deshalb nicht in `UserDefaults`. Das Profil selbst (`Profile`) und die Formeln (`ProfileEstimates`) liegen in BandKit und sind unter Linux getestet.
+`ios/App/Model/ProfileStore.swift` lädt und speichert das Profil als `profil.json` im Ordner „Daten“ neben der Datenbank: nur auf diesem iPhone, von Backups ausgenommen, gleiche Dateischutz-Klasse. Größe, Gewicht und Geburtsjahr sind Gesundheitsdaten und gehören deshalb nicht in `UserDefaults`. Die Datei ist erst nach dem ersten Entsperren lesbar. Startet iOS die App vorher im Hintergrund, bleibt das Profil im Speicher leer, wird nie über die Datei geschrieben und beim nächsten Öffnen der App neu gelesen. Lässt sich die Datei gar nicht lesen, zeigen die Einstellungen einen Hinweis und speichern keine Änderungen. Das Profil selbst (`Profile`) und die Formeln (`ProfileEstimates`) liegen in BandKit und sind unter Linux getestet.
 
 ## Prüfung auf dem iPhone
 

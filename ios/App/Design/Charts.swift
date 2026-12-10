@@ -30,12 +30,18 @@ struct TrendChart: View {
         let date: Date
         let value: Double
         let isNewest: Bool
+        /// Increases after every gap; each segment is its own line.
+        let segment: Int
+        /// No neighbour in the same segment, so the line alone would not show it.
+        let isolated: Bool
         var id: Date { date }
     }
 
     var body: some View {
         let plotted = self.plotted
         let domain = yDomain(plotted)
+        // The area cannot be split into segments, so it is only drawn without gaps.
+        let showsArea = Set(plotted.map(\.segment)).count <= 1
         Chart {
             if let normalRange, let first = points.first?.date, let last = points.last?.date {
                 RectangleMark(xStart: .value("Beginn", first, unit: unit),
@@ -52,16 +58,25 @@ struct TrendChart: View {
                         .foregroundStyle(point.isNewest ? topic.color : topic.muted)
                         .cornerRadius(4)
                 } else {
-                    AreaMark(x: .value("Zeit", point.date, unit: unit),
-                             yStart: .value("Basis", domain.lowerBound),
-                             yEnd: .value("Wert", point.value))
-                        .foregroundStyle(topic.color.opacity(0.14))
-                        .interpolationMethod(.monotone)
+                    if showsArea {
+                        AreaMark(x: .value("Zeit", point.date, unit: unit),
+                                 yStart: .value("Basis", domain.lowerBound),
+                                 yEnd: .value("Wert", point.value))
+                            .foregroundStyle(topic.color.opacity(0.14))
+                            .interpolationMethod(.monotone)
+                    }
                     LineMark(x: .value("Zeit", point.date, unit: unit),
-                             y: .value("Wert", point.value))
+                             y: .value("Wert", point.value),
+                             series: .value("Abschnitt", point.segment))
                         .foregroundStyle(topic.color)
                         .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
                         .interpolationMethod(.monotone)
+                    if point.isolated && !point.isNewest {
+                        PointMark(x: .value("Zeit", point.date, unit: unit),
+                                  y: .value("Wert", point.value))
+                            .foregroundStyle(topic.color)
+                            .symbolSize(30)
+                    }
                     if point.isNewest {
                         PointMark(x: .value("Zeit", point.date, unit: unit),
                                   y: .value("Wert", point.value))
@@ -91,10 +106,25 @@ struct TrendChart: View {
         .accessibilityLabel(accessibilityText)
     }
 
+    /// Values without the gaps, numbered by segment: a nil between two values starts a
+    /// new segment, so the line does not bridge days without data.
     private var plotted: [Plotted] {
-        let valid = points.compactMap { point in point.value.map { (point.date, $0) } }
-        return valid.enumerated().map { index, entry in
-            Plotted(date: entry.0, value: entry.1, isNewest: index == valid.count - 1)
+        var entries: [(date: Date, value: Double, segment: Int)] = []
+        var segment = 0
+        var previousWasGap = false
+        for point in points {
+            guard let value = point.value else {
+                previousWasGap = true
+                continue
+            }
+            if previousWasGap && !entries.isEmpty { segment += 1 }
+            previousWasGap = false
+            entries.append((point.date, value, segment))
+        }
+        let sizes = Dictionary(grouping: entries, by: \.segment).mapValues(\.count)
+        return entries.enumerated().map { index, entry in
+            Plotted(date: entry.date, value: entry.value, isNewest: index == entries.count - 1,
+                    segment: entry.segment, isolated: sizes[entry.segment] == 1)
         }
     }
 

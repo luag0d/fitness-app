@@ -125,7 +125,9 @@ private struct ConnectionCard: View {
         if model.bluetooth != .poweredOn { return "Bluetooth: \(model.bluetooth.text)" }
         guard let last = model.lastCompletedSyncAt else { return model.statusText }
         var text = "Letzter Sync \(last.formatted(.relative(presentation: .named)))"
-        if let records = model.recentSyncs.first?.historicalRecords {
+        // recentSyncs also holds aborted downloads; the count belongs to the completed one.
+        let completed = model.recentSyncs.first { $0.endReason == .completed || $0.endReason == .idle }
+        if let records = completed?.historicalRecords {
             text += " · \(DisplayFormat.count(records)) Datensätze"
         }
         return text
