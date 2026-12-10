@@ -6,6 +6,8 @@ import SwiftUI
 struct TodayView: View {
     let profile: Profile
     let heart: HeartDaySummary?
+    /// The app is still working through stored data, so an empty day is not final yet.
+    let derivingHeart: Bool
     let onOpenSleep: () -> Void
     let onOpenSettings: () -> Void
 
@@ -25,6 +27,9 @@ struct TodayView: View {
                 }
                 .accessibilityLabel("Einstellungen")
             }
+            // "Beispiel" temporarily replaces the pills "7 Nächte" (Erholung), "Ziel … min"
+            // (Bewegung) and "vorläufig" (Aktivierung); they return with the real values,
+            // see docs/oberflaeche.md.
             SampleNotice(text: "Beispielwerte außer Puls heute, Auswertung folgt")
             HeroCard(topic: .recovery, label: "Erholung", value: SampleData.recoveryLabel, badge: "Beispiel") {
                 RecoveryScale(position: 1)
@@ -94,6 +99,15 @@ struct TodayView: View {
                     Pill(text: "Hoch \(DisplayFormat.number(high))")
                 }
                 .padding(.top, 4)
+            } else if derivingHeart {
+                HStack(spacing: 10) {
+                    ProgressView()
+                        .tint(Theme.secondary)
+                    Text("Pulswerte werden berechnet")
+                        .font(.cardHeadline)
+                        .foregroundStyle(Theme.text)
+                }
+                CardNote(text: "Die App arbeitet die gespeicherten Daten durch. Nach einem Update kann das ein paar Minuten dauern, der heutige Tag kommt zuletzt.")
             } else {
                 Text("Noch keine Pulswerte heute")
                     .font(.cardHeadline)

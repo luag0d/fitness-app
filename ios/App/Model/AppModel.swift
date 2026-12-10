@@ -118,6 +118,9 @@ final class AppModel {
     private(set) var recentSyncs: [DownloadSummary] = []
     /// "Puls heute" from the derived heart rates, nil until the first evaluation.
     private(set) var heartToday: HeartDaySummary?
+    /// True while deriving needs more than one step, e.g. the first run after an update
+    /// that works through all stored notifications. Today's values come last.
+    private(set) var derivingHeartRates = false
 
     private let central = BandCentral()
     private let policy = AutoSyncPolicy.standard
@@ -324,10 +327,19 @@ final class AppModel {
     }
 
     private func evaluate(_ store: SQLiteStore) async {
+        defer { derivingHeartRates = false }
         do {
             // Small steps: a sync writing at the same time waits for one step at most.
-            while try await !store.deriveHeartRates().finished {
+            var otherVersions = 0
+            while true {
+                let progress = try await store.deriveHeartRates()
+                otherVersions += progress.otherVersions
+                if progress.finished { break }
+                derivingHeartRates = true
                 await Task.yield()
+            }
+            if otherVersions > 0 {
+                appendLog("Auswertung: \(otherVersions) Datensätze in unbekanntem Format übersprungen")
             }
             let calendar = Calendar.current
             let start = calendar.startOfDay(for: Date())
