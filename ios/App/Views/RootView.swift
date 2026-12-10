@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 
 enum AppTab: CaseIterable {
@@ -33,6 +34,9 @@ struct RootView: View {
 
     @State private var tab: AppTab = .today
     @State private var showSettings = false
+    /// The screens read the date while drawing; a new day redraws them.
+    @State private var day = Calendar.current.startOfDay(for: Date())
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         Group {
@@ -49,8 +53,15 @@ struct RootView: View {
                 BandView(model: model, onOpenSettings: { showSettings = true })
             }
         }
+        .id(day)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Theme.background.ignoresSafeArea())
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: DispatchQueue.main)) { _ in
+            updateDay()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { updateDay() }
+        }
         .safeAreaInset(edge: .bottom) {
             TabBar(selection: $tab)
                 .padding(.horizontal, 14)
@@ -63,6 +74,11 @@ struct RootView: View {
         }
         .preferredColorScheme(.dark)
         .tint(Theme.mint)
+    }
+
+    private func updateDay() {
+        let today = Calendar.current.startOfDay(for: Date())
+        if today != day { day = today }
     }
 }
 
