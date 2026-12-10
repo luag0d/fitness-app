@@ -116,6 +116,8 @@ final class AppModel {
     private(set) var runningTrigger: SyncTrigger?
     /// The latest full downloads of all connections, newest first.
     private(set) var recentSyncs: [DownloadSummary] = []
+    /// "Puls heute" from the derived heart rates, nil until the first evaluation.
+    private(set) var heartToday: HeartDaySummary?
 
     private let central = BandCentral()
     private let policy = AutoSyncPolicy.standard
@@ -129,6 +131,8 @@ final class AppModel {
     @ObservationIgnored private var backgroundTask: UIBackgroundTaskIdentifier = .invalid
     @ObservationIgnored private var refreshTask: Task<Void, Never>?
     @ObservationIgnored private var scanTimeout: Task<Void, Never>?
+    @ObservationIgnored private var evaluationTask: Task<Void, Never>?
+    @ObservationIgnored private var evaluateAgain = false
 
     init() {
         do {
@@ -295,6 +299,46 @@ final class AppModel {
         Task {
             await refreshStoredCount()
             await loadRecentSyncs()
+        }
+        refreshEvaluation()
+    }
+
+    // MARK: - Evaluation
+
+    /// Derives heart rates from new notifications, then evaluates today. Runs after a
+    /// finished download, when the app comes to the foreground and on a new day. Only
+    /// one run at a time; a call during a run starts one more afterwards.
+    func refreshEvaluation() {
+        guard let store else { return }
+        if evaluationTask != nil {
+            evaluateAgain = true
+            return
+        }
+        evaluationTask = Task {
+            repeat {
+                evaluateAgain = false
+                await evaluate(store)
+            } while evaluateAgain
+            evaluationTask = nil
+        }
+    }
+
+    private func evaluate(_ store: SQLiteStore) async {
+        do {
+            // Small steps: a sync writing at the same time waits for one step at most.
+            while try await !store.deriveHeartRates().finished {
+                await Task.yield()
+            }
+            let calendar = Calendar.current
+            let start = calendar.startOfDay(for: Date())
+            let end = calendar.date(byAdding: .day, value: 1, to: start) ?? start.addingTimeInterval(86_400)
+            let samples = try await store.heartSamples(from: UInt32(start.timeIntervalSince1970),
+                                                       to: UInt32(end.timeIntervalSince1970))
+            heartToday = await Task.detached(priority: .utility) {
+                HeartDay.summary(samples: samples, dayStart: start, calendar: calendar)
+            }.value
+        } catch {
+            appendLog("Auswertung fehlgeschlagen: \(error)")
         }
     }
 
@@ -490,6 +534,7 @@ final class AppModel {
                     self.report = await session.report()
                     await self.refreshStoredCount()
                     await self.loadRecentSyncs()
+                    self.refreshEvaluation()
                 }
                 if self.session === session, self.phase == .downloading {
                     self.phase = await session.isReady ? .ready : .idle

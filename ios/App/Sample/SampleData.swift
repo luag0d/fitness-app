@@ -1,7 +1,7 @@
 import Foundation
 
 /// Made-up values for Heute, Schlaf and Verlauf until the evaluation exists. Every screen
-/// that shows them carries the notice "Beispielwerte, Auswertung folgt". Nothing here is
+/// that shows them carries a notice or a "Beispiel" mark. Nothing here is
 /// a measurement; the numbers only show what the screens will look like.
 enum SampleData {
     static var calendar: Calendar { Calendar.current }
@@ -12,26 +12,11 @@ enum SampleData {
     static let sleepMinutes = 432
     static let strain = 62.0
     static let strainAverage = 55.0
-    static let pulseNow = 71
-    static let pulseLow = 51
-    static let pulseMean = 68
-    static let pulseHigh = 152
     static let hrv = 48.0
     static let hrvRange = 41.0...55.0
     static let restingHeartRate = 54.0
     static let restingBaseline = 53.0
     static let restingRange = 51.0...56.0
-
-    /// Pulse per hour of today, nil for hours still to come.
-    static func pulseToday(now: Date) -> [TrendPoint] {
-        let start = calendar.startOfDay(for: now)
-        let values: [Double] = [58, 56, 54, 55, 53, 56, 59, 68, 78, 74, 80, 72, 83, 76, 71, 79, 75, 82, 116, 150, 96, 86, 78, 71]
-        let currentHour = calendar.component(.hour, from: now)
-        return values.enumerated().map { hour, value in
-            TrendPoint(date: calendar.date(byAdding: .hour, value: hour, to: start) ?? start,
-                       value: hour <= currentHour ? value : nil)
-        }
-    }
 
     /// Minutes of moderate or vigorous movement per day of this week, nil for days to come.
     static func movementThisWeek(now: Date) -> [TrendPoint] {
