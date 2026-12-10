@@ -1,10 +1,11 @@
 import BandKit
 import SwiftUI
 
-/// Overview of the day. Until the evaluation exists, all numbers are sample values; the
-/// goals come from the real profile.
+/// Overview of the day. "Puls heute" shows real values, the other cards sample values
+/// until their evaluation exists; the goals come from the real profile.
 struct TodayView: View {
     let profile: Profile
+    let heart: HeartDaySummary?
     let onOpenSleep: () -> Void
     let onOpenSettings: () -> Void
 
@@ -24,8 +25,8 @@ struct TodayView: View {
                 }
                 .accessibilityLabel("Einstellungen")
             }
-            SampleNotice()
-            HeroCard(topic: .recovery, label: "Erholung", value: SampleData.recoveryLabel, badge: "7 Nächte") {
+            SampleNotice(text: "Beispielwerte außer Puls heute, Auswertung folgt")
+            HeroCard(topic: .recovery, label: "Erholung", value: SampleData.recoveryLabel, badge: "Beispiel") {
                 RecoveryScale(position: 1)
             }
             HStack(alignment: .top, spacing: Theme.spacing) {
@@ -33,11 +34,13 @@ struct TodayView: View {
                     MetricTile(label: "Schlaf", value: DisplayFormat.hoursMinutes(SampleData.sleepMinutes),
                                topic: .sleep, detail: "Ziel \(DisplayFormat.number(profile.sleepGoalHours, digits: 1)) h",
                                progress: Double(SampleData.sleepMinutes) / (profile.sleepGoalHours * 60))
+                        .sampleMark()
                 }
                 .buttonStyle(.plain)
                 MetricTile(label: "Belastung", value: DisplayFormat.number(SampleData.strain), topic: .strain,
                            detail: "dein Schnitt \(DisplayFormat.number(SampleData.strainAverage))",
                            progress: SampleData.strain / 100)
+                    .sampleMark()
             }
             .fixedSize(horizontal: false, vertical: true)
             pulseCard(now: now)
@@ -46,9 +49,11 @@ struct TodayView: View {
                 RangeTile(topic: .recovery, label: "HRV", value: SampleData.hrv, unit: "ms",
                           normal: SampleData.hrvRange, scale: 25...75,
                           detail: "dein Bereich \(DisplayFormat.number(SampleData.hrvRange.lowerBound))–\(DisplayFormat.number(SampleData.hrvRange.upperBound))")
+                    .sampleMark()
                 RangeTile(topic: .pulse, label: "Ruhepuls", value: SampleData.restingHeartRate, unit: "/min",
                           normal: SampleData.restingRange, scale: 40...70,
                           detail: "Baseline \(DisplayFormat.number(SampleData.restingBaseline))")
+                    .sampleMark()
             }
             .fixedSize(horizontal: false, vertical: true)
             activationCard
@@ -56,22 +61,45 @@ struct TodayView: View {
         }
     }
 
+    /// Today's summary, nil if there is none for today or it holds no minute values yet.
+    private func heartOfToday(now: Date) -> HeartDaySummary? {
+        guard let heart, heart.minutes > 0,
+              heart.hours.first?.start == Calendar.current.startOfDay(for: now) else { return nil }
+        return heart
+    }
+
     private func pulseCard(now: Date) -> some View {
-        Card(spacing: 8) {
+        let today = heartOfToday(now: now)
+        return Card(spacing: 8) {
             HStack {
                 TopicLabel(topic: .pulse, text: "Puls heute")
                 Spacer()
-                ChartModeToggle(mode: $pulseMode)
+                if today != nil {
+                    ChartModeToggle(mode: $pulseMode)
+                }
             }
-            ValueText(value: "\(SampleData.pulseNow)", unit: "/min jetzt")
-            TrendChart(points: SampleData.pulseToday(now: now), topic: .pulse, mode: pulseMode, axis: .hours,
-                       height: 100, accessibilityText: "Puls im Tagesverlauf, Beispielwerte")
-            HStack(spacing: 8) {
-                Pill(text: "Tief \(SampleData.pulseLow)")
-                Pill(text: "Mittel \(SampleData.pulseMean)")
-                Pill(text: "Hoch \(SampleData.pulseHigh)")
+            if let today, let latest = today.latest, let low = today.low, let mean = today.mean,
+               let high = today.high {
+                TimelineView(.everyMinute) { context in
+                    ValueText(value: DisplayFormat.number(latest.median),
+                              unit: today.isCurrent(at: context.date)
+                                  ? "/min jetzt" : "/min um \(DisplayFormat.time(latest.start))")
+                }
+                TrendChart(points: today.hours.map { TrendPoint(date: $0.start, value: $0.mean) },
+                           topic: .pulse, mode: pulseMode, axis: .hours, height: 100,
+                           accessibilityText: "Puls im Tagesverlauf, Mittel je Stunde, tief \(DisplayFormat.number(low)), hoch \(DisplayFormat.number(high))")
+                HStack(spacing: 8) {
+                    Pill(text: "Tief \(DisplayFormat.number(low))")
+                    Pill(text: "Mittel \(DisplayFormat.number(mean))")
+                    Pill(text: "Hoch \(DisplayFormat.number(high))")
+                }
+                .padding(.top, 4)
+            } else {
+                Text("Noch keine Pulswerte heute")
+                    .font(.cardHeadline)
+                    .foregroundStyle(Theme.text)
+                CardNote(text: "Sie erscheinen nach dem nächsten Sync mit dem Armband.")
             }
-            .padding(.top, 4)
         }
     }
 
@@ -80,7 +108,7 @@ struct TodayView: View {
         let done = points.compactMap(\.value).reduce(0, +)
         let goal = Double(profile.weeklyActivityGoalMinutes)
         return Card {
-            CardHeader(topic: .strain, title: "Bewegung diese Woche", pill: "Ziel \(profile.weeklyActivityGoalMinutes) min")
+            CardHeader(topic: .strain, title: "Bewegung diese Woche", pill: "Beispiel", pillStyle: .notice)
             HStack {
                 ValueText(value: DisplayFormat.number(done), unit: "von \(profile.weeklyActivityGoalMinutes) min")
                 Spacer()
@@ -94,7 +122,7 @@ struct TodayView: View {
 
     private var activationCard: some View {
         Card {
-            CardHeader(topic: .notice, title: "Aktivierung in Ruhe", pill: "vorläufig")
+            CardHeader(topic: .notice, title: "Aktivierung in Ruhe", pill: "Beispiel", pillStyle: .notice)
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text("Nachmittags erhöht")
                     .font(.cardHeadline)

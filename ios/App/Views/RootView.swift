@@ -42,7 +42,7 @@ struct RootView: View {
         Group {
             switch tab {
             case .today:
-                TodayView(profile: profileStore.profile,
+                TodayView(profile: profileStore.profile, heart: model.heartToday,
                           onOpenSleep: { tab = .sleep },
                           onOpenSettings: { showSettings = true })
             case .sleep:
@@ -78,7 +78,10 @@ struct RootView: View {
 
     private func updateDay() {
         let today = Calendar.current.startOfDay(for: Date())
-        if today != day { day = today }
+        if today != day {
+            day = today
+            model.refreshEvaluation()
+        }
     }
 }
 

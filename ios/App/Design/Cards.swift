@@ -164,6 +164,7 @@ struct CardHeader: View {
     let topic: Topic?
     let title: String
     var pill: String?
+    var pillStyle: Pill.Style = .neutral
 
     var body: some View {
         HStack {
@@ -176,7 +177,7 @@ struct CardHeader: View {
             }
             Spacer(minLength: 8)
             if let pill {
-                Pill(text: pill)
+                Pill(text: pill, style: pillStyle)
             }
         }
     }
@@ -221,11 +222,13 @@ struct Pill: View {
 
 /// Marks a screen whose numbers are made up. Stays until the evaluation is built.
 struct SampleNotice: View {
+    var text = "Beispielwerte, Auswertung folgt"
+
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: "flask")
                 .accessibilityHidden(true)
-            Text("Beispielwerte, Auswertung folgt")
+            Text(text)
                 .font(.system(.subheadline, design: .rounded, weight: .heavy))
             Spacer(minLength: 0)
         }
@@ -282,5 +285,17 @@ struct StepBar: View {
         .frame(height: height)
         .accessibilityElement()
         .accessibilityValue("\(Int((min(max(fraction, 0), 1) * 100).rounded())) Prozent")
+    }
+}
+
+extension View {
+    /// Small "Beispiel" mark in the top right corner of a tile whose numbers are made up,
+    /// on a screen that already shows real values elsewhere.
+    func sampleMark() -> some View {
+        overlay(alignment: .topTrailing) {
+            Pill(text: "Beispiel", style: .notice)
+                .padding(12)
+                .accessibilityLabel("Beispielwerte")
+        }
     }
 }
