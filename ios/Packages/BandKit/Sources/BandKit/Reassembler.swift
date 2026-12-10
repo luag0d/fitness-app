@@ -18,6 +18,9 @@ public struct Reassembler: Sendable {
 
     public init() {}
 
+    /// True when no partial frame is waiting for more bytes.
+    public var isIdle: Bool { buffer.isEmpty }
+
     /// Adds a notification and returns every frame completed by it.
     public mutating func push(_ chunk: some Sequence<UInt8>) -> [Frame] {
         buffer.append(contentsOf: chunk)
