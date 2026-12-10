@@ -3,7 +3,7 @@
 App, die die Daten eines WHOOP 4.0 per Bluetooth abholt und auf dem iPhone auswertet. Kein Server, keine Cloud: Die Daten bleiben auf dem iPhone.
 
 Aktueller Stand:
-- **Native iOS-App** (`ios/`), Schritt 4: Sync im Hintergrund (Version 0.4.1, abgeschlossen). Sie bleibt von selbst mit dem Armband verbunden und lädt im Hintergrund alle 15 bis 20 Minuten, auch bei gesperrtem iPhone. Jeder Block wird erst in SQLite gespeichert und dann quittiert. Probe, Voll-Download von Hand und Export über das Teilen-Menü gibt es weiterhin. Build in GitHub Actions, Installation per iloader. Die Auswertung folgt.
+- **Native iOS-App** (`ios/`), Version 0.5.0: Oberfläche als Gerüst. Vier Bereiche (Heute, Schlaf, Verlauf, Armband) mit schwebender Tab-Leiste und Einstellungen für Profil und Ziele. Heute, Schlaf und Verlauf zeigen noch Beispielwerte und sind so markiert, die Auswertung folgt. Echt sind der Armband-Bildschirm und das Profil. Der Sync aus Schritt 4 läuft unverändert: Die App bleibt von selbst mit dem Armband verbunden und lädt im Hintergrund alle 15 bis 20 Minuten, auch bei gesperrtem iPhone. Jeder Block wird erst in SQLite gespeichert und dann quittiert. Probe und Voll-Download von Hand stehen unter „Diagnose“. Build in GitHub Actions, Installation per iloader.
 - **Web-App für Bluefy** (`app/`), Phase 1 – Verbindungstest. Sie kann koppeln, den Akku lesen, den Handshake fahren und einen Probe- oder Voll-Download ausführen. Sie bleibt nur, bis die native App im Vordergrund synchronisiert.
 
 ## Aufbau
@@ -13,8 +13,10 @@ ios/                 native iOS-App (Swift, SwiftUI)
   project.yml        XcodeGen-Spezifikation, daraus entsteht beim Build das Xcode-Projekt
   App/               App-Schicht, bewusst dünn
     BLE/             Core Bluetooth: suchen, verbinden, schreiben, Benachrichtigungen
-    Model/           Zustand und Aktionen des Bildschirms
-    Views/           SwiftUI
+    Model/           Zustand und Aktionen, Profilspeicher
+    Design/          Farben, Schrift, Karten, Bedienelemente, Diagramme
+    Views/           Bildschirme in SwiftUI
+    Sample/          Beispielwerte, bis die Auswertung steht
   Packages/BandKit/  Logik ohne Apple-Frameworks: Protokoll, Sync, Speicher, später Auswertung
 scripts/
   swift-test.sh      testet BandKit lokal in Docker (offizielles Swift-Image plus SQLite-Header)
@@ -32,7 +34,7 @@ app/                 die Web-App, wird 1:1 auf GitHub Pages veröffentlicht
   js/export.js       Export als NDJSON (gzip)
   js/protocol/       Frames, CRC, Fragmente, Befehle, Metadata
 tests/               Tests mit node:test
-docs/                Protokoll, Testanleitung, Berechnungsgrundlagen, Mockup, Deployment-Checkliste
+docs/                Protokoll, Testanleitungen, Berechnungsgrundlagen, Oberfläche, Mockup, Deployment-Checkliste
 ```
 
 Kein Build-Schritt, keine Abhängigkeiten. Node wird nur für die Tests gebraucht.
@@ -76,6 +78,7 @@ Deployments löst ausschließlich der Mensch aus, siehe [docs/deployment-checkli
 - [docs/schritt-3-sync-vordergrund.md](docs/schritt-3-sync-vordergrund.md): Sync im Vordergrund mit der nativen App, Testanleitung, Vorlage und Ergebnis
 - [docs/schritt-4-sync-hintergrund.md](docs/schritt-4-sync-hintergrund.md): Sync im Hintergrund, Regeln für den automatischen Sync, Testanleitung und Ergebnisse
 - [docs/berechnungsgrundlagen.md](docs/berechnungsgrundlagen.md): welche Werte die App berechnet, wissenschaftliche Grundlage und Richtwerte
+- [docs/oberflaeche.md](docs/oberflaeche.md): Oberfläche der iOS-App, Farben, Bausteine, Bildschirme, was echt ist und was Beispielwert
 - [docs/mockup.html](docs/mockup.html): Entwurf der Oberfläche mit Beispielwerten, im Browser zu öffnen
 - [docs/ios-installation.md](docs/ios-installation.md): App mit iloader installieren und wöchentlich erneuern, Stand bei SideStore
 - [docs/deployment-checkliste.md](docs/deployment-checkliste.md): Ablauf für den iOS-Build und für GitHub Pages

@@ -131,5 +131,5 @@ Der **Reichweitentest ist bewusst zurückgestellt** und wird bei Bedarf nachgeho
 
 ## Danach
 
-- Oberfläche nach den Mockups: [plan-swiftui-geruest.md](plan-swiftui-geruest.md)
+- Oberfläche nach den Mockups: als Gerüst gebaut in Version 0.5.0, siehe [oberflaeche.md](oberflaeche.md)
 - Schritt 3a: letzter Export aus Bluefy, danach die Web-App entfernen

@@ -629,6 +629,26 @@ Als Risikomarker gilt ein Abfall von höchstens 12 Schlägen in der ersten Minut
 
 Rohwerte ohne bekannte Umrechnung. Sie werden nur gespeichert.
 
+### 8.5 Profilangaben (eigene Festlegungen)
+
+Die Einstellungen fragen Geschlecht, Geburtsjahr, Größe und Gewicht ab. Erholung, HRV und Schlaf nutzen diese Angaben nicht, dort zählt nur der Vergleich mit den eigenen Werten (Abschnitt 3.4).
+
+| Angabe | Geht ein in | Formel |
+|---|---|---|
+| Alter | Maximalpuls, damit Zonen, Bewegungsminuten und Belastung | Tanaka: 208 − 0,7 × Alter (5.1) |
+| Geschlecht | Gewichtung der Belastung, Grundumsatz | Banister (5.3), Mifflin (8.2) |
+| Größe, Gewicht | Grundumsatz, später Verbrauch bei Belastung | Mifflin, Keytel (8.2) |
+
+- **Geburtsjahr statt Alter:** Das Alter ist Kalenderjahr minus Geburtsjahr und vor dem Geburtstag ein Jahr zu hoch. Das verschiebt den Maximalpuls um 0,7 Schläge/min und den Grundumsatz um 5 kcal, beides weit unter dem Fehler der Formeln.
+- **Keine Angabe beim Geschlecht:** Es gilt das Mittel der Ergebnisse für Frauen und Männer. Beim Grundumsatz ist das ein Summand von −78 kcal, bei der Belastung das Mittel der beiden Gewichte nach Banister.
+- **Fehlende Angaben:** Ein Wert, der eine fehlende Angabe braucht, wird nicht berechnet. Die App setzt keine Ersatzwerte ein.
+- **Eigener Maximalpuls:** Ein von Hand eingetragener Wert ersetzt die Formel ganz, etwa aus einem Belastungstest. Er geht auch der Regel aus Abschnitt 5.1 vor, nach der sonst der höhere Wert aus Formel und gemessenem Höchstwert gilt.
+- **Ruhepuls in den Einstellungen:** Für die angezeigte Grenze der moderaten Bewegung nimmt die App 60 Schläge/min an, bis sie den Ruhepuls selbst misst. Danach gilt die Regel aus Abschnitt 5.1.
+- **Grenzen der Eingabe:** Alter 10 bis 100 Jahre, Größe 100 bis 230 cm, Gewicht 30 bis 250 kg, Schlafziel 5 bis 12 Stunden in halben Stunden, Bewegung pro Woche 30 bis 600 Minuten in Zehnerschritten, eigener Maximalpuls 120 bis 230 Schläge/min. Voreingestellt sind 8 Stunden Schlaf (Abschnitt 4.5) und 150 Minuten Bewegung (Abschnitt 5.2).
+- **Speicherort:** `profil.json` im Ordner „Daten“ neben der Datenbank, nur auf dem iPhone und von Backups ausgenommen.
+
+Umgesetzt in `ios/Packages/BandKit/Sources/BandKit/Profile.swift` (`Profile`, `ProfileEstimates`), getestet in `ProfileTests.swift`.
+
 ## 9. Prüfstatus der Quellen
 
 Die Recherche vom 07.12.2026 hat jede Angabe einer von vier Stufen zugeordnet. Gesperrte Seiten (PubMed Central, Nature, MDPI) wurden über die offene Schnittstelle von Europe PMC gelesen.
