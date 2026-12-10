@@ -78,6 +78,7 @@ struct SettingsRow<Trailing: View>: View {
     let label: String
     var detail: String?
     var showsSeparator = true
+    var tint: Color = Theme.text
     @ViewBuilder var trailing: Trailing
 
     var body: some View {
@@ -85,7 +86,7 @@ struct SettingsRow<Trailing: View>: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(label)
                     .font(.rowLabel)
-                    .foregroundStyle(Theme.text)
+                    .foregroundStyle(tint)
                 if let detail {
                     Text(detail)
                         .font(.note)
