@@ -27,7 +27,7 @@ struct SettingsView: View {
                 aboutCard(profile, year: year)
                 derivedCard(profile, year: year)
                 goalsCard(profile, year: year)
-                if let error = store.saveError {
+                if let error = store.problem {
                     Text(error)
                         .font(.note)
                         .foregroundStyle(Theme.rose)

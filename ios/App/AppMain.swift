@@ -38,7 +38,9 @@ struct FitnessTrackerApp: App {
         }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
-            case .active: delegate.model.appBecameActive()
+            case .active:
+                delegate.profileStore.reloadIfNeeded()
+                delegate.model.appBecameActive()
             case .background: delegate.model.appEnteredBackground()
             default: break
             }
