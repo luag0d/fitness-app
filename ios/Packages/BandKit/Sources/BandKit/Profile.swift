@@ -48,7 +48,8 @@ public struct Profile: Codable, Equatable, Sendable {
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         let defaults = Profile()
-        sex = try container.decodeIfPresent(Sex.self, forKey: .sex) ?? defaults.sex
+        // An unknown value (e.g. from a newer version) must not make the whole file unreadable.
+        sex = (try? container.decodeIfPresent(Sex.self, forKey: .sex)) ?? defaults.sex
         birthYear = try container.decodeIfPresent(Int.self, forKey: .birthYear)
         heightCm = try container.decodeIfPresent(Double.self, forKey: .heightCm)
         weightKg = try container.decodeIfPresent(Double.self, forKey: .weightKg)
@@ -95,6 +96,15 @@ public enum ProfileEstimates {
     /// Tanaka 2001: 208 − 0.7 × age, the same for women and men (section 5.1).
     public static func maxHeartRate(age: Int) -> Double {
         208 - 0.7 * Double(age)
+    }
+
+    /// Age used for the starting value of an own maximum heart rate without birth year.
+    public static let fallbackAge = 40
+
+    /// Starting value when the own maximum heart rate is switched on: the value from the
+    /// age, without birth year the value for 40 years (180), to be adjusted by hand.
+    public static func suggestedMaxHeartRateOverride(profile: Profile, year: Int) -> Int {
+        Int(maxHeartRate(age: profile.age(inYear: year) ?? fallbackAge).rounded())
     }
 
     /// The value set by hand if there is one, otherwise the value from the age.

@@ -23,6 +23,12 @@ struct ProfileTests {
         #expect(ProfileEstimates.effectiveMaxHeartRate(profile: Profile(), year: year) == nil)
     }
 
+    @Test("Startwert für den eigenen Maximalpuls")
+    func suggestedOverride() {
+        #expect(ProfileEstimates.suggestedMaxHeartRateOverride(profile: man, year: year) == 184)
+        #expect(ProfileEstimates.suggestedMaxHeartRateOverride(profile: Profile(), year: year) == 180)
+    }
+
     @Test("Grenze der moderaten Bewegung über die Pulsreserve")
     func reserve() {
         let threshold = ProfileEstimates.reserveThreshold(fraction: 0.4, resting: 54, max: 184.2)
@@ -93,5 +99,9 @@ struct ProfileTests {
         #expect(old.sleepGoalHours == 8)
         #expect(old.weeklyActivityGoalMinutes == 150)
         #expect(old.maxHeartRateOverride == nil)
+
+        let unknown = try JSONDecoder().decode(Profile.self, from: Data(#"{"sex": "other", "heightCm": 170}"#.utf8))
+        #expect(unknown.sex == .unspecified)
+        #expect(unknown.heightCm == 170)
     }
 }
