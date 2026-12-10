@@ -23,6 +23,10 @@ let package = Package(
         ),
         // Feld-Check der Rohdaten aus einem Export, nur für den PC (scripts/feldcheck.sh).
         .executableTarget(name: "fieldcheck", dependencies: ["BandKit"]),
-        .testTarget(name: "BandKitTests", dependencies: ["BandKit", "CZlib"]),
+        .testTarget(name: "BandKitTests", dependencies: [
+            "BandKit",
+            "CZlib",
+            .target(name: "CSQLite", condition: .when(platforms: [.linux])),
+        ]),
     ]
 )
