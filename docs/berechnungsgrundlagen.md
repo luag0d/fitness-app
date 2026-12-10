@@ -130,6 +130,19 @@ Eine einzelne Nacht sagt deshalb wenig. Bewertet werden Mittelwerte über mehrer
 - 28 Tage, einstellbar. Diesen Zeitraum nutzen die Studien, auf die sich die Berechnungen stützen (Presby 2023, Nuuttila 2022, Vesterinen 2016, Javaloyes 2019). Ein veröffentlichter Vergleich von 14 und 28 Tagen wurde nicht gefunden. WHOOP nutzt für den Stress nach eigenen Angaben 14 Tage.
 - **Anlaufzeit:** Der Ruhepuls hat bei über 80 % der Personen nach 7 Nächten eine stabile Baseline (Alavi 2022). Für die HRV zeigt die App die Einordnung ab 14 Nächten als vorläufig. Das ist eine eigene Festlegung.
 
+### 3.5 Puls je Minute und über den Tag (eigene Festlegung)
+
+Grundlage aller Pulswerte ist der Minutenwert, nie die einzelne Sekunde (Abschnitt 2.2).
+
+- **Sekundenwerte:** Nach jedem Sync liest die App den Puls jedes Datensatzes aus den gespeicherten Originalpaketen und legt ihn je Sekunde ab. Puls 0 wird nicht übernommen. Liefert das Armband eine Sekunde doppelt, gilt der zuletzt gelesene Wert.
+- **Minutenwert:** Median der Sekunden einer Minute. Eine Minute zählt nur mit mindestens 20 Sekunden Daten. Weniger reicht nicht, um einzelne Ausreißer abzufangen. Die Zahl 20 ist eine eigene Festlegung.
+- **Stundenwert** im Diagramm „Puls heute“: Mittel der Minutenwerte der Stunde. Stunden ohne Minutenwert bleiben eine Lücke.
+- **Tief, Mittel, Hoch:** niedrigster Minutenwert, Mittel aller Minutenwerte und höchster Minutenwert des Tages.
+- **Jetzt:** der letzte Minutenwert, wenn er höchstens 15 Minuten alt ist. Sonst steht dort „um HH:MM“ mit der Uhrzeit dieser Minute.
+- **Tag:** 0 bis 24 Uhr nach dem Kalender des iPhones. Am Tag der Zeitumstellung hat er 23 oder 25 Stunden.
+
+Code: `HeartDay.swift` in BandKit, Ablage der Sekundenwerte in `SQLiteStore` (Tabelle `heart_seconds`).
+
 ## 4. Schlaf
 
 ### 4.1 Begriffe

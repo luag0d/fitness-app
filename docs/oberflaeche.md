@@ -1,6 +1,6 @@
 # Oberfläche der iOS-App
 
-**Stand:** Version 0.5.0 vom 10.12.2026. Die Oberfläche steht als Gerüst: Farben, Bausteine und alle Bildschirme sind gebaut. Echt sind der Armband-Bildschirm und die Einstellungen. Heute, Schlaf und Verlauf zeigen Beispielwerte, bis die Auswertung gebaut ist.
+**Stand:** Version 0.6.0 vom 10.12.2026. Farben, Bausteine und alle Bildschirme sind gebaut. Echt sind der Armband-Bildschirm, die Einstellungen und auf Heute die Karte „Puls heute“. Die übrigen Karten auf Heute sowie Schlaf und Verlauf zeigen Beispielwerte, bis die Auswertung gebaut ist.
 
 **Vorlage:** die Mockups „Fitness Tracker Mockups“ vom 09.12.2026 mit fünf Bildschirmen, https://claude.ai/artifact/Bmer57rxa6mw4GgusKzuGS (privat, nur für den Besitzer zu öffnen).
 
@@ -75,7 +75,7 @@ Unter `ios/App/Views/`. `RootView` hält die vier Bereiche und die eigene Tab-Le
 
 | Bildschirm | Datei | Daten |
 |---|---|---|
-| Heute | `TodayView.swift` | Beispielwerte. Schlaf- und Bewegungsziel aus dem Profil |
+| Heute | `TodayView.swift` | „Puls heute“ echt, aus `AppModel`. Sonst Beispielwerte. Schlaf- und Bewegungsziel aus dem Profil |
 | Schlaf | `SleepView.swift` | Beispielwerte. Schlafziel aus dem Profil |
 | Verlauf | `TrendsView.swift` | Beispielwerte für 7, 28 und 90 Tage. Schlafziel aus dem Profil |
 | Armband | `BandView.swift` | echt, aus `AppModel` |
@@ -83,6 +83,8 @@ Unter `ios/App/Views/`. `RootView` hält die vier Bereiche und die eigene Tab-Le
 | Einstellungen | `SettingsView.swift` | echt, aus `ProfileStore` |
 
 **Heute:** Erholung in drei Stufen (unter Normal, Normal, über Normal), Kacheln Schlaf und Belastung, Puls heute, Bewegung der Woche gegen das Ziel, Kacheln HRV und Ruhepuls mit Normalbereich, Aktivierung in Ruhe. Die Kachel Schlaf führt zum Schlaf-Bildschirm.
+
+**Puls heute** zeigt den letzten Minutenwert („jetzt“ oder „um HH:MM“), das Mittel je Stunde von 0 Uhr bis jetzt und Tief, Mittel und Hoch des Tages. Gibt es heute noch keinen Minutenwert, steht dort „Noch keine Pulswerte heute“. Die Rechnung steht in [berechnungsgrundlagen.md](berechnungsgrundlagen.md), Abschnitt 3.5. Alle anderen Karten auf Heute tragen eine gelbe Pille „Beispiel“, der Hinweis oben lautet „Beispielwerte außer Puls heute, Auswertung folgt“.
 
 **Schlaf:** Dauer mit Bettzeit, Verlauf der Nacht, Effizienz, Wachzeit und Aufwachen, Werte der Nacht (Ruhepuls, HRV, Atmung), Regelmäßigkeit über sieben Nächte. Knöpfe für die vorige und nächste Nacht aus dem Mockup kommen erst mit echten Nächten.
 
@@ -105,6 +107,16 @@ Unter `ios/App/Views/`. `RootView` hält die vier Bereiche und die eigene Tab-Le
 - Ziele: Schlafziel, Bewegung pro Woche, eigener Maximalpuls.
 - Jede Änderung wird sofort gespeichert. Formeln und Grenzen stehen in [berechnungsgrundlagen.md](berechnungsgrundlagen.md), Abschnitt 8.5.
 
+## Abgeleitete Daten
+
+Die Auswertung rechnet nicht bei jedem Öffnen alle Originalpakete neu durch. `AppModel.refreshEvaluation()` liest nur die neu dazugekommenen Pakete, legt den Puls je Sekunde in der Tabelle `heart_seconds` ab und rechnet dann den heutigen Tag aus. Das läuft nach jedem fertigen Download im Vordergrund, beim Öffnen der App und nach Mitternacht.
+
+- **Speicherformat:** Schema 2 der Datenbank, neue Tabellen `heart_seconds` (Sekunde, Puls) und `derive_state` (bis zu welchem Paket schon abgeleitet ist). Eine Datenbank mit Schema 1 bekommt die Tabellen beim ersten Öffnen, die Originalpakete bleiben unverändert.
+- **Ablauf:** in Stücken zu 2.000 Paketen, jedes Stück in einer eigenen Transaktion. Ein laufender Sync wartet so höchstens auf ein Stück. Wird die App mittendrin beendet, macht der nächste Lauf am gesicherten Punkt weiter.
+- **Erster Start nach dem Update:** arbeitet alle bisher gespeicherten Pakete nach. Das kann bei vielen Tagen eine Weile dauern, bis dahin steht „Noch keine Pulswerte heute“ oder ein unvollständiger Tag.
+- **Neu berechnen:** Abgeleitete Tabellen lassen sich jederzeit leeren (`resetDerived()`) und aus den Originalpaketen neu aufbauen, etwa wenn sich eine Rechnung ändert. In der App gibt es dafür noch keinen Knopf.
+- **Größe:** etwa 1 MB pro Tag, gegenüber rund 9 MB Originalpaketen.
+
 ## Beispielwerte
 
 `ios/App/Sample/SampleData.swift` liefert feste Zahlen und Reihen. Die Reihen entstehen aus Wellen und einem festen Muster, damit die Diagramme bei jedem Start gleich aussehen. Nichts davon ist gemessen. Sobald eine Auswertung gebaut ist, liest der Bildschirm sie statt der Beispielwerte, und der Hinweis fällt weg. Ist keine Karte mehr auf Beispielwerte angewiesen, wird die Datei gelöscht.
@@ -122,11 +134,13 @@ Den Code in `ios/App/` kann lokal niemand kompilieren, er wird erst im Build in 
 3. Profil eintragen, App beenden und neu öffnen: Angaben sind noch da, berechnete Werte stimmen (Rechenbeispiel: männlich, 34 Jahre, 178 cm, 76 kg ergibt Maximalpuls 184, moderate Bewegung ab 110, Grundumsatz 1.708 kcal).
 4. Schlafziel und Bewegungsziel ändern: Heute, Schlaf und Verlauf zeigen das neue Ziel.
 5. Armband: verbindet sich von selbst, „Jetzt synchronisieren“, Liste der Syncs, Export teilen, Messprotokoll kopieren.
-6. Diagnose: Probe, Version zeigt 0.5.0.
+6. Diagnose: Probe, Version zeigt 0.6.0.
 7. Hintergrund-Sync läuft wie in 0.4.1 weiter.
+8. Puls heute: Nach dem ersten Öffnen erscheint der Verlauf bis zur aktuellen Stunde, auch wenn das Nacharbeiten der alten Daten etwas dauert. Tief, Mittel und Hoch sind plausibel. Nach einem Sync wird das Diagramm länger, und „jetzt“ steht beim Wert, solange der letzte Minutenwert höchstens 15 Minuten alt ist.
+9. Ein Sync während des Nacharbeitens läuft ohne Abbruch durch.
 
 ## Offen
 
-- Echte Auswertungen für Puls, HRV, Schlaf und Belastung. Sie ersetzen die Beispielwerte Bildschirm für Bildschirm.
+- Echte Auswertungen für HRV, Ruhepuls, Schlaf und Belastung. Sie ersetzen die Beispielwerte Karte für Karte. Vorher klärt der Feld-Check ([feldcheck.md](feldcheck.md)), welche Felder der Datensätze tragen.
 - Kalorien. Das Profil ist dafür vorbereitet, gezeigt wird nur der Grundumsatz in den Einstellungen.
 - Der Armband-Bildschirm zeigt die Zahl der gespeicherten Pakete, nicht die Größe in MB wie im Mockup. Dafür fehlt noch eine Abfrage im Speicher.
