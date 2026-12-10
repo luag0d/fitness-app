@@ -3,6 +3,10 @@
 // Tables:
 //   notifications  every BLE notification exactly as received (lossless raw layer)
 //   sessions       one report per connection with its measurements (JSON)
+//   heart_seconds  heart rate per second, derived from the notifications (schema 2)
+//   derive_state   where deriving continues (schema 2)
+//
+// Derived tables can be dropped and rebuilt from the notifications at any time.
 //
 // WAL with synchronous=FULL: once `append` returns, the batch survives a crash or
 // power loss. Only then may a block be acknowledged.
@@ -31,12 +35,22 @@ public struct StoredNotification: Equatable, Sendable {
     }
 }
 
+/// Result of one step of deriving.
+public struct DeriveProgress: Equatable, Sendable {
+    public let notifications: Int
+    public let samples: Int
+    /// True when this step reached the newest stored notification.
+    public let finished: Bool
+}
+
 public actor SQLiteStore: RawStore {
-    public static let schemaVersion: Int32 = 1
+    public static let schemaVersion: Int32 = 2
 
     // Only touched from the actor and from deinit, when no other reference exists.
     private nonisolated(unsafe) let db: OpaquePointer
     private nonisolated(unsafe) var insertStatement: OpaquePointer?
+    /// Reader of the running derivation and the last notification it has read.
+    private var heartReader: (reader: RecordReader, lastRead: Int64)?
 
     public init(path: String) throws {
         var handle: OpaquePointer?
@@ -64,6 +78,14 @@ public actor SQLiteStore: RawStore {
                 id TEXT PRIMARY KEY,
                 report TEXT NOT NULL,
                 updated_at INTEGER NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS heart_seconds (
+                unix INTEGER PRIMARY KEY,
+                heart_rate INTEGER NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS derive_state (
+                key TEXT PRIMARY KEY,
+                value INTEGER NOT NULL
             );
             PRAGMA user_version = \(Self.schemaVersion);
             """)
@@ -177,6 +199,102 @@ public actor SQLiteStore: RawStore {
             }
         }
         return reports
+    }
+
+    // MARK: - Derived data
+
+    private static let heartResumeKey = "heart_seconds.resume"
+
+    /// Derives heart rates from at most `limit` notifications after the last run and saves
+    /// them together with the point to continue from, in one transaction. Call repeatedly
+    /// until `finished`; every call is short, so a running sync is not held up for long.
+    /// Records read twice replace their earlier value; heart rate 0 is skipped.
+    ///
+    /// Between calls the reader stays in memory, so a frame split across two calls is not
+    /// lost. The saved point is the last one without a half frame; after a restart the
+    /// next run starts there and reads a few records again.
+    public func deriveHeartRates(limit: Int = 2000) throws -> DeriveProgress {
+        var reader: RecordReader
+        var lastRead: Int64
+        if let pending = heartReader {
+            (reader, lastRead) = pending
+        } else {
+            let saved = try stateValue(Self.heartResumeKey) ?? 0
+            reader = RecordReader(resumeAfter: saved)
+            lastRead = saved
+        }
+        let rows = try notifications(after: lastRead, limit: limit)
+        var samples: [HeartSample] = []
+        for row in rows {
+            for record in reader.push(row) where record.heartRate > 0 {
+                samples.append(HeartSample(unix: record.unix, heartRate: record.heartRate))
+            }
+            lastRead = row.id
+        }
+        let resume = reader.resumeAfter
+
+        let insert = try prepare("INSERT OR REPLACE INTO heart_seconds (unix, heart_rate) VALUES (?, ?)")
+        defer { sqlite3_finalize(insert) }
+        try execute("BEGIN IMMEDIATE")
+        do {
+            for sample in samples {
+                sqlite3_reset(insert)
+                sqlite3_bind_int64(insert, 1, Int64(sample.unix))
+                sqlite3_bind_int64(insert, 2, Int64(sample.heartRate))
+                let status = sqlite3_step(insert)
+                guard status == SQLITE_DONE else { throw error(status) }
+            }
+            try setStateValue(Self.heartResumeKey, resume)
+            try execute("COMMIT")
+        } catch {
+            try? execute("ROLLBACK")
+            heartReader = nil
+            throw error
+        }
+        heartReader = (reader, lastRead)
+        return DeriveProgress(notifications: rows.count, samples: samples.count, finished: rows.count < limit)
+    }
+
+    /// Heart rates of the seconds in `from..<to`, in time order.
+    public func heartSamples(from: UInt32, to: UInt32) throws -> [HeartSample] {
+        let statement = try prepare("SELECT unix, heart_rate FROM heart_seconds WHERE unix >= ? AND unix < ? ORDER BY unix")
+        defer { sqlite3_finalize(statement) }
+        sqlite3_bind_int64(statement, 1, Int64(from))
+        sqlite3_bind_int64(statement, 2, Int64(to))
+        var samples: [HeartSample] = []
+        while true {
+            let status = sqlite3_step(statement)
+            if status == SQLITE_DONE { break }
+            guard status == SQLITE_ROW else { throw error(status) }
+            samples.append(HeartSample(unix: UInt32(clamping: sqlite3_column_int64(statement, 0)),
+                                       heartRate: UInt8(clamping: sqlite3_column_int64(statement, 1))))
+        }
+        return samples
+    }
+
+    /// Drops everything derived; the next run rebuilds it from the notifications.
+    public func resetDerived() throws {
+        heartReader = nil
+        try execute("BEGIN IMMEDIATE; DELETE FROM heart_seconds; DELETE FROM derive_state; COMMIT;")
+    }
+
+    private func stateValue(_ key: String) throws -> Int64? {
+        let statement = try prepare("SELECT value FROM derive_state WHERE key = ?")
+        defer { sqlite3_finalize(statement) }
+        bindText(statement, 1, key)
+        let status = sqlite3_step(statement)
+        if status == SQLITE_DONE { return nil }
+        guard status == SQLITE_ROW else { throw error(status) }
+        return sqlite3_column_int64(statement, 0)
+    }
+
+    private func setStateValue(_ key: String, _ value: Int64) throws {
+        let statement = try prepare("INSERT OR REPLACE INTO derive_state (key, value) VALUES (?, ?)")
+        defer { sqlite3_finalize(statement) }
+        bindText(statement, 1, key)
+        sqlite3_bind_int64(statement, 2, value)
+        let status = sqlite3_step(statement)
+        guard status == SQLITE_DONE else { throw error(status) }
     }
 
     // MARK: - Helpers
