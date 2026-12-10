@@ -642,10 +642,10 @@ Die Einstellungen fragen Geschlecht, Geburtsjahr, Größe und Gewicht ab. Erholu
 - **Geburtsjahr statt Alter:** Das Alter ist Kalenderjahr minus Geburtsjahr und vor dem Geburtstag ein Jahr zu hoch. Das verschiebt den Maximalpuls um 0,7 Schläge/min und den Grundumsatz um 5 kcal, beides weit unter dem Fehler der Formeln.
 - **Keine Angabe beim Geschlecht:** Es gilt das Mittel der Ergebnisse für Frauen und Männer. Beim Grundumsatz ist das ein Summand von −78 kcal, bei der Belastung das Mittel der beiden Gewichte nach Banister.
 - **Fehlende Angaben:** Ein Wert, der eine fehlende Angabe braucht, wird nicht berechnet. Die App setzt keine Ersatzwerte ein.
-- **Eigener Maximalpuls:** Ein von Hand eingetragener Wert ersetzt die Formel ganz, etwa aus einem Belastungstest. Er geht auch der Regel aus Abschnitt 5.1 vor, nach der sonst der höhere Wert aus Formel und gemessenem Höchstwert gilt.
+- **Eigener Maximalpuls:** Ein von Hand eingetragener Wert ersetzt die Formel ganz, etwa aus einem Belastungstest. Er geht auch der Regel aus Abschnitt 5.1 vor, nach der sonst der höhere Wert aus Formel und gemessenem Höchstwert gilt. Beim Einschalten beginnt das Feld mit dem Wert aus dem Alter, ohne Geburtsjahr mit 180, dem Wert für 40 Jahre.
 - **Ruhepuls in den Einstellungen:** Für die angezeigte Grenze der moderaten Bewegung nimmt die App 60 Schläge/min an, bis sie den Ruhepuls selbst misst. Danach gilt die Regel aus Abschnitt 5.1.
 - **Grenzen der Eingabe:** Alter 10 bis 100 Jahre, Größe 100 bis 230 cm, Gewicht 30 bis 250 kg, Schlafziel 5 bis 12 Stunden in halben Stunden, Bewegung pro Woche 30 bis 600 Minuten in Zehnerschritten, eigener Maximalpuls 120 bis 230 Schläge/min. Voreingestellt sind 8 Stunden Schlaf (Abschnitt 4.5) und 150 Minuten Bewegung (Abschnitt 5.2).
-- **Speicherort:** `profil.json` im Ordner „Daten“ neben der Datenbank, nur auf dem iPhone und von Backups ausgenommen.
+- **Speicherort:** `profil.json` im Ordner „Daten“ neben der Datenbank, nur auf dem iPhone und von Backups ausgenommen. Ein unbekannter Wert beim Geschlecht, etwa aus einer neueren Version, wird als „keine Angabe“ gelesen.
 
 Umgesetzt in `ios/Packages/BandKit/Sources/BandKit/Profile.swift` (`Profile`, `ProfileEstimates`), getestet in `ProfileTests.swift`.
 

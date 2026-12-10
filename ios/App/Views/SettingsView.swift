@@ -123,8 +123,8 @@ struct SettingsView: View {
                     set: { on in
                         store.update { profile in
                             if on {
-                                let fromAge = profile.age(inYear: year).map(ProfileEstimates.maxHeartRate(age:)) ?? 190
-                                profile.maxHeartRateOverride = Int(fromAge.rounded())
+                                profile.maxHeartRateOverride = ProfileEstimates.suggestedMaxHeartRateOverride(
+                                    profile: profile, year: year)
                             } else {
                                 profile.maxHeartRateOverride = nil
                             }
