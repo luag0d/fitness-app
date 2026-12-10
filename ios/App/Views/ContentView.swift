@@ -237,22 +237,3 @@ private struct LogSection: View {
         }
     }
 }
-
-enum DisplayFormat {
-    static func duration(ms: Int) -> String {
-        if ms < 1000 { return "\(ms) ms" }
-        let seconds = ms / 1000
-        if seconds < 60 { return "\(seconds) s" }
-        let minutes = seconds / 60
-        if minutes < 60 { return "\(minutes) min \(seconds % 60) s" }
-        return "\(minutes / 60) h \(minutes % 60) min"
-    }
-
-    static func bytes(_ count: Int) -> String {
-        ByteCountFormatter.string(fromByteCount: Int64(count), countStyle: .file)
-    }
-
-    static func date(_ date: Date) -> String {
-        date.formatted(date: .numeric, time: .shortened)
-    }
-}

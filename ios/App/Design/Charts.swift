@@ -76,6 +76,7 @@ struct TrendChart: View {
                     .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
             }
         }
+        .chartXScale(domain: xDomain)
         .chartYScale(domain: domain)
         .chartYAxis(.hidden)
         .chartXAxis {
@@ -110,6 +111,16 @@ struct TrendChart: View {
     }
 
     private var unit: Calendar.Component { axis == .hours ? .hour : .day }
+
+    /// The whole period, also the days or hours still to come.
+    private var xDomain: ClosedRange<Date> {
+        guard let first = points.first?.date, let last = points.last?.date else {
+            let now = Date()
+            return now...now.addingTimeInterval(1)
+        }
+        let end = Calendar.current.date(byAdding: unit, value: 1, to: last) ?? last
+        return first...max(end, first.addingTimeInterval(1))
+    }
 
     private var strideComponent: Calendar.Component {
         switch axis {
