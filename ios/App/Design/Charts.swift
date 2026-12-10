@@ -40,8 +40,9 @@ struct TrendChart: View {
     var body: some View {
         let plotted = self.plotted
         let domain = yDomain(plotted)
-        // The area cannot be split into segments, so it is only drawn without gaps.
-        let showsArea = Set(plotted.map(\.segment)).count <= 1
+        // The area cannot be split into segments, so it is only drawn without gaps. With a
+        // normal range the band is the area, a second one under the line would hide it.
+        let showsArea = Set(plotted.map(\.segment)).count <= 1 && normalRange == nil
         Chart {
             if let normalRange, let first = points.first?.date, let last = points.last?.date {
                 RectangleMark(xStart: .value("Beginn", first, unit: unit),
