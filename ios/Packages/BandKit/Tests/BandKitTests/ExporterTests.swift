@@ -95,6 +95,25 @@ struct ExporterTests {
         }
     }
 
+    @Test("Eine kaputte Zeile im Export fällt beim Lesen auf")
+    func readBrokenLine() throws {
+        let url = temporaryURL(".ndjson.gz")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let writer = try GzipFileWriter(url: url)
+        try writer.write(Array("""
+            {"kind":"header","format":"fitness-app-export","version":1}
+            {"kind":"notification","id":1,"sessionId":"s","char":"data","receivedAt":1000,"block":null,"bytes":"qg=="}
+            {"kind":"notification","id":2,"sessi
+
+            """.utf8))
+        try writer.finish()
+        var read = 0
+        #expect(throws: ExportReadError.invalidLine) {
+            try Exporter.forEachNotification(in: url) { _ in read += 1 }
+        }
+        #expect(read == 1)
+    }
+
     @Test("Export enthält Kopf, Sitzungen und alle Pakete unverändert")
     func fullExport() async throws {
         let (store, notifications) = try await filledStore()

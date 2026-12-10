@@ -119,13 +119,17 @@ public enum Exporter {
     }
 
     /// Reads the notification lines of an export in file order, as stored notifications.
-    /// Other lines are skipped; a notification line that cannot be read throws.
+    /// Header and session lines are skipped. A line that is no JSON object, or a
+    /// notification line with missing or wrong fields, throws.
     public static func forEachNotification(in url: URL, _ body: (StoredNotification) throws -> Void) throws {
         var failure: Error?
         try forEachLine(in: url) { line in
-            guard failure == nil,
-                  let object = try? JSONSerialization.jsonObject(with: Data(line)) as? [String: Any],
-                  object["kind"] as? String == "notification" else { return }
+            guard failure == nil else { return }
+            guard let object = try? JSONSerialization.jsonObject(with: Data(line)) as? [String: Any] else {
+                failure = ExportReadError.invalidLine
+                return
+            }
+            guard object["kind"] as? String == "notification" else { return }
             guard let id = (object["id"] as? NSNumber)?.int64Value,
                   let sessionID = object["sessionId"] as? String,
                   let characteristic = (object["char"] as? String).flatMap(Characteristic.init(rawValue:)),
@@ -161,6 +165,7 @@ public enum Exporter {
 }
 
 public enum ExportReadError: Error, Equatable, Sendable {
+    case invalidLine
     case invalidNotification
 }
 
