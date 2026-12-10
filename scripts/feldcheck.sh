@@ -11,10 +11,14 @@ if [ $# -ne 1 ] || [ ! -f "$1" ]; then
   exit 2
 fi
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-EXPORT="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
+# Physische Pfade, damit auch ein Weg über Symlinks ins Repo auffällt.
+ROOT="$(realpath "$(dirname "${BASH_SOURCE[0]}")/..")"
+EXPORT="$(realpath "$1")"
 case "$EXPORT" in
   "$ROOT"/*) echo "Die Exportdatei liegt im Repo. Gesundheitsdaten gehören nicht ins Repo, bitte woanders ablegen." >&2; exit 2 ;;
+esac
+case "$EXPORT$ROOT" in
+  *:*) echo "Pfade mit Doppelpunkt lassen sich nicht in Docker einbinden, bitte Datei umbenennen oder verschieben." >&2; exit 2 ;;
 esac
 
 PACKAGE="ios/Packages/BandKit"

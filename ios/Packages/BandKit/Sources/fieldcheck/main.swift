@@ -17,27 +17,80 @@ let calendar: Calendar = {
     return calendar
 }()
 
+/// One record without its frame. Long exports hold millions of records, so only a
+/// sample keeps the complete frame (`framed`).
 struct Record {
     let unix: UInt32
     let heartRate: UInt8
     let version: UInt8
-    let rr: [UInt16]
+    let hour: UInt8
+    let length: UInt16
+    let rrCount: UInt8
+    let rrFirst: UInt16?
+    let rrLast: UInt16?
+    /// Byte at offset 55, candidate for skin contact; nil in shorter frames.
+    let contact: UInt8?
+    /// Hash of the frame, to tell identical duplicates from different ones.
+    let hash: Int
+}
+
+/// A record with its complete frame, for the sections that look at single bytes.
+struct Framed {
+    let heartRate: UInt8
+    let hour: UInt8
     let bytes: [UInt8]
-    let hour: Int
 }
 
 // MARK: - Einlesen
 
+/// The sample of frames holds between this many and twice as many records, evenly
+/// spread over the export: when it is full, every second one is dropped.
+let sampleLimit = 100_000
+let contactOffset = 55
+
 var notifications = 0
 var records: [Record] = []
+var framed: [Framed] = []
+var sampleStride = 1
+var allIntervals: [UInt16] = []
+var differences: [Double] = []
+var sums: [Double] = []
+var heartWithRR = 0
+var heartWithoutRR = 0
 var reader = RecordReader()
 do {
     try Exporter.forEachNotification(in: URL(fileURLWithPath: arguments[1])) { stored in
         notifications += 1
         for record in reader.push(stored) {
-            records.append(Record(unix: record.unix, heartRate: record.heartRate, version: record.version,
-                                  rr: record.rrIntervals, bytes: record.bytes,
-                                  hour: calendar.component(.hour, from: record.date)))
+            let hour = UInt8(calendar.component(.hour, from: record.date))
+            let rr = record.rrIntervals
+            var hasher = Hasher()
+            hasher.combine(record.bytes)
+            records.append(Record(
+                unix: record.unix, heartRate: record.heartRate, version: record.version, hour: hour,
+                length: UInt16(clamping: record.bytes.count), rrCount: UInt8(clamping: rr.count),
+                rrFirst: rr.first, rrLast: rr.last,
+                contact: record.bytes.count > contactOffset + 4 ? record.bytes[contactOffset] : nil,
+                hash: hasher.finalize()))
+            if (records.count - 1) % sampleStride == 0 {
+                framed.append(Framed(heartRate: record.heartRate, hour: hour, bytes: record.bytes))
+                if framed.count >= 2 * sampleLimit {
+                    framed = stride(from: 0, to: framed.count, by: 2).map { framed[$0] }
+                    sampleStride *= 2
+                }
+            }
+
+            allIntervals.append(contentsOf: rr)
+            guard record.heartRate > 0 else { continue }
+            let valid = rr.filter { $0 >= 300 && $0 <= 2000 }
+            guard !valid.isEmpty else {
+                heartWithoutRR += 1
+                continue
+            }
+            heartWithRR += 1
+            let mean = Double(valid.reduce(0) { $0 + Int($1) }) / Double(valid.count)
+            differences.append(abs(60000 / mean - Double(record.heartRate)))
+            sums.append(Double(rr.reduce(0) { $0 + Int($1) }))
         }
     }
 } catch {
@@ -45,6 +98,7 @@ do {
     exit(1)
 }
 let frameStats = reader.finish()
+records.sort { $0.unix < $1.unix }
 
 // MARK: - Hilfen
 
@@ -88,8 +142,8 @@ func dayText(_ unix: UInt32) -> String {
     return String(format: "%02d.%02d. %02d:%02d", parts.day ?? 0, parts.month ?? 0, parts.hour ?? 0, parts.minute ?? 0)
 }
 
-let isNight: (Record) -> Bool = { $0.hour < 5 && $0.heartRate > 0 }
-let isDay: (Record) -> Bool = { $0.hour >= 10 && $0.hour < 20 && $0.heartRate > 0 }
+func isNight(hour: UInt8, heartRate: UInt8) -> Bool { hour < 5 && heartRate > 0 }
+func isDay(hour: UInt8, heartRate: UInt8) -> Bool { hour >= 10 && hour < 20 && heartRate > 0 }
 
 // MARK: - 1. Überblick
 
@@ -105,20 +159,21 @@ guard !records.isEmpty else {
     exit(0)
 }
 print("Formatversionen: \(histogram(records.map(\.version)))")
-print("Frame-Längen: \(histogram(records.map(\.bytes.count)))")
+print("Frame-Längen: \(histogram(records.map(\.length)))")
 
-var byUnix: [UInt32: [UInt8]] = [:]
+var times: [UInt32] = []
 var duplicates = 0
 var identicalDuplicates = 0
+var groupHash = 0
 for record in records {
-    if let earlier = byUnix[record.unix] {
+    if times.last == record.unix {
         duplicates += 1
-        if earlier == record.bytes { identicalDuplicates += 1 }
+        if record.hash == groupHash { identicalDuplicates += 1 }
     } else {
-        byUnix[record.unix] = record.bytes
+        times.append(record.unix)
+        groupHash = record.hash
     }
 }
-let times = byUnix.keys.sorted()
 print("Verschiedene Zeitstempel: \(times.count), doppelt: \(duplicates) (davon bytegleich: \(identicalDuplicates))")
 print("Zeitraum: \(dayText(times.first!)) bis \(dayText(times.last!)), \(number(Double(times.last! - times.first!) / 3600)) h")
 
@@ -154,32 +209,19 @@ let zeroHeart = records.filter { $0.heartRate == 0 }.count
 let heart = records.filter { $0.heartRate > 0 }.map { Double($0.heartRate) }.sorted()
 print("Puls 0: \(percent(zeroHeart, records.count))")
 print("Puls > 0: Minimum \(number(heart.first ?? .nan, 0)), 1 % \(number(quantile(heart, 0.01), 0)), 5 % \(number(quantile(heart, 0.05), 0)), Median \(number(quantile(heart, 0.5), 0)), 95 % \(number(quantile(heart, 0.95), 0)), 99 % \(number(quantile(heart, 0.99), 0)), Maximum \(number(heart.last ?? .nan, 0))")
-let nightHeart = records.filter(isNight).map { Double($0.heartRate) }.sorted()
-let dayHeart = records.filter(isDay).map { Double($0.heartRate) }.sorted()
+let nightHeart = records.filter { isNight(hour: $0.hour, heartRate: $0.heartRate) }.map { Double($0.heartRate) }.sorted()
+let dayHeart = records.filter { isDay(hour: $0.hour, heartRate: $0.heartRate) }.map { Double($0.heartRate) }.sorted()
 print("Median nachts: \(number(quantile(nightHeart, 0.5), 0)) (\(nightHeart.count) Datensätze), tagsüber: \(number(quantile(dayHeart, 0.5), 0)) (\(dayHeart.count) Datensätze)")
 
 // MARK: - 4. RR-Intervalle
 
 print("")
 print("## 4. RR-Intervalle (Anzahl an 22, Werte u16 ab 23)")
-print("Anzahl pro Datensatz: \(histogram(records.map(\.rr.count)))")
-let allIntervals = records.flatMap(\.rr)
+print("Anzahl pro Datensatz: \(histogram(records.map(\.rrCount)))")
 let outside = allIntervals.filter { $0 < 300 || $0 > 2000 }.count
 print("Intervalle gesamt: \(allIntervals.count), außerhalb 300 bis 2000 ms: \(percent(outside, allIntervals.count))")
 let sortedIntervals = allIntervals.map(Double.init).sorted()
 print("Intervalle: 1 % \(number(quantile(sortedIntervals, 0.01), 0)), Median \(number(quantile(sortedIntervals, 0.5), 0)), 99 % \(number(quantile(sortedIntervals, 0.99), 0)) ms")
-var differences: [Double] = []
-var heartWithoutRR = 0
-var heartWithRR = 0
-var sums: [Double] = []
-for record in records where record.heartRate > 0 {
-    let valid = record.rr.filter { $0 >= 300 && $0 <= 2000 }
-    guard !valid.isEmpty else { heartWithoutRR += 1; continue }
-    heartWithRR += 1
-    let mean = Double(valid.reduce(0) { $0 + Int($1) }) / Double(valid.count)
-    differences.append(abs(60000 / mean - Double(record.heartRate)))
-    sums.append(Double(record.rr.reduce(0) { $0 + Int($1) }))
-}
 differences.sort()
 sums.sort()
 print("Puls > 0 ohne gültiges RR: \(percent(heartWithoutRR, heartWithoutRR + heartWithRR))")
@@ -187,9 +229,8 @@ print("60000 ÷ mittleres RR gegen Puls: höchstens 5 daneben \(percent(differen
 print("Summe der RR je Datensatz: Median \(number(quantile(sums, 0.5), 0)) ms, 5 % \(number(quantile(sums, 0.05), 0)), 95 % \(number(quantile(sums, 0.95), 0))")
 var repeatedFirst = 0
 var comparable = 0
-let ordered = records.sorted { $0.unix < $1.unix }
-for (previous, next) in zip(ordered, ordered.dropFirst()) where next.unix == previous.unix + 1 {
-    guard let last = previous.rr.last, let first = next.rr.first else { continue }
+for (previous, next) in zip(records, records.dropFirst()) where next.unix == previous.unix + 1 {
+    guard let last = previous.rrLast, let first = next.rrFirst else { continue }
     comparable += 1
     if last == first { repeatedFirst += 1 }
 }
@@ -199,10 +240,11 @@ print("Erstes RR gleich letztem RR der Sekunde davor: \(percent(repeatedFirst, c
 
 print("")
 print("## 5. Lage (Kandidat ab Offset 40)")
-let minimumLength = records.map(\.bytes.count).min() ?? 0
-let night = records.filter(isNight)
-let day = records.filter(isDay)
-let worn = records.filter { $0.heartRate > 0 }
+print("Stichprobe für die Abschnitte 5 und 7: \(framed.count) von \(records.count) Datensätzen, jeder \(sampleStride).")
+let minimumLength = Int(records.map(\.length).min() ?? 0)
+let night = framed.filter { isNight(hour: $0.hour, heartRate: $0.heartRate) }
+let day = framed.filter { isDay(hour: $0.hour, heartRate: $0.heartRate) }
+let worn = framed.filter { $0.heartRate > 0 }
 
 struct TripleSummary {
     let finite: String
@@ -214,7 +256,7 @@ struct TripleSummary {
     let axisSpread: Double
 }
 
-func summarize(_ subset: [Record], offset: Int, asFloat: Bool) -> TripleSummary {
+func summarize(_ subset: [Framed], offset: Int, asFloat: Bool) -> TripleSummary {
     var magnitudes: [Double] = []
     var axes: [[Double]] = [[], [], []]
     var finite = 0
@@ -270,16 +312,17 @@ for (label, asFloat, width) in [("float32", true, 12), ("int16", false, 6)] {
 
 print("")
 print("## 6. Hautkontakt (Kandidat Offset 55)")
-if minimumLength > 55 + 4 {
-    let values = records.map { $0.bytes[55] }
-    print("Werte: \(histogram(values))")
+let contacts = records.compactMap(\.contact)
+if !contacts.isEmpty {
+    print("Werte: \(histogram(contacts))")
     var byValue: [UInt8: (total: Int, zero: Int, night: Int)] = [:]
     for record in records {
-        var entry = byValue[record.bytes[55], default: (0, 0, 0)]
+        guard let contact = record.contact else { continue }
+        var entry = byValue[contact, default: (0, 0, 0)]
         entry.total += 1
         if record.heartRate == 0 { entry.zero += 1 }
         if record.hour < 5 { entry.night += 1 }
-        byValue[record.bytes[55]] = entry
+        byValue[contact] = entry
     }
     for (value, entry) in byValue.sorted(by: { $0.value.total > $1.value.total }).prefix(6) {
         print("  Wert \(value): \(entry.total) Datensätze, davon Puls 0: \(percent(entry.zero, entry.total)), zwischen 0 und 5 Uhr: \(percent(entry.night, entry.total))")
@@ -289,11 +332,11 @@ if minimumLength > 55 + 4 {
 // MARK: - 7. Bytekarte
 
 print("")
-print("## 7. Bytekarte (Offset: Zahl verschiedener Werte)")
+print("## 7. Bytekarte (Offset: Zahl verschiedener Werte in der Stichprobe)")
 var line = ""
 for offset in 7..<(minimumLength - 4) {
     var seen = Set<UInt8>()
-    for record in records {
+    for record in framed {
         seen.insert(record.bytes[offset])
         if seen.count > 16 { break }
     }

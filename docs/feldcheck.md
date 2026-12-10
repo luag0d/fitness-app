@@ -13,7 +13,7 @@ scripts/feldcheck.sh <pfad/zum/export.ndjson.gz>
 ```
 
 - Export in der App unter Armband, „Daten“, erstellen und auf den PC kopieren. Er sollte mindestens eine Nacht und einen Tag umfassen.
-- **Die Datei gehört nicht ins Repo.** Das Skript bricht ab, wenn sie im Repo liegt.
+- **Die Datei gehört nicht ins Repo.** Das Skript bricht ab, wenn sie im Repo liegt, auch über einen Symlink. Pfade mit Doppelpunkt lehnt es ab, weil Docker sie nicht einbinden kann.
 - Das Programm läuft im selben Docker-Image wie `scripts/swift-test.sh`, ohne Netz (`--network none`). Die Exportdatei wird nur lesend eingebunden.
 - Zeitzone für die Einteilung in Nacht und Tag: `Europe/Berlin`, änderbar mit `FELDCHECK_TZ=…`.
 - Code: `ios/Packages/BandKit/Sources/fieldcheck/main.swift`. Es liest den Export mit `Exporter.forEachNotification` und setzt die Datensätze mit `RecordReader` zusammen, wie die App.
@@ -21,6 +21,8 @@ scripts/feldcheck.sh <pfad/zum/export.ndjson.gz>
 ## Ausgabe
 
 Nur Zusammenfassungen, keine einzelnen Messwerte. Nacht heißt 0 bis 5 Uhr, Tag 10 bis 20 Uhr, jeweils nur Sekunden mit Puls über 0.
+
+Damit auch ein Export über Wochen in den Speicher passt, behält das Programm von jedem Datensatz nur Zeit, Puls, RR-Kennzahlen und das Byte an Offset 55. Ganze Frames hält es nur für eine gleichmäßig verteilte Stichprobe von 100.000 bis 200.000 Datensätzen. Die Abschnitte 5 und 7 rechnen mit dieser Stichprobe, alle anderen mit allen Datensätzen. Eine Zeile, die kein gültiges JSON ist, bricht den Lauf mit einer Fehlermeldung ab, damit ein beschädigter Export nicht vollständig aussieht.
 
 | Abschnitt | Inhalt | Woran ein Feld trägt |
 |---|---|---|
