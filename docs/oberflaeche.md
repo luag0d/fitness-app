@@ -84,7 +84,7 @@ Unter `ios/App/Views/`. `RootView` hält die vier Bereiche und die eigene Tab-Le
 
 **Heute:** Erholung in drei Stufen (unter Normal, Normal, über Normal), Kacheln Schlaf und Belastung, Puls heute, Bewegung der Woche gegen das Ziel, Kacheln HRV und Ruhepuls mit Normalbereich, Aktivierung in Ruhe. Die Kachel Schlaf führt zum Schlaf-Bildschirm.
 
-**Puls heute** zeigt den letzten Minutenwert („jetzt“ oder „um HH:MM“), das Mittel je Stunde von 0 Uhr bis jetzt und Tief, Mittel und Hoch des Tages. Gibt es heute noch keinen Minutenwert, steht dort „Noch keine Pulswerte heute“. Die Rechnung steht in [berechnungsgrundlagen.md](berechnungsgrundlagen.md), Abschnitt 3.5. Alle anderen Karten auf Heute tragen eine gelbe Pille „Beispiel“, der Hinweis oben lautet „Beispielwerte außer Puls heute, Auswertung folgt“.
+**Puls heute** zeigt den letzten Minutenwert („jetzt“ oder „um HH:MM“), das Mittel je Stunde von 0 Uhr bis jetzt und Tief, Mittel und Hoch des Tages. Gibt es heute noch keinen Minutenwert, steht dort „Noch keine Pulswerte heute“. Die Rechnung steht in [berechnungsgrundlagen.md](berechnungsgrundlagen.md), Abschnitt 3.5. Gibt es noch keinen Minutenwert, aber die App arbeitet gerade gespeicherte Daten durch, steht dort „Pulswerte werden berechnet“. Alle anderen Karten auf Heute tragen eine gelbe Pille „Beispiel“, der Hinweis oben lautet „Beispielwerte außer Puls heute, Auswertung folgt“. Die Pille ersetzt vorübergehend „7 Nächte“ bei der Erholung, „Ziel … min“ bei der Bewegung und „vorläufig“ bei der Aktivierung. Diese Pillen kommen mit der echten Auswertung der jeweiligen Karte zurück.
 
 **Schlaf:** Dauer mit Bettzeit, Verlauf der Nacht, Effizienz, Wachzeit und Aufwachen, Werte der Nacht (Ruhepuls, HRV, Atmung), Regelmäßigkeit über sieben Nächte. Knöpfe für die vorige und nächste Nacht aus dem Mockup kommen erst mit echten Nächten.
 
@@ -113,7 +113,8 @@ Die Auswertung rechnet nicht bei jedem Öffnen alle Originalpakete neu durch. `A
 
 - **Speicherformat:** Schema 2 der Datenbank, neue Tabellen `heart_seconds` (Sekunde, Puls) und `derive_state` (bis zu welchem Paket schon abgeleitet ist). Eine Datenbank mit Schema 1 bekommt die Tabellen beim ersten Öffnen, die Originalpakete bleiben unverändert.
 - **Ablauf:** in Stücken zu 2.000 Paketen, jedes Stück in einer eigenen Transaktion. Ein laufender Sync wartet so höchstens auf ein Stück. Wird die App mittendrin beendet, macht der nächste Lauf am gesicherten Punkt weiter.
-- **Erster Start nach dem Update:** arbeitet alle bisher gespeicherten Pakete nach. Das kann bei vielen Tagen eine Weile dauern, bis dahin steht „Noch keine Pulswerte heute“ oder ein unvollständiger Tag.
+- **Erster Start nach dem Update:** arbeitet alle bisher gespeicherten Pakete nach, die ältesten zuerst. Das kann bei vielen Tagen ein paar Minuten dauern. Bis dahin steht auf der Karte „Pulswerte werden berechnet“, der heutige Tag erscheint erst danach.
+- **Formatversion:** Abgeleitet werden nur Datensätze der Version 24, bei der Zeit und Puls am eigenen Armband bestätigt sind. Andere Versionen bleiben in den Originalpaketen, die App schreibt ihre Zahl ins Messprotokoll.
 - **Neu berechnen:** Abgeleitete Tabellen lassen sich jederzeit leeren (`resetDerived()`) und aus den Originalpaketen neu aufbauen, etwa wenn sich eine Rechnung ändert. In der App gibt es dafür noch keinen Knopf.
 - **Größe:** etwa 1 MB pro Tag, gegenüber rund 9 MB Originalpaketen.
 
@@ -136,7 +137,7 @@ Den Code in `ios/App/` kann lokal niemand kompilieren, er wird erst im Build in 
 5. Armband: verbindet sich von selbst, „Jetzt synchronisieren“, Liste der Syncs, Export teilen, Messprotokoll kopieren.
 6. Diagnose: Probe, Version zeigt 0.6.0.
 7. Hintergrund-Sync läuft wie in 0.4.1 weiter.
-8. Puls heute: Nach dem ersten Öffnen erscheint der Verlauf bis zur aktuellen Stunde, auch wenn das Nacharbeiten der alten Daten etwas dauert. Tief, Mittel und Hoch sind plausibel. Nach einem Sync wird das Diagramm länger, und „jetzt“ steht beim Wert, solange der letzte Minutenwert höchstens 15 Minuten alt ist.
+8. Puls heute: Nach dem ersten Öffnen steht „Pulswerte werden berechnet“, bis die alten Daten nachgearbeitet sind, danach der Verlauf bis zur aktuellen Stunde. Tief, Mittel und Hoch sind plausibel. Nach einem Sync wird das Diagramm länger, und „jetzt“ steht beim Wert, solange der letzte Minutenwert höchstens 15 Minuten alt ist.
 9. Ein Sync während des Nacharbeitens läuft ohne Abbruch durch.
 
 ## Offen

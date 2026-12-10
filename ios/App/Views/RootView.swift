@@ -43,6 +43,7 @@ struct RootView: View {
             switch tab {
             case .today:
                 TodayView(profile: profileStore.profile, heart: model.heartToday,
+                          derivingHeart: model.derivingHeartRates,
                           onOpenSleep: { tab = .sleep },
                           onOpenSettings: { showSettings = true })
             case .sleep:
