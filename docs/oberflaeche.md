@@ -12,6 +12,7 @@
 - Jeder Bildschirm mit Messwerten endet mit dem Hinweis „Eigene Näherungen, kein Medizinprodukt.“
 - **Beispielwerte sind sichtbar markiert:** Heute, Schlaf und Verlauf tragen oben den Hinweis „Beispielwerte, Auswertung folgt“. Er verschwindet erst, wenn der jeweilige Bildschirm echte Werte zeigt.
 - Schrift ist die System-Schrift in der runden Variante, in Textstilen. Dynamische Schriftgröße funktioniert damit.
+- Die App ist auf Deutsch festgelegt (`developmentLanguage: de` und `CFBundleLocalizations` in `ios/project.yml`). Ohne diese Angabe nimmt iOS Englisch, und Datum, Zahlen und relative Zeiten erscheinen englisch.
 - Bedienelemente sind mindestens 44 Punkte hoch. Diagramme und Streifen haben eine Beschreibung für VoiceOver.
 
 ## Farben
@@ -59,7 +60,7 @@ Alle unter `ios/App/Design/`.
 | `SettingsRow`, `RowValue` | `Controls.swift` | Zeile mit Beschriftung links, Wert oder Schalter rechts |
 | `NumberField` | `Controls.swift` | Zahleneingabe in einer Zeile |
 | `ThemedToggle`, `CapsuleButtonStyle` | `Controls.swift` | Schalter und runde Knöpfe |
-| `TrendChart` | `Charts.swift` | Werte über Stunden oder Tage als Balken oder Linie mit Fläche, optional Normalbereich und gestrichelte Ziellinie (Swift Charts) |
+| `TrendChart` | `Charts.swift` | Werte über Stunden oder Tage als Balken oder Linie mit Fläche, optional Normalbereich und gestrichelte Ziellinie (Swift Charts). Mit Normalbereich ist das Band die einzige Fläche |
 | `RangeBar` | `Charts.swift` | Wert als Punkt auf dem eigenen Normalbereich |
 | `SleepTimeline` | `Charts.swift` | Nacht als Streifen aus Schlaf- und Wachabschnitten |
 | `SleepWindowChart` | `Charts.swift` | Einschlaf- und Aufwachzeit mehrerer Nächte |
