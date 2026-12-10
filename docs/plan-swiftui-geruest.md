@@ -1,6 +1,6 @@
 # Plan: SwiftUI-Gerüst der Oberfläche (Version 0.5.0)
 
-**Stand:** Am 09.12.2026 geplant und zurückgestellt, bis der Test von Schritt 4 ausgewertet ist ([schritt-4-sync-hintergrund.md](schritt-4-sync-hintergrund.md)). Noch nichts davon ist gebaut.
+**Stand:** Am 09.12.2026 geplant. Schritt 4 ist seit dem 10.12.2026 abgeschlossen ([schritt-4-sync-hintergrund.md](schritt-4-sync-hintergrund.md)), der Plan kann umgesetzt werden. Noch nichts davon ist gebaut.
 
 **Vorlage:** die Mockups „Fitness Tracker Mockups“ mit fünf Bildschirmen (Heute, Schlaf, Verlauf, Armband, Einstellungen): https://claude.ai/artifact/Bmer57rxa6mw4GgusKzuGS (privat, nur für den Besitzer zu öffnen).
 
