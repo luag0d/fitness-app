@@ -4,7 +4,7 @@ import Testing
 
 @Suite("Datensätze aus Rohdaten")
 struct RecordsTests {
-    static func recordFrame(unix: UInt32, heartRate: UInt8, rr: [UInt16] = []) -> [UInt8] {
+    static func recordFrame(unix: UInt32, heartRate: UInt8, rr: [UInt16] = [], version: UInt8 = 24) -> [UInt8] {
         // Payload index = frame offset − 7.
         var payload = [UInt8](repeating: 0, count: 93)
         payload.replaceSubrange(4..<8, with: Bytes.le(unix))
@@ -14,7 +14,7 @@ struct RecordsTests {
             payload[16 + 2 * index] = UInt8(interval & 0xFF)
             payload[17 + 2 * index] = UInt8(interval >> 8)
         }
-        return Frame.build(type: PacketType.historicalData.rawValue, seq: 24, cmd: 0, payload: payload)
+        return Frame.build(type: PacketType.historicalData.rawValue, seq: version, cmd: 0, payload: payload)
     }
 
     static func stored(_ id: Int64, _ bytes: [UInt8], session: String = "s1",

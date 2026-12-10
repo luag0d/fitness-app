@@ -14,8 +14,9 @@ struct DeriveTests {
     }
 
     /// Records as the band sends them: frames cut into notifications of 50 bytes.
-    static func notifications(unix: [UInt32], heartRate: (UInt32) -> UInt8, session: String = "s1") -> [RawNotification] {
-        let stream = unix.flatMap { RecordsTests.recordFrame(unix: $0, heartRate: heartRate($0)) }
+    static func notifications(unix: [UInt32], heartRate: (UInt32) -> UInt8, session: String = "s1",
+                              version: UInt8 = 24) -> [RawNotification] {
+        let stream = unix.flatMap { RecordsTests.recordFrame(unix: $0, heartRate: heartRate($0), version: version) }
         return stride(from: 0, to: stream.count, by: 50).map { start in
             RawNotification(sessionID: session, characteristic: .data,
                             receivedAt: Date(timeIntervalSince1970: 1_796_900_000), block: 1,
@@ -57,6 +58,16 @@ struct DeriveTests {
         let samples = try await store.heartSamples(from: 0, to: 1000)
         #expect(samples.count == 30)
         #expect(samples.allSatisfy { $0.heartRate == 61 })
+    }
+
+    @Test("Datensätze in einer anderen Formatversion werden nicht abgeleitet")
+    func otherVersion() async throws {
+        let store = try SQLiteStore(path: Self.databasePath())
+        try await store.append(Self.notifications(unix: [10, 11], heartRate: { _ in 60 }))
+        try await store.append(Self.notifications(unix: [12, 13, 14], heartRate: { _ in 200 }, version: 12))
+        let progress = try await store.deriveHeartRates(limit: 100)
+        #expect(progress.otherVersions == 3)
+        #expect(try await store.heartSamples(from: 0, to: 100).map(\.unix) == [10, 11])
     }
 
     @Test("Neue Pakete nach einem Lauf werden beim nächsten Lauf ergänzt")

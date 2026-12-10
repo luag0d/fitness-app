@@ -13,6 +13,10 @@ public struct HistoricalRecord: Equatable, Sendable {
     /// The complete frame, start byte to CRC32.
     public let bytes: [UInt8]
 
+    /// The record format whose fields are checked on the own band (docs/protokoll.md).
+    /// Other versions may place the fields elsewhere.
+    public static let confirmedVersion: UInt8 = 24
+
     static let rrCountOffset = 22
     static let rrOffset = 23
 

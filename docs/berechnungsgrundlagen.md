@@ -134,7 +134,7 @@ Eine einzelne Nacht sagt deshalb wenig. Bewertet werden Mittelwerte über mehrer
 
 Grundlage aller Pulswerte ist der Minutenwert, nie die einzelne Sekunde (Abschnitt 2.2).
 
-- **Sekundenwerte:** Nach jedem Sync liest die App den Puls jedes Datensatzes aus den gespeicherten Originalpaketen und legt ihn je Sekunde ab. Puls 0 wird nicht übernommen. Liefert das Armband eine Sekunde doppelt, gilt der zuletzt gelesene Wert.
+- **Sekundenwerte:** Nach jedem Sync liest die App den Puls jedes Datensatzes aus den gespeicherten Originalpaketen und legt ihn je Sekunde ab. Puls 0 wird nicht übernommen, ebenso Datensätze einer anderen Formatversion als 24. Liefert das Armband eine Sekunde doppelt, gilt der zuletzt gelesene Wert.
 - **Minutenwert:** Median der Sekunden einer Minute. Eine Minute zählt nur mit mindestens 20 Sekunden Daten. Weniger reicht nicht, um einzelne Ausreißer abzufangen. Die Zahl 20 ist eine eigene Festlegung.
 - **Stundenwert** im Diagramm „Puls heute“: Mittel der Minutenwerte der Stunde. Stunden ohne Minutenwert bleiben eine Lücke.
 - **Tief, Mittel, Hoch:** niedrigster Minutenwert, Mittel aller Minutenwerte und höchster Minutenwert des Tages.
