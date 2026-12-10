@@ -8,6 +8,7 @@ import UIKit
 /// launching ends.
 final class AppDelegate: NSObject, UIApplicationDelegate {
     let model = AppModel()
+    let profileStore = ProfileStore()
 
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
@@ -33,7 +34,7 @@ struct FitnessTrackerApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView(model: delegate.model)
+            RootView(model: delegate.model, profileStore: delegate.profileStore)
         }
         .onChange(of: scenePhase) { _, phase in
             switch phase {
