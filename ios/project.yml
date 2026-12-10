@@ -7,6 +7,9 @@ options:
   deploymentTarget:
     iOS: "18.0"
   createIntermediateGroups: true
+  # Ohne eigene Sprache fällt iOS auf Englisch zurück: Datum, Zahlen und
+  # Systemtexte erschienen dann englisch.
+  developmentLanguage: de
 
 settings:
   base:
@@ -37,6 +40,9 @@ targets:
       path: App/Info.plist
       properties:
         CFBundleDisplayName: Fitness Tracker
+        CFBundleDevelopmentRegion: de
+        CFBundleLocalizations:
+          - de
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         BuildCommit: $(BUILD_COMMIT)
