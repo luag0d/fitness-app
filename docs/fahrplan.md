@@ -1,0 +1,93 @@
+# Fahrplan
+
+**Stand:** 17.12.2026, Version 0.6.0 auf `feature/auswertung-puls`.
+
+Die Grundlage steht: Sync im Vorder- und Hintergrund (Schritte 3 und 4), Oberfläche mit allen Bildschirmen (0.5.0) und mit „Puls heute“ der erste echte Wert (0.6.0). Alle übrigen Karten zeigen Beispielwerte. Fast jede weitere Auswertung braucht Felder, die am eigenen Armband noch nicht bestätigt sind. Deshalb ist der Feld-Check das Tor zu allem Weiteren.
+
+## Übersicht
+
+| Etappe | Inhalt | Version | hängt ab von |
+|---|---|---|---|
+| 0 | 0.6.0 prüfen, Feld-Check, Branches zusammenführen | 0.6.0 | Export von Micha |
+| 1 | Grundlage aufräumen: Web-App entfernen, Speicherplatz, erstes Release | 0.7.0 | Etappe 0 |
+| 2 | Tragezeit und Schlaf | 0.8.0 | Feld-Check: Lage, Hautkontakt |
+| 3 | Nachtwerte und Erholung | 0.9.0 | Etappe 2, Feld-Check: RR |
+| 4 | Belastung und Bewegung | 0.10.0 | Etappe 2 |
+| 5 | Aktivierung in Ruhe | 0.11.0 | Etappen 2 und 4 |
+| 6 | Ohne Beispielwerte | 1.0.0 | Etappen 2 bis 5, Wunsch von Micha |
+
+Jede Etappe läuft gleich ab: Plan, Umsetzung in kleinen Commits, Tests in BandKit, Code-Review, Build und Prüfung auf dem iPhone, dann Merge nach `develop`. Eine Etappe mit neuer Version endet mit einem Release (Security-Check, `CHANGELOG.md`, Tag).
+
+## Etappe 0: 0.6.0 abschließen
+
+- Build von `feature/auswertung-puls` in GitHub Actions, Prüfliste aus [oberflaeche.md](oberflaeche.md) auf dem iPhone. Dabei prüfen, ob Datum und Zahlen jetzt deutsch erscheinen und der Hintergrund-Sync weiterläuft.
+- **Export für den Feld-Check:** mindestens eine Nacht und ein Tag, auf dem PC außerhalb des Repos. Dann `scripts/feldcheck.sh` und Ergebnis in [feldcheck.md](feldcheck.md), [protokoll.md](protokoll.md) und [berechnungsgrundlagen.md](berechnungsgrundlagen.md), Abschnitt 2.
+- `feature/ios-layout` und `feature/auswertung-puls` nach `develop` mergen. Beide sind geprüft (Code-Review mit behobenen Funden).
+- Offene Frage: Schlafziel 6 h und Bewegungsziel 50 min pro Woche bewusst so eingestellt?
+
+**Ergebnis:** Klarheit, welche Felder tragen. Davon hängt ab, ob die Etappen 2 bis 5 wie geplant gehen oder ein Plan B nötig ist (siehe unten).
+
+## Etappe 1: Grundlage aufräumen (0.7.0)
+
+- **Schritt 3a:** letzter Export aus Bluefy sichern, danach die Web-App mit Tests, Pages-Workflow und Doku entfernen. Die native App kann alles, was die Web-App konnte.
+- **Speicherplatz:** Die Originalpakete wachsen um rund 9 MB pro Tag, also gut 3 GB im Jahr. Sie liegen nur auf dem iPhone und sind von Backups ausgenommen, gesichert wird nur über den Export. Dazu gehören:
+  - Größe in MB auf dem Armband-Bildschirm statt der Zahl der Pakete.
+  - Hinweis, wann der letzte Export war.
+  - **Entscheidung nötig:** ob alte Originalpakete nach einem geprüften Export je gelöscht werden dürfen. Bisher gilt, dass sie unverändert bleiben, damit sich alles neu berechnen lässt.
+- **Reichweitentest** aus Schritt 4 nachholen (zurückgestellt).
+- **Erstes Release:** Branch `main` anlegen, `CHANGELOG.md` beginnen, Security-Check über alles seit Beginn, `release/0.7.0`, Tag `v0.7.0`.
+
+## Etappe 2: Tragezeit und Schlaf (0.8.0)
+
+Braucht Lage und Hautkontakt aus dem Feld-Check.
+
+- Lage und Hautkontakt aus den Datensätzen lesen, ableiten wie den Puls je Sekunde (eigene Tabellen, neu berechenbar).
+- Tragezeit und Ladezeiten erkennen, ungültige Abschnitte ausschließen.
+- Bewegungslose Fenster (Abschnitt 3.3).
+- Schlaf erkennen nach Abschnitt 4.2 (Armwinkel nach van Hees, dann die zweite Regel), Schlaffenster, Dauer, Wachzeit, Aufwachphasen, Effizienz (4.1).
+- Schlaf-Bildschirm echt, Kachel Schlaf auf Heute, Schlafdauer im Verlauf, Regelmäßigkeit über sieben Nächte (4.6).
+- Vorher an eigenen Nächten prüfen, ob die erkannten Zeiten zum eigenen Gefühl passen (Abschnitt 4.2 verlangt das ausdrücklich).
+
+## Etappe 3: Nachtwerte und Erholung (0.9.0)
+
+Braucht das Schlaffenster aus Etappe 2 und die RR-Intervalle aus dem Feld-Check.
+
+- RR-Intervalle bereinigen (3.1), RMSSD je 5-Minuten-Fenster im Schlaf (3.2, 6.1).
+- Ruhepuls der Nacht, Atemfrequenz im Schlaf (8.1).
+- Eigene Baseline über 28 Tage mit Anlaufzeit (3.4): Ruhepuls nach 7 Nächten, HRV ab 14 Nächten vorläufig.
+- Erholung in drei Stufen (6.4), Kacheln HRV und Ruhepuls mit Normalbereich, Verlauf für HRV, Ruhepuls und Atmung.
+- Die bisherigen Daten reichen bei Erscheinen schon für eine Baseline, weil alle Originalpakete seit Schritt 3 gespeichert sind.
+
+## Etappe 4: Belastung und Bewegung (0.10.0)
+
+Braucht Bewegung aus der Lage und den Ruhepuls aus Etappe 3.
+
+- Ruhepuls im Wachen aus bewegungslosen Fenstern, bis dahin der Ruhepuls der Nacht (5.1).
+- Maximalpuls aus eigenen Höchstwerten als Minutenmedian, wenn er mehrfach erreicht wurde (5.1).
+- Bewegungsminuten pro Woche ab 40 % der Pulsreserve, intensive doppelt, nur bei Bewegung des Armbands (5.2). Karte „Bewegung diese Woche“ echt.
+- Tagesbelastung als TRIMP (5.3), Summe über 7 und 28 Tage im Verlauf, Kachel Belastung.
+
+## Etappe 5: Aktivierung in Ruhe (0.11.0)
+
+- Verfahren nach Abschnitt 7.3: Puls in bewegungslosen Fenstern gegen die eigene Baseline je Tagesstunde, Abschnitte von 30 Minuten.
+- Karte „Aktivierung in Ruhe“ echt, wieder mit der Pille „vorläufig“.
+- Braucht 28 Tage Daten für die Baseline je Stunde, das ist bei Erscheinen vorhanden.
+
+## Etappe 6: ohne Beispielwerte (1.0.0)
+
+- Keine Karte braucht mehr Beispielwerte, `SampleData.swift` und die Hinweise fallen weg.
+- Version 1.0.0 nur auf ausdrücklichen Wunsch von Micha. Sonst geht es mit Minor-Versionen weiter.
+
+## Später, ohne festen Platz
+
+- Kalorien (8.2, schwach belegt). Das Profil ist vorbereitet.
+- Puls-Erholung nach Belastung als eigener Verlauf (8.3).
+- Schlafphasen (4.7, schwach belegt).
+- SpO2 und Hauttemperatur (8.4), erst wenn der Feld-Check die Rohwerte deuten kann.
+- Knopf „Neu berechnen“ für die abgeleiteten Daten, sobald eine Rechnung sich ändert.
+
+## Plan B, falls der Feld-Check Felder nicht bestätigt
+
+- **Lage nicht lesbar:** Schlaf, bewegungslose Fenster, Bewegungsminuten und Aktivierung hängen daran. Dann zuerst gezielt weiter suchen, etwa mit Mitschnitten bei bekannter Haltung (liegen, Arm still, gehen). Ein Schlaf nur aus dem Puls wäre deutlich ungenauer und müsste neu geplant werden.
+- **Hautkontakt nicht lesbar:** Tragezeit aus Puls 0 und Lücken schätzen.
+- **RR-Intervalle unbrauchbar:** keine HRV und keine Atemfrequenz. Erholung dann nur aus dem Ruhepuls, mit Hinweis.
