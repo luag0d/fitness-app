@@ -139,6 +139,7 @@ Den Code in `ios/App/` kann lokal niemand kompilieren, er wird erst im Build in 
 7. Hintergrund-Sync läuft wie in 0.4.1 weiter.
 8. Puls heute: Nach dem ersten Öffnen steht „Pulswerte werden berechnet“, bis die alten Daten nachgearbeitet sind, danach der Verlauf bis zur aktuellen Stunde. Tief, Mittel und Hoch sind plausibel. Nach einem Sync wird das Diagramm länger, und „jetzt“ steht beim Wert, solange der letzte Minutenwert höchstens 15 Minuten alt ist.
 9. Ein Sync während des Nacharbeitens läuft ohne Abbruch durch.
+10. Uhrzeit des Armbands: Im Messprotokoll antwortet SET_CLOCK im Handshake, und beim nächsten Verbinden zeigt die HELLO-Antwort eine gültige Uhr. Danach kommen wieder Datensätze ([protokoll.md](protokoll.md#uhrzeit-des-armbands)).
 
 ## Offen
 

@@ -57,7 +57,7 @@ Payload-Byte 0 wiederholt die `seq` des Befehls, Byte 1 ist der Status (`01` = o
 | 26 | GET_BATTERY_LEVEL | `00` | Koppeln und Akku. u16 an Payload-Offset 2, geteilt durch 10. 🟢 |
 | 35 | GET_HELLO_HARVARD | `00` | Begrüßung. Die Antwort enthält unter anderem die Seriennummer als Text. 🟢 |
 | 76 | GET_ADVERTISING_NAME_HARVARD | `00` | Name 🟢 |
-| 10 | SET_CLOCK | Unix u32 LE + 4 × `00` | Uhrzeit setzen ✅. **Antwortet nie und stellt die Uhr nicht**, siehe [Uhrzeit des Armbands](#uhrzeit-des-armbands). 🟢 |
+| 10 | SET_CLOCK | Unix u32 LE + 5 × `00` | Uhrzeit setzen ✅, bei jeder Verbindung im Handshake. Die frühere Form mit 4 × `00` **antwortete nie und stellte die Uhr nicht** 🟢, die Web-App sendet sie noch. Siehe [Uhrzeit des Armbands](#uhrzeit-des-armbands). |
 | 63 | SEND_R10_R11_REALTIME | `00` | stoppt den Realtime-Rohdatenstrom 🟢. Beim Download kam danach kein Typ 43 mehr. |
 | 34 | GET_DATA_RANGE | `00` | Umfang der gespeicherten Daten. Enthält unter anderem den aktuellen Lese-Cursor, der dem Trim-Wert des nächsten Blockendes entspricht. 🟢 |
 | 22 | SEND_HISTORICAL_DATA | `00` | startet den Download ✅ 🟢 |
@@ -129,8 +129,10 @@ Ein Armband ohne gültige Uhrzeit zeichnet **keine Biometrie** auf, wie wearable
 
 **Stellen:** Wird die Uhr gestellt, schreibt das Armband Ereignis 16 mit der neuen Zeit. In allen Exporten kam es genau einmal vor: am 06.12., fünf Sekunden nachdem sich ein Gerät verbunden hatte, das zu keiner Sitzung der App gehörte. Es war zweimal kurz verbunden, in dieser Zeit stieg auch der Trim-Wert ohne Quittung der App. Ab diesem Moment zeichnete das Armband wieder auf. 🟢 Welches Gerät das war, ist offen.
 
-**Das SET_CLOCK der App stellt die Uhr nicht:** Die App schickt im Handshake Unix u32 LE + 4 × `00`, also 8 Bytes. Darauf kam nie eine Antwort und nie Ereignis 16. Am 06.12. stand die Uhr nach dem SET_CLOCK der Web-App beim folgenden Download noch auf 1971. Am 19.12. blieb sie dort, in derselben Verbindung 25 Minuten lang und nach neuem Verbinden. 🟢 Solange die Uhr stimmte, fiel das nicht auf.
+**Die 8-Byte-Form stellt die Uhr nicht:** Bis zum 19.12.2026 schickte die App im Handshake Unix u32 LE + 4 × `00`, also 8 Bytes. Darauf kam nie eine Antwort und nie Ereignis 16. Am 06.12. stand die Uhr nach dem SET_CLOCK der Web-App beim folgenden Download noch auf 1971. Am 19.12. blieb sie dort, in derselben Verbindung 25 Minuten lang und nach neuem Verbinden. 🟢 Solange die Uhr stimmte, fiel das nicht auf.
 
 **Andere Projekte:** [poop](https://docs.rs/crate/poop/0.0.2) (Rust) kennt für das WHOOP 4.0 zwei Formen von Befehl 10: Unix u32 LE mit 4 oder mit 5 × `00`, also 8 oder 9 Bytes. Bei manchen Armbändern greife nur eine davon, man solle die Uhr deshalb zurücklesen, statt der Antwort zu trauen. [gowhoop](https://github.com/cs-balazs/gowhoop) (Go) schickt die 9-Byte-Form. Beides ist am eigenen Gerät ungeprüft. Laut [noop, Issue 324](https://github.com/ryanbr/noop/issues/324) übernimmt das Armband nach vollständigem Aus- und Einschalten wieder eine richtige Zeit, belegt ist das dort nicht. Zu den eigenen Daten passt es nicht: Der Neustart nach leerem Akku war genau der Moment, in dem die Uhr auf 1971 fiel.
 
-Die App prüft die Zeitstempel (nicht vor 2021, nicht in der Zukunft) und warnt nur. Ein Reboot bleibt gesperrt. Offen ist, ob die 9-Byte-Form die Uhr stellt, siehe [fahrplan.md](fahrplan.md).
+Seitdem schickt die iOS-App bei jeder Verbindung die 9-Byte-Form, die Web-App weiter die 8-Byte-Form. Da jede Verbindung den Handshake durchläuft, bekommt das Armband die Zeit auch nach dem Start der App, nach einem Neustart durch iOS und nach einem leeren Akku, sobald es wieder verbunden ist. Ob die 9-Byte-Form die Uhr stellt, ist offen. Das Messprotokoll zeigt es: eine Antwort auf SET_CLOCK im Handshake und beim nächsten Verbinden eine gültige Uhr in der HELLO-Antwort.
+
+Die App prüft die Zeitstempel (nicht vor 2021, nicht in der Zukunft) und warnt nur. Ein Reboot bleibt gesperrt.
