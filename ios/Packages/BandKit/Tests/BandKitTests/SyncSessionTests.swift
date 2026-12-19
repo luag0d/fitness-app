@@ -36,6 +36,22 @@ struct SyncSessionTests {
         #expect(await session.isReady)
     }
 
+    @Test("Jede Verbindung stellt die Uhr mit der aktuellen Zeit in 9 Bytes")
+    func handshakeSetsClock() async throws {
+        for _ in 0..<2 {
+            let (session, band, _) = makeSession(blocks: [])
+            let before = UInt32(Date().timeIntervalSince1970)
+            try await session.prepare()
+            let after = UInt32(Date().timeIntervalSince1970)
+            let payload = try #require(band.clockPayloads.first)
+            #expect(band.clockPayloads.count == 1)
+            #expect(payload.count == 9)
+            #expect(Array(payload[4...]) == [0, 0, 0, 0, 0])
+            let unix = Bytes.u32LE(payload, at: 0)
+            #expect(unix >= before && unix <= after)
+        }
+    }
+
     @Test("Der Handshake läuft genau einmal pro Verbindung")
     func handshakeOnce() async throws {
         let (session, band, _) = makeSession(blocks: [])

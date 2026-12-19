@@ -53,6 +53,7 @@ final class FakeBand: BandTransport, @unchecked Sendable {
     private let store: FakeStore
     private var _session: SyncSession?
     private var _sent: [Command] = []
+    private var _clockPayloads: [[UInt8]] = []
     private var _violations: [String] = []
     private var _emitted = 0
     private var blockIndex = 0
@@ -73,6 +74,8 @@ final class FakeBand: BandTransport, @unchecked Sendable {
         set { lock.withLock { _session = newValue } }
     }
     var sent: [Command] { lock.withLock { _sent } }
+    /// Payloads of all SET_CLOCK commands, in order.
+    var clockPayloads: [[UInt8]] { lock.withLock { _clockPayloads } }
     var violations: [String] { lock.withLock { _violations } }
     var emitted: Int { lock.withLock { _emitted } }
 
@@ -89,7 +92,10 @@ final class FakeBand: BandTransport, @unchecked Sendable {
         guard let command = Command(rawValue: frame.cmd) else { throw WriteFailed() }
         let fails = lock.withLock { failingCommands.contains(command) }
         if fails { throw WriteFailed() }
-        lock.withLock { _sent.append(command) }
+        lock.withLock {
+            _sent.append(command)
+            if command == .setClock { _clockPayloads.append(frame.payload) }
+        }
 
         switch command {
         case .setClock, .abortHistoricalTransmits:

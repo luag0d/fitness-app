@@ -25,9 +25,9 @@ struct ProtocolTests {
         }
     }
 
-    @Test("setClockPayload schreibt Unix-Zeit als u32 LE plus vier Nullbytes")
+    @Test("setClockPayload schreibt Unix-Zeit als u32 LE plus fünf Nullbytes")
     func setClockPayload() {
-        #expect(Command.setClockPayload(unix: 0x6789_ABCD) == [0xCD, 0xAB, 0x89, 0x67, 0, 0, 0, 0])
+        #expect(Command.setClockPayload(unix: 0x6789_ABCD) == [0xCD, 0xAB, 0x89, 0x67, 0, 0, 0, 0, 0])
     }
 
     @Test("historyAckPayload stellt 0x01 vor die 8 Quittungsbytes")

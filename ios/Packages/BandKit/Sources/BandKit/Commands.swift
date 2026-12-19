@@ -34,9 +34,11 @@ public enum Command: UInt8, CaseIterable, Sendable {
         Frame.build(type: PacketType.command.rawValue, seq: seq, cmd: rawValue, payload: payload)
     }
 
-    /// SET_CLOCK payload: unix seconds as u32 LE, followed by 4 zero bytes.
+    /// SET_CLOCK payload: unix seconds as u32 LE, followed by 5 zero bytes (9 bytes).
+    /// The 8-byte form with 4 zero bytes never got an answer and never set the own band's
+    /// clock (docs/protokoll.md, "Uhrzeit des Armbands").
     public static func setClockPayload(unix: UInt32) -> [UInt8] {
-        Bytes.le(unix) + [0, 0, 0, 0]
+        Bytes.le(unix) + [0, 0, 0, 0, 0]
     }
 
     /// HISTORICAL_DATA_RESULT payload: 0x01 followed by the 8 ack bytes of the HISTORY_END frame.
