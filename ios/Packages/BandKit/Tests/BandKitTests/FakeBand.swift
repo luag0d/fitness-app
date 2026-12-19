@@ -35,8 +35,8 @@ actor FakeStore: RawStore {
     }
 }
 
-/// Simulated band: answers the handshake (except SET_CLOCK, like the real one),
-/// sends blocks on SEND_HISTORICAL_DATA and the next block after each acknowledgement.
+/// Simulated band: answers the handshake except SET_CLOCK, so the path without an answer
+/// stays tested (the real band answers the 9-byte form since 19.12.2026), sends blocks on SEND_HISTORICAL_DATA and the next block after each acknowledgement.
 /// On every acknowledgement it checks that everything sent so far is stored.
 final class FakeBand: BandTransport, @unchecked Sendable {
     enum Behaviour {
