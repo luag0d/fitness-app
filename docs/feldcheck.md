@@ -71,5 +71,5 @@ Die Abschnitte 3, 4 und 6 rechnen über beide Formatversionen, und Version 25 ve
 - Micha bestätigt, dass die Lücken Zeiten sind, in denen das Armband abgelegt war.
 - Ursache der doppelten Sekunden mit gleicher Version.
 - Inhalt von Version 25, Byte 77 und den Rohwerten ab 68.
-- Ob das Armband die Uhrzeit nach einem neuen Verbinden übernimmt und wieder Datensätze liefert.
+- Wie das Armband die Uhrzeit wieder übernimmt. Ein neues Verbinden mit erneutem SET_CLOCK reichte am 19.12. nicht.
 - Feld-Check nur über Version 24 rechnen lassen ([offene-funde.md](offene-funde.md)).
