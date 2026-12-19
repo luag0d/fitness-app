@@ -1,10 +1,10 @@
 # Bluetooth-Protokoll des WHOOP 4.0
 
-Stand 06.12.2026. Das Wissen stammt aus den Mitschnitten von bWanShiTong/reverse-engineering-whoop-post, aus der Doku von johnmiddleton12/wearable und aus dem eigenen Verbindungstest (Phase 1). wearable hat keine Lizenz. Übernommen ist nur Protokollwissen, der Code hier ist eigenständig geschrieben.
+Stand 19.12.2026. Das Wissen stammt aus den Mitschnitten von bWanShiTong/reverse-engineering-whoop-post, aus der Doku von johnmiddleton12/wearable und aus dem eigenen Verbindungstest (Phase 1) sowie dem Feld-Check der Rohdaten. wearable hat keine Lizenz. Übernommen ist nur Protokollwissen, der Code hier ist eigenständig geschrieben.
 
 Legende:
 - ✅ von beiden Quellen bestätigt
-- 🟢 am eigenen Gerät bestätigt: WHOOP 4.0, Bluefy 3.9.3, iOS 18.7, Phase 1 am 06.12.2026
+- 🟢 am eigenen Gerät bestätigt: WHOOP 4.0, Bluefy 3.9.3, iOS 18.7, Phase 1 am 06.12.2026, oder im Feld-Check am 19.12.2026 mit Exporten der iOS-App ([feldcheck.md](feldcheck.md))
 - 🔸 nur aus wearable, noch nicht geprüft
 
 ## GATT
@@ -98,12 +98,14 @@ Vom Verbinden bis „bereit“ vergingen 8,3 s, davon 1,8 s GATT-Verbindung. Den
 
 ## Historische Datensätze (Typ 47)
 
-Frame-Offsets: Zeit (Unix u32 LE) an 11 ✅ 🟢, Puls an 21 ✅ 🟢, Anzahl RR an 22 ✅, RR-Intervalle (u16 LE, ms) ab 23 ✅.
+Frame-Offsets: Zeit (Unix u32 LE) an 11 ✅ 🟢, Puls an 21 ✅ 🟢, Anzahl RR an 22 ✅ 🟢, RR-Intervalle (u16 LE, ms) ab 23 ✅ 🟢 (Werte plausibel, Eignung für die HRV noch offen), Lage als 3 × float32 LE in g an 40, 44 und 48 🟢. Die Bytes 56 bis 67 sind eine exakte Kopie der Bytes 40 bis 51. 🟢
 
-Das Feld `seq` gibt die Formatversion an. Beim eigenen Gerät ist das Version 24. 🟢 Rund 114 Bytes pro Datensatz inklusive Übertragung, etwa ein Datensatz pro Sekunde. 🟢 Laut wearable liegt bei Version 24 die Lage ab Offset 40, der Hautkontakt an 55 und die Rohwerte für SpO2, Temperatur und Atmung ab 68. 🔸
+Das Feld `seq` gibt die Formatversion an. Beim eigenen Gerät ist das Version 24. 🟢 Rund 114 Bytes pro Datensatz inklusive Übertragung, etwa ein Datensatz pro Sekunde. 🟢 Laut wearable liegt bei Version 24 der Hautkontakt an 55 und die Rohwerte für SpO2, Temperatur und Atmung ab 68. 🔸 Byte 55 fällt beim eigenen Gerät aber nie mit Puls 0 zusammen und taugt so nicht als Hautkontakt. 🟢 Byte 77 ist fast immer 1, selten 0, die Bedeutung ist unbekannt.
 
-Am Ladegerät zeichnet das Armband offenbar nichts auf, und der erste Datensatz danach hat Puls 0. 🟢
+Etwa alle 20 Minuten schickt das Armband für rund eine Minute zusätzlich Datensätze der **Version 25** mit 84 statt 104 Bytes und denselben Zeitstempeln wie Version 24. An 21 und 22 stehen dort weder Puls noch RR-Anzahl, der Inhalt ist unbekannt. 🟢 Die App wertet nur Version 24 aus. Rund 4 % der Sekunden kommen außerdem in Version 24 doppelt und mit verschiedenem Inhalt, die Ursache ist offen. 🟢
+
+Am Ladegerät zeichnet das Armband offenbar nichts auf, und der erste Datensatz danach hat Puls 0. 🟢 Abgelegt zeichnet es ebenfalls nichts auf: Während einer Lücke von gut einer Stunde brachten zwei Downloads keinen Datensatz, und Puls 0 kommt in Version 24 praktisch nicht vor. 🟢 Die Tragezeit ergibt sich damit aus den Lücken. Einzelheiten in [feldcheck.md](feldcheck.md).
 
 ## Uhrzeit des Armbands
 
-Laut wearable zeichnet ein Armband ohne gültige Uhrzeit **keine Biometrie** auf. 🔸 Beim eigenen Gerät war die Uhrzeit korrekt. 🟢 Die App prüft die Zeitstempel (nicht vor 2021, nicht in der Zukunft) und warnt nur. Ein Reboot zum Übernehmen der Uhrzeit ist bewusst gesperrt.
+Ein Armband ohne gültige Uhrzeit zeichnet **keine Biometrie** auf, wie wearable es beschreibt. 🟢 Beim eigenen Gerät stand die Uhr zweimal auf 1971: in der ersten Sitzung der Web-App am 06.12. und am 19.12., vermutlich nach leerem Akku. Am 19.12. brachten 96 Blöcke nur Konsolenlogs, Ereignisse und Metadaten, keinen einzigen Datensatz. Am 06.12. kamen nach dem SET_CLOCK im Handshake wenige Minuten später Datensätze mit richtiger Zeit, ohne Reboot. 🟢 Die App prüft die Zeitstempel (nicht vor 2021, nicht in der Zukunft) und warnt nur. Ein Reboot zum Übernehmen der Uhrzeit ist bewusst gesperrt.

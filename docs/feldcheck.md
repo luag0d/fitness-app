@@ -1,6 +1,6 @@
 # Feld-Check der Rohdaten
 
-**Stand:** 10.12.2026. Das Prüfprogramm ist gebaut und an künstlichen Daten getestet. Der erste Lauf mit einem echten Export steht aus.
+**Stand:** 19.12.2026. Der erste Lauf mit echten Exporten ist ausgewertet, Ergebnis unten.
 
 ## Wozu
 
@@ -36,6 +36,40 @@ Damit auch ein Export über Wochen in den Speicher passt, behält das Programm v
 
 Offsets zählen ab dem Beginn des Frames, wie in [protokoll.md](protokoll.md).
 
-## Ergebnis
+## Ergebnis vom 19.12.2026
 
-Steht aus. Nach dem ersten Lauf werden hier die Befunde eingetragen, nur als Beschreibung, ohne Messreihen. Bestätigte Felder wandern in [protokoll.md](protokoll.md) und in die Tabelle in [berechnungsgrundlagen.md](berechnungsgrundlagen.md), Abschnitt 2.
+Nur Befunde, keine Messreihen. Bestätigte Felder stehen auch in [protokoll.md](protokoll.md) und in der Tabelle in [berechnungsgrundlagen.md](berechnungsgrundlagen.md), Abschnitt 2.
+
+**Grundlage:** ein Export der iOS-App 0.5.0 vom 10.12.2026 mit 66,9 Stunden am Stück, drei Nächten und knapp 248.000 Datensätzen. Drei weitere Exporte enthielten nur 20 Minuten, 2 Minuten oder keinen einzigen Datensatz (siehe Uhrzeit).
+
+Die Abschnitte 3, 4 und 6 rechnen über beide Formatversionen, und Version 25 verfälscht dort Puls und RR-Anzahl (siehe [offene-funde.md](offene-funde.md)). Diese Kennzahlen wurden deshalb einmalig mit einem Hilfsprogramm außerhalb des Repos je Version nachgezählt. Die Tabelle nennt die Werte für Version 24.
+
+| Feld | Befund | Stand |
+|---|---|---|
+| Frames | keine CRC-Fehler, keine verworfenen Bytes | trägt |
+| Zeit (11) | Abstand fast immer 1 s, Lücken nur, wenn das Armband nichts aufzeichnet (siehe Tragezeit) | trägt |
+| Formatversion (`seq`) | 96,9 % Version 24 mit 104 Bytes, 3,1 % Version 25 mit 84 Bytes (siehe unten) | neu |
+| Puls (21) | kein Wert unter 30 und keiner bei 255, Puls 0 nur in 70 Datensätzen. Minutenwerte durchweg plausibel, nachts niedriger als tagsüber | trägt |
+| RR-Intervalle (22, ab 23) | 1 % außerhalb 300 bis 2.000 ms, der Median passt zum Puls, kaum Überlappung mit der Sekunde davor (0,9 %). Nachts haben 78 % der Sekunden ein gültiges Intervall | plausibel |
+| Lage (40, 44, 48) | 3 × float32 LE in g: Betrag nachts im Median 1,03 mit 3 % Streuung, die einzelnen Achsen ändern sich. Als int16 gelesen schwankt der Betrag stark | trägt |
+| Bytes 56 bis 67 | in jedem Datensatz eine exakte Kopie der Bytes 40 bis 51 | neu |
+| Hautkontakt (55) | kein Wert fällt mit Puls 0 zusammen. Die häufigsten Werte unterscheiden sich nur in Bit 7 | trägt nicht |
+| Byte 77 | zu 98,4 % Wert 1, sonst 0, ohne Zusammenhang mit Puls 0 | unbekannt |
+
+**RR gegen Puls:** 60.000 ÷ mittleres RR liegt bei 47 % der Sekunden höchstens 5 Schläge/min neben dem Puls, bei 70 % höchstens 10. Das Kriterium „überwiegend innerhalb ±5“ ist damit knapp verfehlt. Ein RR-Intervall ist aber ein einzelner Herzschlag, der Puls ein von der Firmware geglätteter Wert, und schon die normale Schwankung von Schlag zu Schlag macht in Ruhe einige Schläge/min aus. Ob die Intervalle für die HRV taugen, zeigt erst der RMSSD der Nächte (Etappe 3 im [Fahrplan](fahrplan.md)).
+
+**Version 25:** Etwa alle 20 Minuten kommt für rund eine Minute zusätzlich ein Datensatz der Version 25, mit denselben Zeitstempeln wie Version 24. An 21 steht dort kein Puls (überwiegend Werte von 1 bis 29), an 22 keine RR-Anzahl. Der Inhalt ist unbekannt. Weil die App nur Version 24 auswertet, fehlt dadurch keine Sekunde.
+
+**Doppelte Zeitstempel:** 16.879. Davon sind 7.539 die Paare aus Version 24 und 25. Die übrigen rund 9.300 haben dieselbe Version, stammen aus derselben Sitzung und unterscheiden sich im Inhalt. Die Ursache ist offen. „Puls heute“ nimmt den zuletzt gelesenen Wert.
+
+**Tragezeit:** In den 66,9 Stunden fehlen Daten nur in 16 Lücken, die sechs längsten dauern 11 bis 63 Minuten. Während der längsten Lücke liefen zwei Downloads, die keinen einzigen Datensatz brachten. Das Armband zeichnet in solchen Zeiten also nichts auf, statt Puls 0 zu speichern. Vermutlich war es abgelegt, das bestätigt Micha noch. Die Tragezeit lässt sich damit aus den Lücken ablesen, Byte 55 wird dafür nicht gebraucht (Plan B im [Fahrplan](fahrplan.md)).
+
+**Uhrzeit:** Im Export vom 19.12. stand die Uhr des Armbands auf 1971. Der Akku war von 74,7 % am 10.12. auf 99,8 % gestiegen, das Armband war also vermutlich leer und wurde geladen. 96 Blöcke enthielten nur Konsolenlogs, Ereignisse und Metadaten, aber keinen einzigen Datensatz. Ohne gültige Uhrzeit zeichnet das Armband also keine Biometrie auf, wie wearable es beschreibt. In der ersten Sitzung im Export der Web-App am 06.12. war das genauso. Damals kamen nach dem SET_CLOCK im Handshake wenige Minuten später Datensätze mit richtiger Zeit, ohne Reboot.
+
+### Offen
+
+- Micha bestätigt, dass die Lücken Zeiten sind, in denen das Armband abgelegt war.
+- Ursache der doppelten Sekunden mit gleicher Version.
+- Inhalt von Version 25, Byte 77 und den Rohwerten ab 68.
+- Nach dem 19.12. prüfen, ob das Armband mit gesetzter Uhr wieder Datensätze liefert.
+- Feld-Check nur über Version 24 rechnen lassen ([offene-funde.md](offene-funde.md)).

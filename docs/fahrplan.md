@@ -1,17 +1,17 @@
 # Fahrplan
 
-**Stand:** 17.12.2026, Version 0.6.0 auf `feature/auswertung-puls`.
+**Stand:** 19.12.2026, Version 0.6.0 auf `feature/auswertung-puls`, Feld-Check ausgewertet.
 
-Die Grundlage steht: Sync im Vorder- und Hintergrund (Schritte 3 und 4), Oberfläche mit allen Bildschirmen (0.5.0) und mit „Puls heute“ der erste echte Wert (0.6.0). Alle übrigen Karten zeigen Beispielwerte. Fast jede weitere Auswertung braucht Felder, die am eigenen Armband noch nicht bestätigt sind. Deshalb ist der Feld-Check das Tor zu allem Weiteren.
+Die Grundlage steht: Sync im Vorder- und Hintergrund (Schritte 3 und 4), Oberfläche mit allen Bildschirmen (0.5.0) und mit „Puls heute“ der erste echte Wert (0.6.0). Alle übrigen Karten zeigen Beispielwerte. Fast jede weitere Auswertung braucht Felder, die am eigenen Armband bestätigt sein müssen. Deshalb ist der Feld-Check das Tor zu allem Weiteren. Seit dem 19.12. ist er ausgewertet: Lage und RR-Intervalle tragen, der Hautkontakt nicht. Die Tragezeit kommt stattdessen aus den Lücken ([feldcheck.md](feldcheck.md)).
 
 ## Übersicht
 
 | Etappe | Inhalt | Version | hängt ab von |
 |---|---|---|---|
-| 0 | 0.6.0 prüfen, Feld-Check, Branches zusammenführen | 0.6.0 | Export von Micha |
+| 0 | 0.6.0 prüfen, Feld-Check, Branches zusammenführen | 0.6.0 | Prüfung auf dem iPhone |
 | 1 | Grundlage aufräumen: Web-App entfernen, Speicherplatz, erstes Release | 0.7.0 | Etappe 0 |
-| 2 | Tragezeit und Schlaf | 0.8.0 | Feld-Check: Lage, Hautkontakt |
-| 3 | Nachtwerte und Erholung | 0.9.0 | Etappe 2, Feld-Check: RR |
+| 2 | Tragezeit und Schlaf | 0.8.0 | Feld-Check: Lage (bestätigt), Tragezeit aus Lücken |
+| 3 | Nachtwerte und Erholung | 0.9.0 | Etappe 2, Feld-Check: RR (plausibel) |
 | 4 | Belastung und Bewegung | 0.10.0 | Etappe 2 |
 | 5 | Aktivierung in Ruhe | 0.11.0 | Etappen 2 und 4 |
 | 6 | Ohne Beispielwerte | 1.0.0 | Etappen 2 bis 5, Wunsch von Micha |
@@ -21,7 +21,9 @@ Jede Etappe läuft gleich ab: Plan, Umsetzung in kleinen Commits, Tests in BandK
 ## Etappe 0: 0.6.0 abschließen
 
 - Build von `feature/auswertung-puls` in GitHub Actions, Prüfliste aus [oberflaeche.md](oberflaeche.md) auf dem iPhone. Dabei prüfen, ob Datum und Zahlen jetzt deutsch erscheinen und der Hintergrund-Sync weiterläuft.
-- **Export für den Feld-Check:** mindestens eine Nacht und ein Tag, auf dem PC außerhalb des Repos. Dann `scripts/feldcheck.sh` und Ergebnis in [feldcheck.md](feldcheck.md), [protokoll.md](protokoll.md) und [berechnungsgrundlagen.md](berechnungsgrundlagen.md), Abschnitt 2.
+- **Feld-Check:** erledigt am 19.12. mit dem Export vom 10.12., Ergebnis in [feldcheck.md](feldcheck.md), [protokoll.md](protokoll.md) und [berechnungsgrundlagen.md](berechnungsgrundlagen.md), Abschnitt 2.
+- **Uhrzeit des Armbands:** Am 19.12. hatte das Armband die Uhrzeit verloren und nichts aufgezeichnet. Beim nächsten Sync prüfen, ob es wieder Datensätze liefert.
+- **Daten auf dem iPhone:** Der Export vom 19.12. enthält nur die Sitzung von diesem Tag. Die Daten vom 07. bis 10.12. liegen nur noch im Export vom 10.12. Ursache klären, bevor die nächste Neuinstallation ansteht ([offene-funde.md](offene-funde.md)).
 - `feature/ios-layout` und `feature/auswertung-puls` nach `develop` mergen. Beide sind geprüft (Code-Review mit behobenen Funden).
 - Offene Frage: Schlafziel 6 h und Bewegungsziel 50 min pro Woche bewusst so eingestellt?
 
@@ -39,10 +41,10 @@ Jede Etappe läuft gleich ab: Plan, Umsetzung in kleinen Commits, Tests in BandK
 
 ## Etappe 2: Tragezeit und Schlaf (0.8.0)
 
-Braucht Lage und Hautkontakt aus dem Feld-Check.
+Braucht die Lage aus dem Feld-Check (bestätigt). Der Hautkontakt trägt nicht, die Tragezeit kommt aus den Lücken (Plan B unten).
 
-- Lage und Hautkontakt aus den Datensätzen lesen, ableiten wie den Puls je Sekunde (eigene Tabellen, neu berechenbar).
-- Tragezeit und Ladezeiten erkennen, ungültige Abschnitte ausschließen.
+- Lage aus den Datensätzen lesen, ableiten wie den Puls je Sekunde (eigene Tabellen, neu berechenbar).
+- Tragezeit aus den Lücken erkennen: Abgelegt und am Ladegerät zeichnet das Armband nichts auf. Ungültige Abschnitte ausschließen.
 - Bewegungslose Fenster (Abschnitt 3.3).
 - Schlaf erkennen nach Abschnitt 4.2 (Armwinkel nach van Hees, dann die zweite Regel), Schlaffenster, Dauer, Wachzeit, Aufwachphasen, Effizienz (4.1).
 - Schlaf-Bildschirm echt, Kachel Schlaf auf Heute, Schlafdauer im Verlauf, Regelmäßigkeit über sieben Nächte (4.6).
@@ -56,7 +58,7 @@ Braucht das Schlaffenster aus Etappe 2 und die RR-Intervalle aus dem Feld-Check.
 - Ruhepuls der Nacht, Atemfrequenz im Schlaf (8.1).
 - Eigene Baseline über 28 Tage mit Anlaufzeit (3.4): Ruhepuls nach 7 Nächten, HRV ab 14 Nächten vorläufig.
 - Erholung in drei Stufen (6.4), Kacheln HRV und Ruhepuls mit Normalbereich, Verlauf für HRV, Ruhepuls und Atmung.
-- Die bisherigen Daten reichen bei Erscheinen schon für eine Baseline, weil alle Originalpakete seit Schritt 3 gespeichert sind.
+- Die bisherigen Daten reichen bei Erscheinen schon für eine Baseline, wenn die Originalpakete auf dem iPhone erhalten bleiben. Das ist seit dem 19.12. offen (siehe Etappe 0).
 
 ## Etappe 4: Belastung und Bewegung (0.10.0)
 
@@ -89,5 +91,5 @@ Braucht Bewegung aus der Lage und den Ruhepuls aus Etappe 3.
 ## Plan B, falls der Feld-Check Felder nicht bestätigt
 
 - **Lage nicht lesbar:** Schlaf, bewegungslose Fenster, Bewegungsminuten und Aktivierung hängen daran. Dann zuerst gezielt weiter suchen, etwa mit Mitschnitten bei bekannter Haltung (liegen, Arm still, gehen). Ein Schlaf nur aus dem Puls wäre deutlich ungenauer und müsste neu geplant werden.
-- **Hautkontakt nicht lesbar:** Tragezeit aus Puls 0 und Lücken schätzen.
+- **Hautkontakt nicht lesbar:** Tragezeit aus Puls 0 und Lücken schätzen. Seit dem Feld-Check vom 19.12. der Fall. Die Lücken reichen, weil das Armband abgelegt nichts aufzeichnet.
 - **RR-Intervalle unbrauchbar:** keine HRV und keine Atemfrequenz. Erholung dann nur aus dem Ruhepuls, mit Hinweis.

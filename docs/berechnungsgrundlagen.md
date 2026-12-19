@@ -1,6 +1,6 @@
 # Berechnungsgrundlagen
 
-Stand 07.12.2026. Dieses Dokument hält fest, welche Werte die App aus den Daten des WHOOP 4.0 berechnet, auf welcher wissenschaftlichen Grundlage das geschieht und wie die Werte dargestellt werden. Es ist das Ergebnis einer Literaturrecherche, noch nicht von eigenem Code. Gerechnet wird erst, wenn echte Tagesdaten vom eigenen Armband vorliegen.
+Stand 19.12.2026. Dieses Dokument hält fest, welche Werte die App aus den Daten des WHOOP 4.0 berechnet, auf welcher wissenschaftlichen Grundlage das geschieht und wie die Werte dargestellt werden. Es ist das Ergebnis einer Literaturrecherche, noch nicht von eigenem Code. Gerechnet wird erst, wenn echte Tagesdaten vom eigenen Armband vorliegen.
 
 Alle Werte sind eigene Näherungen und keine medizinischen Messwerte. Die App erkennt keine Rhythmusstörungen und stellt keine Diagnosen.
 
@@ -31,10 +31,12 @@ Das Armband schickt keine reine Lichtkurve des Sensors, sondern pro Sekunde eine
 |---|---|---|
 | Zeit (Unix) | Zeitachse aller Berechnungen | am Gerät bestätigt |
 | Puls | Belastung, Pulskurve, Ruhepuls | am Gerät bestätigt |
-| RR-Intervalle (ms) | HRV, Atemfrequenz | Format aus zwei Quellen, Inhalt noch zu prüfen |
-| Lage (Beschleunigung) | Schlaferkennung, bewegungslose Fenster | nur aus wearable, noch zu prüfen |
-| Hautkontakt | Tragezeit, Ausschluss ungültiger Abschnitte | nur aus wearable, noch zu prüfen |
+| RR-Intervalle (ms) | HRV, Atemfrequenz | am Gerät plausibel, nachts in 78 % der Sekunden vorhanden. Eignung für die HRV zeigt erst der RMSSD der Nächte |
+| Lage (Beschleunigung) | Schlaferkennung, bewegungslose Fenster | am Gerät bestätigt: 3 × float32 in g |
+| Hautkontakt | Tragezeit, Ausschluss ungültiger Abschnitte | Byte 55 trägt nicht. Die Tragezeit kommt stattdessen aus den Lücken, weil das Armband abgelegt nichts aufzeichnet |
 | Rohwerte SpO2, Temperatur, Atmung | werden gespeichert, noch nicht ausgewertet | nur aus wearable, noch zu prüfen |
+
+Stand nach dem Feld-Check vom 19.12.2026, Einzelheiten in [feldcheck.md](feldcheck.md).
 
 ### 2.1 Genauigkeit im Schlaf (belegt)
 
@@ -71,6 +73,8 @@ Die aus dem Pulssignal abgeleitete Variabilität stimmt in Ruhe ausreichend mit 
 ### 2.4 Weitere Grenzen
 
 - **Ladezeit:** Am Ladegerät zeichnet das Armband nichts auf, und der erste Datensatz danach hat Puls 0 (eigener Test).
+- **Abgelegt:** Auch abgelegt zeichnet das Armband nichts auf. Es entsteht eine Lücke, kein Abschnitt mit Puls 0 (Feld-Check).
+- **Ohne gültige Uhrzeit:** keine Aufzeichnung, etwa nach leerem Akku, bis die App beim nächsten Verbinden die Uhr setzt (Feld-Check).
 
 ## 3. Vorverarbeitung
 
@@ -134,7 +138,7 @@ Eine einzelne Nacht sagt deshalb wenig. Bewertet werden Mittelwerte über mehrer
 
 Grundlage aller Pulswerte ist der Minutenwert, nie die einzelne Sekunde (Abschnitt 2.2).
 
-- **Sekundenwerte:** Nach jedem Sync liest die App den Puls jedes Datensatzes aus den gespeicherten Originalpaketen und legt ihn je Sekunde ab. Puls 0 wird nicht übernommen, ebenso Datensätze einer anderen Formatversion als 24. Liefert das Armband eine Sekunde doppelt, gilt der zuletzt gelesene Wert.
+- **Sekundenwerte:** Nach jedem Sync liest die App den Puls jedes Datensatzes aus den gespeicherten Originalpaketen und legt ihn je Sekunde ab. Puls 0 wird nicht übernommen, ebenso Datensätze einer anderen Formatversion als 24. Version 25 trägt an dieser Stelle keinen Puls (siehe [protokoll.md](protokoll.md)). Liefert das Armband eine Sekunde doppelt, gilt der zuletzt gelesene Wert.
 - **Minutenwert:** Median der Sekunden einer Minute. Eine Minute zählt nur mit mindestens 20 Sekunden Daten. Weniger reicht nicht, um einzelne Ausreißer abzufangen. Die Zahl 20 ist eine eigene Festlegung.
 - **Stundenwert** im Diagramm „Puls heute“: Mittel der Minutenwerte der Stunde. Stunden ohne Minutenwert bleiben eine Lücke.
 - **Tief, Mittel, Hoch:** niedrigster Minutenwert, Mittel aller Minutenwerte und höchster Minutenwert des Tages.
