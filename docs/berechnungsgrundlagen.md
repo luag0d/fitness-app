@@ -74,7 +74,7 @@ Die aus dem Pulssignal abgeleitete Variabilität stimmt in Ruhe ausreichend mit 
 
 - **Ladezeit:** Am Ladegerät zeichnet das Armband nichts auf, und der erste Datensatz danach hat Puls 0 (eigener Test).
 - **Abgelegt:** Auch abgelegt zeichnet das Armband nichts auf. Es entsteht eine Lücke, kein Abschnitt mit Puls 0 (Feld-Check).
-- **Ohne gültige Uhrzeit:** keine Aufzeichnung, etwa nach leerem Akku, bis die Uhr wieder gestellt ist. Das SET_CLOCK der App schafft das bisher nicht (Feld-Check, siehe [protokoll.md](protokoll.md#uhrzeit-des-armbands)).
+- **Ohne gültige Uhrzeit:** keine Aufzeichnung, etwa nach leerem Akku, bis die App beim nächsten Verbinden die Uhr stellt. Das klappt seit dem 19.12. mit SET_CLOCK in 9 Bytes (Feld-Check, siehe [protokoll.md](protokoll.md#uhrzeit-des-armbands)).
 
 ## 3. Vorverarbeitung
 
