@@ -64,12 +64,12 @@ Die Abschnitte 3, 4 und 6 rechnen über beide Formatversionen, und Version 25 ve
 
 **Tragezeit:** In den 66,9 Stunden fehlen Daten nur in 16 Lücken, die sechs längsten dauern 11 bis 63 Minuten. Während der längsten Lücke liefen zwei Downloads, die keinen einzigen Datensatz brachten. Das Armband zeichnet in solchen Zeiten also nichts auf, statt Puls 0 zu speichern. Vermutlich war es abgelegt, das bestätigt Micha noch. Die Tragezeit lässt sich damit aus den Lücken ablesen, Byte 55 wird dafür nicht gebraucht (Plan B im [Fahrplan](fahrplan.md)).
 
-**Uhrzeit:** Im Export vom 19.12. stand die Uhr des Armbands auf 1971. Der Akku war von 74,7 % am 10.12. auf 99,8 % gestiegen, das Armband war also vermutlich leer und wurde geladen. 96 Blöcke enthielten nur Konsolenlogs, Ereignisse und Metadaten, aber keinen einzigen Datensatz. Ohne gültige Uhrzeit zeichnet das Armband also keine Biometrie auf, wie wearable es beschreibt. In der ersten Sitzung im Export der Web-App am 06.12. war das genauso. Damals kamen nach dem SET_CLOCK im Handshake wenige Minuten später Datensätze mit richtiger Zeit, ohne Reboot.
+**Uhrzeit:** Im Export vom 19.12. stand die Uhr des Armbands auf 1971. Der Akku war von 74,7 % am 10.12. auf 99,8 % gestiegen, das Armband war also vermutlich leer und wurde geladen. 96 Blöcke enthielten nur Konsolenlogs, Ereignisse und Metadaten, aber keinen einzigen Datensatz. Ohne gültige Uhrzeit zeichnet das Armband also keine Biometrie auf, wie wearable es beschreibt. In der ersten Sitzung im Export der Web-App am 06.12. war das genauso. Damals kamen nach dem SET_CLOCK im Handshake wenige Minuten später Datensätze mit richtiger Zeit, ohne Reboot. Am 19.12. reichte das nicht: Zwei weitere Downloads 20 und 25 Minuten nach dem Handshake lieferten in derselben Verbindung weiter Zeitstempel von 1971 und keinen Datensatz.
 
 ### Offen
 
 - Micha bestätigt, dass die Lücken Zeiten sind, in denen das Armband abgelegt war.
 - Ursache der doppelten Sekunden mit gleicher Version.
 - Inhalt von Version 25, Byte 77 und den Rohwerten ab 68.
-- Nach dem 19.12. prüfen, ob das Armband mit gesetzter Uhr wieder Datensätze liefert.
+- Ob das Armband die Uhrzeit nach einem neuen Verbinden übernimmt und wieder Datensätze liefert.
 - Feld-Check nur über Version 24 rechnen lassen ([offene-funde.md](offene-funde.md)).
