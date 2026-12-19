@@ -88,6 +88,7 @@ Deployments löst ausschließlich der Mensch aus, siehe [docs/deployment-checkli
 - [docs/berechnungsgrundlagen.md](docs/berechnungsgrundlagen.md): welche Werte die App berechnet, wissenschaftliche Grundlage und Richtwerte
 - [docs/oberflaeche.md](docs/oberflaeche.md): Oberfläche der iOS-App, Farben, Bausteine, Bildschirme, was echt ist und was Beispielwert
 - [docs/feldcheck.md](docs/feldcheck.md): Prüfprogramm für die Rohdaten eines Exports, was es ausgibt und was es ergeben hat
+- [docs/offene-funde.md](docs/offene-funde.md): Funde aus Reviews und Prüfungen, die noch nicht behoben sind
 - [docs/mockup.html](docs/mockup.html): Entwurf der Oberfläche mit Beispielwerten, im Browser zu öffnen
 - [docs/ios-installation.md](docs/ios-installation.md): App mit iloader installieren und wöchentlich erneuern, Stand bei SideStore
 - [docs/deployment-checkliste.md](docs/deployment-checkliste.md): Ablauf für den iOS-Build und für GitHub Pages
