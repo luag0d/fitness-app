@@ -22,7 +22,7 @@ Jede Etappe läuft gleich ab: Plan, Umsetzung in kleinen Commits, Tests in BandK
 
 - Build von `feature/auswertung-puls` in GitHub Actions, Prüfliste aus [oberflaeche.md](oberflaeche.md) auf dem iPhone. Dabei prüfen, ob Datum und Zahlen jetzt deutsch erscheinen und der Hintergrund-Sync weiterläuft.
 - **Feld-Check:** erledigt am 19.12. mit dem Export vom 10.12., Ergebnis in [feldcheck.md](feldcheck.md), [protokoll.md](protokoll.md) und [berechnungsgrundlagen.md](berechnungsgrundlagen.md), Abschnitt 2.
-- **Uhrzeit des Armbands:** Am 19.12. hatte das Armband die Uhrzeit verloren und nichts aufgezeichnet. Das SET_CLOCK im Handshake hat sie in derselben Verbindung nicht zurückgeholt. Ein neues Verbinden reichte auch nicht. Laut wearable braucht es einen Neustart, der Befehl dafür ist gesperrt. Entscheidung nötig.
+- **Uhrzeit des Armbands:** Nach leerem Akku verliert das Armband die Uhrzeit und zeichnet nichts auf, so seit dem 18.12. Das SET_CLOCK der App hat die Uhr nie gestellt, am 06.12. tat das ein anderes Gerät. poop und gowhoop schicken den Befehl mit 9 statt 8 Bytes. Vorschlag: diese Form senden und am Messprotokoll prüfen, der Reboot bleibt gesperrt. Entscheidung nötig, Einzelheiten in [protokoll.md](protokoll.md#uhrzeit-des-armbands).
 - **Daten auf dem iPhone:** Die App war zwischen dem 10. und 19.12. gelöscht. Auf dem iPhone liegen deshalb erst Daten ab dem 19.12., die vom 07. bis 10.12. nur im Export vom 10.12.
 - `feature/ios-layout` und `feature/auswertung-puls` nach `develop` mergen. Beide sind geprüft (Code-Review mit behobenen Funden).
 - Offene Frage: Schlafziel 6 h und Bewegungsziel 50 min pro Woche bewusst so eingestellt?

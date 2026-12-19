@@ -57,7 +57,7 @@ Payload-Byte 0 wiederholt die `seq` des Befehls, Byte 1 ist der Status (`01` = o
 | 26 | GET_BATTERY_LEVEL | `00` | Koppeln und Akku. u16 an Payload-Offset 2, geteilt durch 10. 🟢 |
 | 35 | GET_HELLO_HARVARD | `00` | Begrüßung. Die Antwort enthält unter anderem die Seriennummer als Text. 🟢 |
 | 76 | GET_ADVERTISING_NAME_HARVARD | `00` | Name 🟢 |
-| 10 | SET_CLOCK | Unix u32 LE + 4 × `00` | Uhrzeit setzen ✅. **Antwortet nicht**, die Zeitstempel stimmen trotzdem. 🟢 |
+| 10 | SET_CLOCK | Unix u32 LE + 4 × `00` | Uhrzeit setzen ✅. **Antwortet nie und stellt die Uhr nicht**, siehe [Uhrzeit des Armbands](#uhrzeit-des-armbands). 🟢 |
 | 63 | SEND_R10_R11_REALTIME | `00` | stoppt den Realtime-Rohdatenstrom 🟢. Beim Download kam danach kein Typ 43 mehr. |
 | 34 | GET_DATA_RANGE | `00` | Umfang der gespeicherten Daten. Enthält unter anderem den aktuellen Lese-Cursor, der dem Trim-Wert des nächsten Blockendes entspricht. 🟢 |
 | 22 | SEND_HISTORICAL_DATA | `00` | startet den Download ✅ 🟢 |
@@ -106,6 +106,31 @@ Etwa alle 20 Minuten schickt das Armband für rund eine Minute zusätzlich Daten
 
 Am Ladegerät zeichnet das Armband offenbar nichts auf, und der erste Datensatz danach hat Puls 0. 🟢 Abgelegt zeichnet es ebenfalls nichts auf: Während einer Lücke von gut einer Stunde brachten zwei Downloads keinen Datensatz, und Puls 0 kommt in Version 24 praktisch nicht vor. 🟢 Die Tragezeit ergibt sich damit aus den Lücken. Einzelheiten in [feldcheck.md](feldcheck.md).
 
+## Ereignisse (Typ 48)
+
+Aufbau wie bei den anderen Frames, `cmd` ist die Ereignisnummer, die Zeit (Unix u32 LE) steht an Frame-Offset 8. 🟢 Ereignisse kommen live auf `…0004` und gespeichert im Download.
+
+| Nr. | Bedeutung |
+|---|---|
+| 3 | Akkustand, u16 LE an Frame-Offset 17, geteilt durch 10 🟢 |
+| 11 | Verbindung aufgebaut 🟢 |
+| 12 | Verbindung getrennt 🟢 |
+| 13 | Uhr verloren 🟢 |
+| 15 | Start des Armbands 🟢 |
+| 16 | Uhr gestellt, mit der neuen Zeit 🟢 |
+
+11 und 12 fallen bis auf wenige Sekunden mit Beginn und Ende der Sitzungen der App zusammen, mit einer Ausnahme am 06.12. (siehe Uhrzeit). Die Namen von 13, 15 und 16 stammen aus wearable, der Ablauf am eigenen Gerät passt dazu. Die übrigen Nummern sind ungeklärt.
+
 ## Uhrzeit des Armbands
 
-Ein Armband ohne gültige Uhrzeit zeichnet **keine Biometrie** auf, wie wearable es beschreibt. 🟢 Beim eigenen Gerät stand die Uhr zweimal auf 1971: in der ersten Sitzung der Web-App am 06.12. und am 19.12., vermutlich nach leerem Akku. Am 19.12. brachten 96 Blöcke nur Konsolenlogs, Ereignisse und Metadaten, keinen einzigen Datensatz. Am 06.12. kamen nach dem SET_CLOCK im Handshake wenige Minuten später Datensätze mit richtiger Zeit, ohne Reboot. 🟢 Am 19.12. half das SET_CLOCK im Handshake dagegen nicht: Die Uhr des Armbands lief 25 Minuten später in derselben Verbindung weiter von 1971 aus, alle drei Downloads blieben ohne Datensatz. 🟢 Auch nach neuem Verbinden mit erneutem SET_CLOCK blieb sie auf 1971. 🟢 Laut wearable übernimmt das Armband die Zeit erst nach einem Neustart. 🔸 Die Antwort auf GET_DATA_RANGE enthielt Zeitstempel bis zum 18.12. 09:03, vermutlich das Ende der Aufzeichnung vor dem Verlust der Uhrzeit. Die App prüft die Zeitstempel (nicht vor 2021, nicht in der Zukunft) und warnt nur. Ein Reboot zum Übernehmen der Uhrzeit ist bewusst gesperrt.
+Ein Armband ohne gültige Uhrzeit zeichnet **keine Biometrie** auf, wie wearable es beschreibt. 🟢 Beim eigenen Gerät stand die Uhr zweimal auf 1971, beide Male nach leerem Akku: am 06.12. nach Monaten ohne Laden und am 19.12. Am 19.12. brachten 96 Blöcke nur Konsolenlogs, Ereignisse und Metadaten, keinen einzigen Datensatz. 🟢
+
+**Verlust:** In der Nacht zum 18.12. meldete das Armband 0,1 % Akku und ging aus. Am 19.12. startete es am Ladegerät neu (Ereignis 15), meldete 18 Sekunden später den Verlust der Uhr (13) und zählte ab dem 01.01.1971, 00:00 UTC (Unix 31.536.000). 🟢 Diese Uhr steht in der Antwort auf GET_HELLO_HARVARD an Payload-Offset 8 (u32 LE). 🟢 Im Speicher stempelt das Armband Ereignisse und Logs dagegen mit der zuletzt bekannten Zeit plus der Zeit seit dem Start. Am Abend des 19.12. trugen sie deshalb Zeiten vom Vormittag des 18.12., und die Zeitstempel in der Antwort auf GET_DATA_RANGE liefen von dort in Echtzeit weiter. Sie zeigen weder die echte Zeit noch das Ende der Aufzeichnung. 🟢
+
+**Stellen:** Wird die Uhr gestellt, schreibt das Armband Ereignis 16 mit der neuen Zeit. In allen Exporten kam es genau einmal vor: am 06.12., fünf Sekunden nachdem sich ein Gerät verbunden hatte, das zu keiner Sitzung der App gehörte. Es war zweimal kurz verbunden, in dieser Zeit stieg auch der Trim-Wert ohne Quittung der App. Ab diesem Moment zeichnete das Armband wieder auf. 🟢 Welches Gerät das war, ist offen.
+
+**Das SET_CLOCK der App stellt die Uhr nicht:** Die App schickt im Handshake Unix u32 LE + 4 × `00`, also 8 Bytes. Darauf kam nie eine Antwort und nie Ereignis 16. Am 06.12. stand die Uhr nach dem SET_CLOCK der Web-App beim folgenden Download noch auf 1971. Am 19.12. blieb sie dort, in derselben Verbindung 25 Minuten lang und nach neuem Verbinden. 🟢 Solange die Uhr stimmte, fiel das nicht auf.
+
+**Andere Projekte:** [poop](https://docs.rs/crate/poop/0.0.2) (Rust) kennt für das WHOOP 4.0 zwei Formen von Befehl 10: Unix u32 LE mit 4 oder mit 5 × `00`, also 8 oder 9 Bytes. Bei manchen Armbändern greife nur eine davon, man solle die Uhr deshalb zurücklesen, statt der Antwort zu trauen. [gowhoop](https://github.com/cs-balazs/gowhoop) (Go) schickt die 9-Byte-Form. Beides ist am eigenen Gerät ungeprüft. Laut [noop, Issue 324](https://github.com/ryanbr/noop/issues/324) übernimmt das Armband nach vollständigem Aus- und Einschalten wieder eine richtige Zeit, belegt ist das dort nicht. Zu den eigenen Daten passt es nicht: Der Neustart nach leerem Akku war genau der Moment, in dem die Uhr auf 1971 fiel.
+
+Die App prüft die Zeitstempel (nicht vor 2021, nicht in der Zukunft) und warnt nur. Ein Reboot bleibt gesperrt. Offen ist, ob die 9-Byte-Form die Uhr stellt, siehe [fahrplan.md](fahrplan.md).
