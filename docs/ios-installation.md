@@ -27,6 +27,16 @@ Eine neue Version über die alte zu installieren **behält die Daten**. Löschst
 - Vor Ablauf der 7 Tage die App mit iloader erneut installieren (Schritt 3 oben). Dafür reicht dieselbe `FitnessTracker.ipa`, ein neuer Build ist nicht nötig. Die Daten bleiben erhalten.
 - Ist die Signatur abgelaufen, startet die App nicht mehr. Die Daten sind dann trotzdem noch da. Nach dem erneuten Installieren geht es weiter.
 
+## Anmeldung in iloader scheitert mit 503
+
+Meldung wie `HTTP status server error (503 Service Temporarily Unavailable) for url (https://gsa.apple.com/grandslam/GsService2)` nach „Failed to get xcode token from Apple account“. Der Fehler kommt von Apples Anmeldeserver, nicht von Apple-ID oder Passwort.
+
+1. In iloader **„Reset Anisette State“** wählen und neu anmelden. Am 19.12.2026 hat das mit iloader 2.4.5 gereicht.
+2. Hilft das nicht: einige Stunden warten und einmal erneut versuchen. Nicht oft hintereinander, sonst bremst Apple mit `429 Too Many Requests`.
+3. Auf ein neues iloader-Release achten. Seit September 2026 trat der Fehler mehrfach nach Änderungen bei Apple auf und war jeweils nach ein bis drei Tagen per Update behoben.
+
+Passwort nicht ändern, keine andere Apple-ID nehmen und keine inoffiziellen Builds oder Patches aus den Issues installieren.
+
 ## Grenzen der kostenlosen Apple-ID
 
 - Höchstens **3 selbst installierte Apps** gleichzeitig.
