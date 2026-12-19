@@ -17,8 +17,16 @@ DerivedData/
 
 # Exporte und Mitschnitte nie ins Repo: das sind Gesundheitsdaten
 whoop-export-*
+fitness-export-*
 exports/
 captures/
 
 # Lokale Claude-Einstellungen
 .claude/settings.local.json
+
+# Swift-Pakete: Build-Ordner von swift build/test
+.build/
+.swiftpm/
+
+# Speicherabbilder abgestürzter Testprozesse
+core.[0-9]*

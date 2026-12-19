@@ -30,6 +30,9 @@ jobs:
           sudo xcode-select --switch "$XCODE_APP"
           xcodebuild -version
 
+      - name: BandKit testen
+        run: swift test --package-path ios/Packages/BandKit
+
       - name: XcodeGen installieren (feste Version, Prüfsumme)
         run: |
           curl --fail --silent --show-error --location \

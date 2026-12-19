@@ -9,7 +9,7 @@ Der Workflow `.github/workflows/ios.yml` läuft nur, wenn er von Hand gestartet 
 - [ ] Keine Exporte oder Mitschnitte im Commit (`git status`, siehe `.gitignore`)
 - [ ] Branch gepusht
 - [ ] Actions → „iOS“ → „Run workflow“ → Branch wählen → starten
-- [ ] Artefakt `FitnessTracker-<Nummer>` laden und mit SideStore installieren, siehe [ios-installation.md](ios-installation.md)
+- [ ] Artefakt `FitnessTracker-<Nummer>` laden und mit iloader installieren, siehe [ios-installation.md](ios-installation.md)
 - [ ] In der App unter „Installierter Stand“ Build-Nummer und Commit prüfen
 
 ## Web-App (GitHub Pages, übergangsweise)

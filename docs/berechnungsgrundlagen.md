@@ -1,6 +1,6 @@
 # Berechnungsgrundlagen
 
-Stand 07.12.2026. Dieses Dokument hält fest, welche Werte die App aus den Daten des WHOOP 4.0 berechnet, auf welcher wissenschaftlichen Grundlage das geschieht und wie die Werte dargestellt werden. Es ist das Ergebnis einer Literaturrecherche, noch nicht von eigenem Code. Gerechnet wird erst, wenn echte Tagesdaten vom eigenen Armband vorliegen.
+Stand 19.12.2026. Dieses Dokument hält fest, welche Werte die App aus den Daten des WHOOP 4.0 berechnet, auf welcher wissenschaftlichen Grundlage das geschieht und wie die Werte dargestellt werden. Es ist das Ergebnis einer Literaturrecherche, noch nicht von eigenem Code. Gerechnet wird erst, wenn echte Tagesdaten vom eigenen Armband vorliegen.
 
 Alle Werte sind eigene Näherungen und keine medizinischen Messwerte. Die App erkennt keine Rhythmusstörungen und stellt keine Diagnosen.
 
@@ -31,10 +31,12 @@ Das Armband schickt keine reine Lichtkurve des Sensors, sondern pro Sekunde eine
 |---|---|---|
 | Zeit (Unix) | Zeitachse aller Berechnungen | am Gerät bestätigt |
 | Puls | Belastung, Pulskurve, Ruhepuls | am Gerät bestätigt |
-| RR-Intervalle (ms) | HRV, Atemfrequenz | Format aus zwei Quellen, Inhalt noch zu prüfen |
-| Lage (Beschleunigung) | Schlaferkennung, bewegungslose Fenster | nur aus wearable, noch zu prüfen |
-| Hautkontakt | Tragezeit, Ausschluss ungültiger Abschnitte | nur aus wearable, noch zu prüfen |
+| RR-Intervalle (ms) | HRV, Atemfrequenz | am Gerät plausibel, nachts in 78 % der Sekunden vorhanden. Eignung für die HRV zeigt erst der RMSSD der Nächte |
+| Lage (Beschleunigung) | Schlaferkennung, bewegungslose Fenster | am Gerät bestätigt: 3 × float32 in g |
+| Hautkontakt | Tragezeit, Ausschluss ungültiger Abschnitte | Byte 55 trägt nicht. Die Tragezeit kommt stattdessen aus den Lücken, weil das Armband abgelegt nichts aufzeichnet |
 | Rohwerte SpO2, Temperatur, Atmung | werden gespeichert, noch nicht ausgewertet | nur aus wearable, noch zu prüfen |
+
+Stand nach dem Feld-Check vom 19.12.2026, Einzelheiten in [feldcheck.md](feldcheck.md).
 
 ### 2.1 Genauigkeit im Schlaf (belegt)
 
@@ -71,6 +73,8 @@ Die aus dem Pulssignal abgeleitete Variabilität stimmt in Ruhe ausreichend mit 
 ### 2.4 Weitere Grenzen
 
 - **Ladezeit:** Am Ladegerät zeichnet das Armband nichts auf, und der erste Datensatz danach hat Puls 0 (eigener Test).
+- **Abgelegt:** Auch abgelegt zeichnet das Armband nichts auf. Es entsteht eine Lücke, kein Abschnitt mit Puls 0 (Feld-Check).
+- **Ohne gültige Uhrzeit:** keine Aufzeichnung, etwa nach leerem Akku, bis die App beim nächsten Verbinden die Uhr stellt. Das klappt seit dem 19.12. mit SET_CLOCK in 9 Bytes (Feld-Check, siehe [protokoll.md](protokoll.md#uhrzeit-des-armbands)).
 
 ## 3. Vorverarbeitung
 
@@ -129,6 +133,19 @@ Eine einzelne Nacht sagt deshalb wenig. Bewertet werden Mittelwerte über mehrer
 
 - 28 Tage, einstellbar. Diesen Zeitraum nutzen die Studien, auf die sich die Berechnungen stützen (Presby 2023, Nuuttila 2022, Vesterinen 2016, Javaloyes 2019). Ein veröffentlichter Vergleich von 14 und 28 Tagen wurde nicht gefunden. WHOOP nutzt für den Stress nach eigenen Angaben 14 Tage.
 - **Anlaufzeit:** Der Ruhepuls hat bei über 80 % der Personen nach 7 Nächten eine stabile Baseline (Alavi 2022). Für die HRV zeigt die App die Einordnung ab 14 Nächten als vorläufig. Das ist eine eigene Festlegung.
+
+### 3.5 Puls je Minute und über den Tag (eigene Festlegung)
+
+Grundlage aller Pulswerte ist der Minutenwert, nie die einzelne Sekunde (Abschnitt 2.2).
+
+- **Sekundenwerte:** Nach jedem Sync liest die App den Puls jedes Datensatzes aus den gespeicherten Originalpaketen und legt ihn je Sekunde ab. Puls 0 wird nicht übernommen, ebenso Datensätze einer anderen Formatversion als 24. Version 25 trägt an dieser Stelle keinen Puls (siehe [protokoll.md](protokoll.md)). Liefert das Armband eine Sekunde doppelt, gilt der zuletzt gelesene Wert.
+- **Minutenwert:** Median der Sekunden einer Minute. Eine Minute zählt nur mit mindestens 20 Sekunden Daten. Weniger reicht nicht, um einzelne Ausreißer abzufangen. Die Zahl 20 ist eine eigene Festlegung.
+- **Stundenwert** im Diagramm „Puls heute“: Mittel der Minutenwerte der Stunde. Stunden ohne Minutenwert bleiben eine Lücke.
+- **Tief, Mittel, Hoch:** niedrigster Minutenwert, Mittel aller Minutenwerte und höchster Minutenwert des Tages.
+- **Jetzt:** der letzte Minutenwert, wenn er höchstens 15 Minuten alt ist. Sonst steht dort „um HH:MM“ mit der Uhrzeit dieser Minute.
+- **Tag:** 0 bis 24 Uhr nach dem Kalender des iPhones. Am Tag der Zeitumstellung hat er 23 oder 25 Stunden.
+
+Code: `HeartDay.swift` in BandKit, Ablage der Sekundenwerte in `SQLiteStore` (Tabelle `heart_seconds`).
 
 ## 4. Schlaf
 
@@ -628,6 +645,26 @@ Als Risikomarker gilt ein Abfall von höchstens 12 Schlägen in der ersten Minut
 ### 8.4 SpO2 und Hauttemperatur
 
 Rohwerte ohne bekannte Umrechnung. Sie werden nur gespeichert.
+
+### 8.5 Profilangaben (eigene Festlegungen)
+
+Die Einstellungen fragen Geschlecht, Geburtsjahr, Größe und Gewicht ab. Erholung, HRV und Schlaf nutzen diese Angaben nicht, dort zählt nur der Vergleich mit den eigenen Werten (Abschnitt 3.4).
+
+| Angabe | Geht ein in | Formel |
+|---|---|---|
+| Alter | Maximalpuls, damit Zonen, Bewegungsminuten und Belastung | Tanaka: 208 − 0,7 × Alter (5.1) |
+| Geschlecht | Gewichtung der Belastung, Grundumsatz | Banister (5.3), Mifflin (8.2) |
+| Größe, Gewicht | Grundumsatz, später Verbrauch bei Belastung | Mifflin, Keytel (8.2) |
+
+- **Geburtsjahr statt Alter:** Das Alter ist Kalenderjahr minus Geburtsjahr und vor dem Geburtstag ein Jahr zu hoch. Das verschiebt den Maximalpuls um 0,7 Schläge/min und den Grundumsatz um 5 kcal, beides weit unter dem Fehler der Formeln.
+- **Keine Angabe beim Geschlecht:** Es gilt das Mittel der Ergebnisse für Frauen und Männer. Beim Grundumsatz ist das ein Summand von −78 kcal, bei der Belastung das Mittel der beiden Gewichte nach Banister.
+- **Fehlende Angaben:** Ein Wert, der eine fehlende Angabe braucht, wird nicht berechnet. Die App setzt keine Ersatzwerte ein.
+- **Eigener Maximalpuls:** Ein von Hand eingetragener Wert ersetzt die Formel ganz, etwa aus einem Belastungstest. Er geht auch der Regel aus Abschnitt 5.1 vor, nach der sonst der höhere Wert aus Formel und gemessenem Höchstwert gilt. Beim Einschalten beginnt das Feld mit dem Wert aus dem Alter, ohne Geburtsjahr mit 180, dem Wert für 40 Jahre.
+- **Ruhepuls in den Einstellungen:** Für die angezeigte Grenze der moderaten Bewegung nimmt die App 60 Schläge/min an, bis sie den Ruhepuls selbst misst. Danach gilt die Regel aus Abschnitt 5.1.
+- **Grenzen der Eingabe:** Alter 10 bis 100 Jahre, Größe 100 bis 230 cm, Gewicht 30 bis 250 kg, Schlafziel 5 bis 12 Stunden in halben Stunden, Bewegung pro Woche 30 bis 600 Minuten in Zehnerschritten, eigener Maximalpuls 120 bis 230 Schläge/min. Voreingestellt sind 8 Stunden Schlaf (Abschnitt 4.5) und 150 Minuten Bewegung (Abschnitt 5.2).
+- **Speicherort:** `profil.json` im Ordner „Daten“ neben der Datenbank, nur auf dem iPhone und von Backups ausgenommen. Ein unbekannter Wert beim Geschlecht, etwa aus einer neueren Version, wird als „keine Angabe“ gelesen.
+
+Umgesetzt in `ios/Packages/BandKit/Sources/BandKit/Profile.swift` (`Profile`, `ProfileEstimates`), getestet in `ProfileTests.swift`.
 
 ## 9. Prüfstatus der Quellen
 
