@@ -20,23 +20,22 @@ Jede Etappe läuft gleich ab: Plan, Umsetzung in kleinen Commits, Tests in BandK
 
 ## Etappe 0: 0.6.0 abschließen
 
-- Build von `feature/auswertung-puls` in GitHub Actions, Prüfliste aus [oberflaeche.md](oberflaeche.md) auf dem iPhone. Dabei prüfen, ob Datum und Zahlen jetzt deutsch erscheinen und der Hintergrund-Sync weiterläuft.
+- **Prüfung auf dem iPhone:** Build 6b3717a läuft, Datum und Zahlen erscheinen deutsch. Den Hintergrund-Sync über Nacht behält Micha im Blick (19.12.).
 - **Feld-Check:** erledigt am 19.12. mit dem Export vom 10.12., Ergebnis in [feldcheck.md](feldcheck.md), [protokoll.md](protokoll.md) und [berechnungsgrundlagen.md](berechnungsgrundlagen.md), Abschnitt 2.
 - **Uhrzeit des Armbands:** erledigt am 19.12. Nach leerem Akku verliert das Armband die Uhrzeit und zeichnet nichts auf, so vom 18.12. bis zum Abend des 19.12. Das alte SET_CLOCK mit 8 Bytes hat die Uhr nie gestellt, am 06.12. tat das ein anderes Gerät. Seit Build 6b3717a sendet die iOS-App bei jeder Verbindung die 9-Byte-Form aus poop und gowhoop (Entscheidung von Micha am 19.12.). Das Armband antwortet darauf und zeichnet wieder auf. Der Reboot bleibt gesperrt. Einzelheiten in [protokoll.md](protokoll.md#uhrzeit-des-armbands).
 - **Daten auf dem iPhone:** Die App war zwischen dem 10. und 19.12. gelöscht. Auf dem iPhone liegen deshalb erst Daten ab dem 19.12., die vom 07. bis 10.12. nur im Export vom 10.12.
 - `feature/ios-layout` und `feature/auswertung-puls` nach `develop` mergen. Beide sind geprüft (Code-Review mit behobenen Funden).
-- Offene Frage: Schlafziel 6 h und Bewegungsziel 50 min pro Woche bewusst so eingestellt?
+- Schlafziel 6 h und Bewegungsziel 50 min pro Woche sind bewusst so eingestellt (Micha, 19.12.).
 
 **Ergebnis:** Klarheit, welche Felder tragen. Davon hängt ab, ob die Etappen 2 bis 5 wie geplant gehen oder ein Plan B nötig ist (siehe unten).
 
 ## Etappe 1: Grundlage aufräumen (0.7.0)
 
-- **Schritt 3a:** letzter Export aus Bluefy sichern, danach die Web-App mit Tests, Pages-Workflow und Doku entfernen. Die native App kann alles, was die Web-App konnte.
+- **Schritt 3a:** die Web-App mit Tests, Pages-Workflow und Doku entfernen. Die native App kann alles, was die Web-App konnte. Ein letzter Export aus Bluefy entfällt: Die Daten dort sind nicht wichtig, und Bluefy ist gelöscht (Micha, 19.12.).
 - **Speicherplatz:** Die Originalpakete wachsen um rund 9 MB pro Tag, also gut 3 GB im Jahr. Sie liegen nur auf dem iPhone und sind von Backups ausgenommen, gesichert wird nur über den Export. Dazu gehören:
-  - Größe in MB auf dem Armband-Bildschirm statt der Zahl der Pakete.
+  - Größe in MB im Tab Armband der App statt der Zahl der Pakete.
   - Hinweis, wann der letzte Export war.
   - **Entscheidung nötig:** ob alte Originalpakete nach einem geprüften Export je gelöscht werden dürfen. Bisher gilt, dass sie unverändert bleiben, damit sich alles neu berechnen lässt.
-- **Reichweitentest** aus Schritt 4 nachholen (zurückgestellt).
 - **Erstes Release:** Branch `main` anlegen, `CHANGELOG.md` beginnen, Security-Check über alles seit Beginn, `release/0.7.0`, Tag `v0.7.0`.
 
 ## Etappe 2: Tragezeit und Schlaf (0.8.0)
@@ -87,6 +86,7 @@ Braucht Bewegung aus der Lage und den Ruhepuls aus Etappe 3.
 - Schlafphasen (4.7, schwach belegt).
 - SpO2 und Hauttemperatur (8.4), erst wenn der Feld-Check die Rohwerte deuten kann.
 - Knopf „Neu berechnen“ für die abgeleiteten Daten, sobald eine Rechnung sich ändert.
+- Reichweitentest aus Schritt 4, zurückgestellt zugunsten der Auswertungen (Micha, 19.12.).
 
 ## Plan B, falls der Feld-Check Felder nicht bestätigt
 
