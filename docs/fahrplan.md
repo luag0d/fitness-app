@@ -23,7 +23,7 @@ Jede Etappe läuft gleich ab: Plan, Umsetzung in kleinen Commits, Tests in BandK
 - Build von `feature/auswertung-puls` in GitHub Actions, Prüfliste aus [oberflaeche.md](oberflaeche.md) auf dem iPhone. Dabei prüfen, ob Datum und Zahlen jetzt deutsch erscheinen und der Hintergrund-Sync weiterläuft.
 - **Feld-Check:** erledigt am 19.12. mit dem Export vom 10.12., Ergebnis in [feldcheck.md](feldcheck.md), [protokoll.md](protokoll.md) und [berechnungsgrundlagen.md](berechnungsgrundlagen.md), Abschnitt 2.
 - **Uhrzeit des Armbands:** Am 19.12. hatte das Armband die Uhrzeit verloren und nichts aufgezeichnet. Beim nächsten Sync prüfen, ob es wieder Datensätze liefert.
-- **Daten auf dem iPhone:** Der Export vom 19.12. enthält nur die Sitzung von diesem Tag. Die Daten vom 07. bis 10.12. liegen nur noch im Export vom 10.12. Ursache klären, bevor die nächste Neuinstallation ansteht ([offene-funde.md](offene-funde.md)).
+- **Daten auf dem iPhone:** Die App war zwischen dem 10. und 19.12. gelöscht. Auf dem iPhone liegen deshalb erst Daten ab dem 19.12., die vom 07. bis 10.12. nur im Export vom 10.12.
 - `feature/ios-layout` und `feature/auswertung-puls` nach `develop` mergen. Beide sind geprüft (Code-Review mit behobenen Funden).
 - Offene Frage: Schlafziel 6 h und Bewegungsziel 50 min pro Woche bewusst so eingestellt?
 
@@ -58,7 +58,7 @@ Braucht das Schlaffenster aus Etappe 2 und die RR-Intervalle aus dem Feld-Check.
 - Ruhepuls der Nacht, Atemfrequenz im Schlaf (8.1).
 - Eigene Baseline über 28 Tage mit Anlaufzeit (3.4): Ruhepuls nach 7 Nächten, HRV ab 14 Nächten vorläufig.
 - Erholung in drei Stufen (6.4), Kacheln HRV und Ruhepuls mit Normalbereich, Verlauf für HRV, Ruhepuls und Atmung.
-- Die bisherigen Daten reichen bei Erscheinen schon für eine Baseline, wenn die Originalpakete auf dem iPhone erhalten bleiben. Das ist seit dem 19.12. offen (siehe Etappe 0).
+- Die Daten auf dem iPhone reichen bei Erscheinen schon für eine Baseline, wenn das Armband ab dem 19.12. wieder aufzeichnet. Ältere Nächte liegen nur in den Exporten.
 
 ## Etappe 4: Belastung und Bewegung (0.10.0)
 

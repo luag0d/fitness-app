@@ -20,7 +20,7 @@ Du brauchst einen Windows-PC, ein USB-Kabel und eine Apple-ID.
 4. Beim ersten Mal dem Entwicklerzertifikat vertrauen: Einstellungen → Allgemein → VPN & Geräteverwaltung → Eintrag unter „Entwickler-App“ → „Vertrauen“. Dafür braucht das iPhone Internet.
 5. App öffnen. Unter „Installierter Stand“ müssen Build und Commit zum Lauf auf GitHub passen.
 
-Eine neue Version über die alte zu installieren **behält die Daten**. Löschst du die App, sind ihre Daten weg.
+Eine neue Version über die alte zu installieren **behält die Daten**. Löschst du die App, sind ihre Daten weg. Vorher einen Export ziehen und auf den PC kopieren.
 
 ## Jede Woche erneuern
 
