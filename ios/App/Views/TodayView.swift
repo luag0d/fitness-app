@@ -70,10 +70,14 @@ struct TodayView: View {
                             .foregroundStyle(muted)
                     }
                 }
-                TrendChart(points: today.hours.map { TrendPoint(date: $0.start, value: $0.mean) },
+                TrendChart(points: today.hours.map(Self.trendPoint),
                            topic: .pulse, mode: pulseMode, axis: .hours, unit: "/min", scale: 40...140,
                            showsArea: true,
-                           accessibilityText: "Puls im Tagesverlauf, Mittel je Stunde, tief \(DisplayFormat.number(low)), hoch \(DisplayFormat.number(high))")
+                           accessibilityText: "Puls im Tagesverlauf, Mittel je Stunde mit tiefster und höchster Minute, tief \(DisplayFormat.number(low)), hoch \(DisplayFormat.number(high))")
+                Legend(items: [(Topic.pulse.color, "Mittel je Stunde"),
+                               (Topic.pulse.color.opacity(0.35), "tiefste bis höchste Minute")])
+                    .padding(.top, 8)
+                    .accessibilityHidden(true)
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     QuickStat(label: "Tief", value: low)
                     Spacer(minLength: 6)
@@ -159,6 +163,13 @@ struct TodayView: View {
                             accessibilityText: "Aktivierung in Ruhe von 7 bis 21 Uhr, Beispielwerte: ab 13 Uhr erhöht, von 13:30 bis 14:30 Uhr stark erhöht")
             Note("Auch Essen, Alkohol, Training oder ein Infekt heben den Puls in Ruhe.")
         }
+    }
+
+    /// Point of one hour: mean of its minute values, range from the lowest to the highest
+    /// minute, so a short run shows up even if the mean stays low.
+    private static func trendPoint(_ hour: HeartHour) -> TrendPoint {
+        let range = hour.low.flatMap { low in hour.high.map { high in low...max(low, high) } }
+        return TrendPoint(date: hour.start, value: hour.mean, range: range)
     }
 
     /// Today's summary, nil if there is none for today or it holds no minute values yet.

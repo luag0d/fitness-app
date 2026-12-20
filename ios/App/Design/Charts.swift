@@ -1,10 +1,12 @@
 import Charts
 import SwiftUI
 
-/// One value of a trend; nil leaves a gap (no data that day or hour).
+/// One value of a trend; nil leaves a gap (no data that day or hour). The optional range
+/// (lowest to highest value of the slot) is drawn behind the line or bar.
 struct TrendPoint: Identifiable {
     let date: Date
     let value: Double?
+    var range: ClosedRange<Double>? = nil
     var id: Date { date }
 }
 
@@ -16,7 +18,8 @@ enum TrendAxis {
 /// Values over time like `chart()` of the layout: dashed grid lines with their values on the
 /// right, a line (optionally with area) or bars. The newest value has the full colour, older
 /// ones are muted, days without data stay gaps. Optional: the personal normal range as a band
-/// and a goal as a dashed line. Tapping or dragging shows a vertical line, a dot and a label
+/// and a goal as a dashed line, and per point a range from low to high as a thin bar behind the
+/// line or bar. Tapping or dragging shows a vertical line, a dot and a label
 /// such as "18. Dez. · 48 ms" or "Keine Daten"; VoiceOver steps through the values by swiping
 /// up and down.
 struct TrendChart: View {
@@ -43,6 +46,7 @@ struct TrendChart: View {
     private struct Plotted: Identifiable {
         let date: Date
         let value: Double
+        let range: ClosedRange<Double>?
         let isNewest: Bool
         /// Increases after every gap; each segment is its own line.
         let segment: Int
@@ -53,7 +57,9 @@ struct TrendChart: View {
 
     var body: some View {
         let plotted = self.plotted
-        let ticks = self.ticks(for: plotted.map(\.value))
+        let ticks = self.ticks(for: plotted.flatMap { point -> [Double] in
+            [point.value] + (point.range.map { [$0.lowerBound, $0.upperBound] } ?? [])
+        })
         let domain = (ticks.first ?? 0)...(ticks.last ?? 1)
         let drawsArea = showsArea && Set(plotted.map(\.segment)).count <= 1
         let selected = selectedIndex
@@ -64,6 +70,17 @@ struct TrendChart: View {
                               yStart: .value("Untergrenze", normalRange.lowerBound),
                               yEnd: .value("Obergrenze", normalRange.upperBound))
                     .foregroundStyle(topic.color.opacity(0.1))
+            }
+            // Ranges first, so line and bars lie on top of them.
+            ForEach(plotted) { point in
+                if let range = point.range {
+                    BarMark(x: .value("Zeit", point.date, unit: dateUnit),
+                            yStart: .value("Tief", range.lowerBound),
+                            yEnd: .value("Hoch", range.upperBound),
+                            width: .ratio(mode == .bars ? 0.35 : 0.5))
+                        .foregroundStyle(topic.color.opacity(0.35))
+                        .cornerRadius(3)
+                }
             }
             ForEach(plotted) { point in
                 if mode == .bars {
@@ -165,7 +182,7 @@ struct TrendChart: View {
     /// Values without the gaps, numbered by segment: a nil between two values starts a
     /// new segment, so the line does not bridge days without data.
     private var plotted: [Plotted] {
-        var entries: [(date: Date, value: Double, segment: Int)] = []
+        var entries: [(date: Date, value: Double, range: ClosedRange<Double>?, segment: Int)] = []
         var segment = 0
         var previousWasGap = false
         for point in points {
@@ -175,11 +192,11 @@ struct TrendChart: View {
             }
             if previousWasGap && !entries.isEmpty { segment += 1 }
             previousWasGap = false
-            entries.append((point.date, value, segment))
+            entries.append((point.date, value, point.range, segment))
         }
         let sizes = Dictionary(grouping: entries, by: \.segment).mapValues(\.count)
         return entries.enumerated().map { index, entry in
-            Plotted(date: entry.date, value: entry.value, isNewest: index == entries.count - 1,
+            Plotted(date: entry.date, value: entry.value, range: entry.range, isNewest: index == entries.count - 1,
                     segment: entry.segment, isolated: sizes[entry.segment] == 1)
         }
     }
@@ -275,20 +292,25 @@ struct TrendChart: View {
         return points.lastIndex { $0.date <= selection } ?? 0
     }
 
-    private func selectionLabel(_ index: Int) -> String {
+    /// "14:00 · 89 /min · 70–128"; spoken with "von … bis …" for the range.
+    private func selectionLabel(_ index: Int, spoken: Bool = false) -> String {
         let point = points[index]
         let when = axis == .hours
             ? point.date.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
             : point.date.formatted(.dateTime.day().month(.abbreviated))
         guard let value = point.value else { return "\(when) · Keine Daten" }
         let number = DisplayFormat.number(value, digits: digits)
-        return unit.isEmpty ? "\(when) · \(number)" : "\(when) · \(number) \(unit)"
+        let label = unit.isEmpty ? "\(when) · \(number)" : "\(when) · \(number) \(unit)"
+        guard let range = point.range, range.lowerBound < range.upperBound else { return label }
+        let low = DisplayFormat.number(range.lowerBound, digits: digits)
+        let high = DisplayFormat.number(range.upperBound, digits: digits)
+        return spoken ? "\(label), von \(low) bis \(high)" : "\(label) · \(low)–\(high)"
     }
 
     private var accessibilityValue: String {
         guard !points.isEmpty else { return "Keine Daten" }
         let newest = points.lastIndex { $0.value != nil } ?? points.count - 1
-        return selectionLabel(selectedIndex ?? newest)
+        return selectionLabel(selectedIndex ?? newest, spoken: true)
     }
 
     private func step(up: Bool) {
