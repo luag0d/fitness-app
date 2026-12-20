@@ -458,48 +458,54 @@ WHOOP beschreibt Strain als Zahl von 0 bis 21, angelehnt an die Borg-Skala und n
 
 ## 6. Erholung
 
-### 6.1 Messgrößen der Nacht (belegt)
+### 6.1 Messgrößen der Nacht (eingeschränkt)
 
 - **HRV:** RMSSD je gültigem 5-Minuten-Fenster, gemittelt über das ganze Schlaffenster, danach logarithmiert.
 - **Ruhepuls:** mittlerer Puls über dieselben Fenster.
 
 **Warum die ganze Nacht:**
 
-- Die Prüfungen des WHOOP gegen EKG und Brustgurt beziehen sich auf den Mittelwert der ganzen Nacht (Miller 2022, Dial 2025).
-- Der Mittelwert der ganzen Nacht streut von Nacht zu Nacht am wenigsten: 10 bis 12 % gegenüber 13 bis 16 % am Morgen und 21 % am Abend (Mishica 2022).
-- Die Wiederholbarkeit ist hoch: Übereinstimmung zwischen Nächten 0,97 bis 0,98 für den Puls und 0,92 bis 0,97 für lnRMSSD (Nuuttila 2022).
-- Gleichwertig ist ein Abschnitt von 4 Stunden, der 30 Minuten nach dem Einschlafen beginnt (Nuuttila 2022). Er ist die Ausweichlösung, falls kurze oder zerstückelte Nächte den Mittelwert verzerren.
+- Miller 2022 prüfte das Mittel der ganzen Nacht aus Intervallen des WHOOP 3.0. Bei Dial 2025 war nur die Referenz, der Brustgurt, ein Mittel der ganzen Nacht, der Wert des WHOOP war zur letzten Tiefschlafphase gewichtet. Die eigene Rechnung auf Daten des WHOOP 4.0 ist ungeprüft.
+- Der Wert der ganzen Nacht streut von Nacht zu Nacht am wenigsten: 9 bis 12 % gegenüber 13 bis 16 % am Ende und 21 % am Anfang der Nacht. Eine Messung im Liegen nach dem Aufwachen streute 19 bis 23 % (Mishica 2022, Bettsensor, 11 jugendliche Sportler). Mishica bildet den Nachtwert als Mitte einer Ausgleichsgeraden durch 3-Minuten-Werte, nicht als Mittel aller Fenster.
+- Die Wiederholbarkeit ist hoch: Übereinstimmung zwischen zwei Nächten für die ganze Nacht 0,98 beim Puls und 0,97 bei lnRMSSD (Nuuttila 2022, 15 Freizeitläufer, EKG-Gerät). Ein Abschnitt von 4 Stunden und der Morgenwert waren fast gleich zuverlässig.
+- Ähnlich zuverlässig ist ein Abschnitt von 4 Stunden, der 30 Minuten nach dem Zubettgehen beginnt (Nuuttila 2022). Nach lockerem Training unterschied er sich nicht von der ganzen Nacht, nach harter Belastung reagierte er stärker. Austauschbar sind beide Werte also nicht. Dass er als Ausweichlösung dient, falls kurze oder zerstückelte Nächte den Mittelwert verzerren, ist eine eigene Festlegung. Bei Nächten unter 4,5 Stunden gibt es ihn nicht vollständig.
 
-**Warum nicht nur der Tiefschlaf:** WHOOP gewichtet nach eigenen Angaben die Tiefschlaf-Phasen stärker. Am Handgelenk wird der Tiefschlaf aber im Mittel 35 Minuten falsch verortet. Die Abweichung der HRV vom EKG in einzelnen Nächten wächst dadurch von unter 7 % auf bis zu 22 % (Bellenger 2021). Die App verwendet die Schlafphasen für die HRV nicht.
+**Warum nicht nur der Tiefschlaf:** WHOOP bildet Ruhepuls und HRV nach eigenen Angaben als Mittel über den Schlaf, gewichtet zur letzten Tiefschlafphase hin. Am Handgelenk wurde diese Phase aber im Mittel um 35 Minuten verschoben erkannt, mit Grenzen von ±183 Minuten. Die Übereinstimmungsgrenzen von lnRMSSD mit dem EKG wachsen dadurch von höchstens 6,6 % auf 22,3 %, für RMSSD in Millisekunden von etwa 25 % auf 110 % (Bellenger 2021). Die App verwendet die Schlafphasen für die HRV nicht.
 
 **Änderung gegenüber der ersten Fassung:** Der Ruhepuls war als niedrigster 5-Minuten-Wert der Nacht geplant. Die geprüften Verfahren nutzen den Mittelwert der Nacht.
 
 ### 6.2 Normalbereich der HRV (eingeschränkt)
 
-Verfahren nach Plews und Buchheit, wie es in den Studien zu HRV-gesteuertem Training verwendet wird:
+Verfahren angelehnt an Plews und Buchheit und an die Studien zu HRV-gesteuertem Training (Vesterinen 2016, Javaloyes 2019). Genau diese Kombination nutzt keine der geprüften Arbeiten:
 
 ```
 Wert          = Mittelwert von lnRMSSD über die letzten 7 Nächte
 Normalbereich = Mittelwert der letzten 28 Nächte ± 0,5 × Standardabweichung
 ```
 
-- Der 7-Tage-Mittelwert hängt deutlich besser mit der Leistungsfähigkeit zusammen als eine einzelne Messung. Er braucht mindestens 3 gültige Nächte pro Woche (Plews 2014).
-- Die Grenze von ± 0,5 Standardabweichungen geht auf Plews 2012 zurück. Vesterinen 2016 und Javaloyes 2019 haben sie in Trainingsstudien verwendet, Nuuttila 2022 mit Nachtwerten vom Handgelenk, also mit Daten wie denen der App.
-- Die Standardabweichung wird über die einzelnen Nächte gerechnet. Ob die Originalarbeit das genauso meint, ist am Volltext zu prüfen (Abschnitt 9).
-- Einordnung der Größe: Die kleinste bedeutsame Veränderung von lnRMSSD liegt bei etwa 3 %, der Messfehler einer einzelnen Messung bei etwa 12 % (Buchheit 2014).
+- Der 7-Tage-Mittelwert hing bei trainierten Triathleten stärker mit der Leistungsfähigkeit zusammen als ein einzelner Tag, der Zusammenhang blieb aber klein und unsicher (r etwa −0,25 statt −0,02). Ab 3 bis 4 Tagen gab es keinen weiteren Zugewinn (Plews 2014). Mindestens 3 gültige Nächte pro Woche gelten für Trainierte. Bei Freizeitsportlern, deren Werte stärker schwanken, nennen die Autoren etwa 5.
+- Die Grenze ist die kleinste lohnende Veränderung, ein bewusst enges Band. Plews 2012 rechnete sie als 0,5 × Variationskoeffizient der Tageswerte von lnRMSSD aus den ersten 2 Wochen. Um den Mittelwert gelegt ist das rechnerisch dasselbe wie ± 0,5 Standardabweichungen. Buchheit 2014, Mitautor von Plews 2012, schreibt Plews 2012 dagegen den Faktor 1 zu, die Herkunft ist also nicht ganz einheitlich.
+- Die Form Mittelwert ± 0,5 Standardabweichungen über 4 Wochen stammt aus Vesterinen 2016 und Javaloyes 2019. Vesterinen mittelte RMSSD ohne Logarithmus aus Morgenmessungen. Nuuttila 2022 nutzte Nachtwerte vom Handgelenk, aber aus einem 4-Stunden-Abschnitt und als 3-Tage-Wert.
+- Wie oft Werte außerhalb liegen: Beim Kontrollathleten von Plews 2012 lag etwa jedes dritte Wochenmittel außerhalb, je zur Hälfte darüber und darunter (eine Person, wenige Wochen). Einzelwerte lagen deutlich häufiger außerhalb.
+- Die Standardabweichung wird über die einzelnen Nächte gerechnet, wie bei Plews 2012 und in den Trainingsstudien mit 28 Tageswerten (Manresa-Rocamora 2021). Carrasco-Poyatos 2020 rechnet sie vermutlich über die 7-Tage-Mittel, das ergibt ein engeres Band.
+- **Bezug:** Die Trainingsstudien mit 7-Tage-Mittel nutzten einen festen Bezugszeitraum von 3 bis 4 Wochen, der beibehalten oder einmal erneuert wurde (Manresa-Rocamora 2021, Vesterinen 2016). Welche Variante besser ist, ist offen. Der gleitende Bezug der App schließt die 7 Nächte des aktuellen Werts ein, ein über Wochen sinkender Wert zieht den Bezug also um rund ein Viertel der Änderung mit. Nuuttila 2022 sah bei einem laufend erneuerten Bezug ein langsames Abwandern der Grenzen. Vesterinen 2016 fordert außerdem, den Bezug nicht unter starkem Stress oder Krankheit zu erheben. Im gleitenden Bezug der App landen solche Nächte zwangsläufig.
+- **Genauigkeit am WHOOP 4.0:** Je Nacht wich der auf die eigene Streuung bezogene Wert der WHOOP-App im Mittel um 0,32 Standardabweichungen vom Brustgurt ab (Dial 2025). Einzelne Nächte sind für ein Band von ± 0,5 Standardabweichungen also zu ungenau, deshalb wird das 7-Nächte-Mittel verglichen. Wie genau die eigene Rechnung ist, zeigt erst ein Vergleich mit einem Brustgurt.
+- Einordnung der Größe: Für Ruhe-HRV allgemein nennt Buchheit 2014 eine kleinste bedeutsame Zunahme von etwa 3 %, hochgerechnet aus Gruppenmitteln nach Aufbauphasen. Für Abnahmen ist sie nicht untersucht. Kurze Ruhemessungen schwanken von Tag zu Tag um etwa 12 %, das gilt nicht für den Wert der ganzen Nacht. Einen praktischen Nutzen sieht Buchheit für keine Schwelle belegt.
 
-**Nur als Verlauf, ohne Schwelle:** die Streuung von lnRMSSD innerhalb der Woche und das Verhältnis von lnRMSSD zum Schlagabstand. Buchheit 2014 empfiehlt beide zur Deutung, nennt aber keine Zahlen.
+**Nur als Verlauf, ohne Schwelle:** die Streuung von lnRMSSD innerhalb der Woche und das Verhältnis von lnRMSSD zum Schlagabstand. Buchheit 2014 nennt beide einen vielversprechenden, noch nicht ausreichend geprüften Ansatz, nennt keine Zahlen und hält die Streuung nur bei täglichen Messungen für sinnvoll.
 
-### 6.3 Auffälliger Ruhepuls (belegt)
+### 6.3 Auffälliger Ruhepuls (eingeschränkt)
 
-Regel aus dem Verfahren „NightSignal“ (Alavi 2022, 3.318 Personen):
+Regel aus dem Verfahren „NightSignal“ (Alavi 2022, 3.318 Personen mit Fitbit oder Apple Watch), soweit nicht anders gekennzeichnet nach Studie und veröffentlichtem Code:
 
-- **Baseline:** Median der Nachtmittelwerte aller bisherigen Nächte.
-- **Hinweis:** Nachtmittel mindestens 3 Schläge/min über der Baseline.
+- **Nachtmittel:** NightSignal bildet es aus Pulswerten ohne Schritte zwischen 0 und 7 Uhr. Die App nimmt den mittleren Puls im Schlaffenster (Abschnitt 6.1). Die Schwellen sind auf die Größe von NightSignal abgestimmt.
+- **Baseline:** Median der Nachtmittelwerte aller bisherigen Nächte. Eine einzelne fehlende Nacht wird mit dem Mittel aus Vor- und Folgenacht aufgefüllt.
+- Pulswerte, Nachtmittel und Median werden auf ganze Schläge/min abgeschnitten, bevor sie verglichen werden.
+- **Hinweis:** an zwei Nächten in Folge mindestens 3 Schläge/min über der Baseline, sofern nicht schon Auffällig.
 - **Auffällig:** an zwei Nächten in Folge mindestens 4 Schläge/min über der Baseline.
-- Ab 7 Nächten nutzbar.
+- Ab 7 Nächten nutzbar. Das ist eine eigene Festlegung, NightSignal selbst kennt keine Mindestzahl. Sie beruht darauf, dass die Baseline bei über 80 % der Personen nach 7 Nächten auf ± 2 Schläge/min stabil ist (Alavi 2022).
 
-Geprüft wurde die Regel an Covid-Infektionen: 80 % der Fälle erkannt, 88 % der unauffälligen Zeiten richtig belassen. Häufige Fehlalarme kamen von Alkohol, Belastung und hartem Training.
+Geprüft wurde nur die Stufe Auffällig, mit Fitbit und Apple Watch und nur an Covid-Infektionen: 80 % der Fälle erkannt, wenn die Warnung irgendwann in den 21 Tagen vor Symptombeginn kam, und 88 % der unauffälligen Zeiten richtig belassen. Für die Stufe Hinweis gibt es keine Kennzahlen. Als allgemeiner Hinweis auf Belastung ist die Regel ungeprüft. Häufige Fehlalarme kamen von Alkohol, Belastung und hartem Training.
 
 Zur Einordnung: Bei einem Fünftel der Menschen schwankt der Ruhepuls in mindestens einer Woche um 10 Schläge/min oder mehr (Quer 2020).
 
@@ -514,7 +520,8 @@ Die beiden Bausteine sind veröffentlicht, ihre Verknüpfung zu drei Stufen ist 
 | Über Normal | HRV über dem Normalbereich und Ruhepuls nicht erhöht |
 
 - Das brauchbarste Warnsignal ist ein über mehrere Nächte erhöhter Ruhepuls bei gesunkener HRV, zum Beispiel bei einem Infekt oder zu viel Training.
-- Eine ungewöhnlich hohe HRV ist nicht automatisch gut. Bei sehr niedrigem Puls sagt die HRV weniger aus (Buchheit 2014). Die Stufe wird nur als Abweichung gezeigt.
+- Eine ungewöhnlich hohe HRV ist nicht automatisch gut, sie kann auf übermäßige parasympathische Aktivität hinweisen (Buchheit 2014). Die Stufe wird nur als Abweichung gezeigt.
+- Bei niedrigem Puls, also einem Schlagabstand über 1000 ms, kann die HRV trotz hoher Vagusaktivität sinken (Sättigung). Sinkt die HRV zusammen mit dem Ruhepuls, deutet Buchheit 2014 das bei guter Anpassung nicht als Warnzeichen. Die Stufe „Unter Normal“ berücksichtigt das bisher nicht.
 - Zur Stufe zeigt die App immer die beiden Werte, aus denen sie entsteht.
 
 ### 6.5 Was die Nachtwerte außer Erholung verändert (belegt)
@@ -522,18 +529,18 @@ Die beiden Bausteine sind veröffentlicht, ihre Verknüpfung zu drei Stufen ist 
 | Einfluss | Wirkung | Quelle |
 |---|---|---|
 | Alkohol | in den ersten 3 Stunden Schlaf Puls +1,4 / +4,0 / +8,7 Schläge/min und RMSSD −2,0 / −5,7 / −12,9 ms bei wenig / mittel / viel Alkohol | Pietilä 2018, 4.098 Personen |
-| Spätes hartes Training | endet es 2 Stunden vor dem Einschlafen: Ruhepuls +3,9 Schläge/min, HRV −14 %. Endet es mindestens 4 Stunden vorher: kein Effekt | Leota 2025, 14.689 WHOOP-Nutzer |
+| Spätes hartes Training | maximales statt leichtes Training, das 2 Stunden vor der gewohnten Einschlafzeit endet: Ruhepuls +3,9 Schläge/min, HRV −14 %. Endet es 4 Stunden vorher, sind es noch etwa +2,9 Schläge/min. Ab 4 Stunden Abstand fand sich nur auf den Schlaf selbst kein Effekt | Leota 2025, 14.689 WHOOP-Nutzer, Nachtwerte der WHOOP-App |
 | Spätes Zubettgehen | 30 Minuten später als üblich: Ruhepuls +0,2 Schläge/min | Faust 2020 |
-| Zyklus | RMSSD in der zweiten Zyklushälfte etwa 3 % niedriger | de Jager 2026, Übersicht über 10 Studien |
+| Zyklus | RMSSD in der zweiten Zyklushälfte niedriger, in 8 von 10 Studien, je nach Studie um 3 bis 9 % | de Jager 2026, Übersicht über 10 Studien |
 | Infekt | Ruhepuls steigt, oft vor den ersten Symptomen | Alavi 2022, Mishra 2020 |
 
 Die App zeigt diese Liste als mögliche Ursachen, wenn die Stufe „Unter Normal“ erscheint.
 
 ### 6.6 Warum kein Prozentwert
 
-- WHOOP berechnet Recovery aus HRV, Ruhepuls und Schlafleistung. Die Gewichte sind nicht veröffentlicht, eine unabhängige Prüfung wurde nicht gefunden.
+- WHOOP nennt als Eingänge für Recovery Ruhepuls, HRV, Atemfrequenz, Schlafdauer und -qualität, Hauttemperatur und Blutsauerstoff. Die Gewichte sind nicht veröffentlicht, eine unabhängige Prüfung wurde nicht gefunden.
 - Eine Übersicht über 14 zusammengesetzte Scores von 10 Herstellern stellt fest, dass kein Hersteller seine Formel offenlegt und kaum einer Belege vorlegt (Doherty 2025). Einen veröffentlichten, geprüften Erholungs-Score gibt es nicht.
-- Training nach der HRV zu steuern verbessert die Leistung im Mittel nicht nachweisbar: Zwei Metaanalysen finden Effekte von 0,08 und 0,20, beide nicht signifikant (Düking 2021, Manresa-Rocamora 2021). Nachweisbar sind kleine Vorteile bei Werten unterhalb der Höchstleistung (0,30) und bei der HRV selbst (0,50).
+- Training nach der HRV zu steuern verbessert die Leistung im Mittel nicht nachweisbar: Zwei Metaanalysen finden Effekte von 0,08 und 0,20, beide nicht signifikant (Düking 2021, Manresa-Rocamora 2021). Nachweisbar sind Vorteile bei Werten unterhalb der Höchstleistung (0,30, laut Autoren mittelgroß) und bei der HRV selbst (0,50).
 
 ## 7. Aktivierung in Ruhe (statt „Stress“)
 
