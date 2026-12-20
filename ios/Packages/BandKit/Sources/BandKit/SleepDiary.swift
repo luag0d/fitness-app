@@ -23,7 +23,7 @@ public struct SleepDiaryEntry: Equatable, Sendable {
 /// boundary: broken lines are reported with their number and skipped.
 ///
 /// Format: one line per night, fields separated by `;`, lines starting with `#` are comments,
-/// an optional header line has no digit in its first field.
+/// an optional header line has letters and no digit in its first field.
 /// 1. date of the morning `YYYY-MM-DD`
 /// 2. fell asleep `HH:MM`: from 12:00 on the evening before, otherwise on the morning
 /// 3. woke up `HH:MM` on the morning
@@ -51,7 +51,7 @@ public enum SleepDiary {
                 .map { $0.trimmingCharacters(in: .whitespaces) }
             while fields.count > 3, fields.last?.isEmpty == true { fields.removeLast() }
             defer { firstLine = false }
-            if firstLine, !fields[0].contains(where: \.isNumber) { continue }
+            if firstLine, fields[0].contains(where: \.isLetter), !fields[0].contains(where: \.isNumber) { continue }
             do {
                 let entry = try entry(fields, line: index + 1, calendar: calendar)
                 if let earlier = entries.first(where: { $0.morning == entry.morning }) {

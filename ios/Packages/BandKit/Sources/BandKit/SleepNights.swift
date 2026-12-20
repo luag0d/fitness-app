@@ -23,8 +23,8 @@ public enum SleepNights {
 
 /// Seconds of position and heart rate collected from historical records, as the store derives
 /// them (`SQLiteStore.deriveMotion` and `deriveHeartRates`): only records of the confirmed
-/// format version, heart rate only above 0, and of a second read twice the value read last
-/// counts.
+/// format version, heart rate only above 0, positions rounded as in the store, and of a second
+/// read twice the value read last counts.
 public struct RecordSeconds: Sendable {
     /// Records of another format version, skipped.
     public private(set) var otherVersions = 0
@@ -38,7 +38,7 @@ public struct RecordSeconds: Sendable {
             otherVersions += 1
             return
         }
-        if let motion = record.motion { motionRead.append(motion) }
+        if let motion = record.motion { motionRead.append(motion.stored) }
         if record.heartRate > 0 { heartRead.append(HeartSample(unix: record.unix, heartRate: record.heartRate)) }
     }
 

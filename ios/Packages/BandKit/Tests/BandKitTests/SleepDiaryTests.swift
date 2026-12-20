@@ -76,6 +76,15 @@ struct SleepDiaryTests {
         #expect(problems[9].message == "Datum steht schon in Zeile 10")
     }
 
+    @Test("Eine erste Zeile ohne Buchstaben im ersten Feld ist keine Kopfzeile, sondern ein Fehler")
+    func brokenFirstLine() {
+        for first in [";23:30;06:50", ";;;", "-"] {
+            let (entries, problems) = parse(first + "\n2026-12-17;23:00;07:00")
+            #expect(entries.map(\.line) == [2])
+            #expect(problems.map(\.line) == [1])
+        }
+    }
+
     @Test("Abweichung erkannt minus notiert, mit Vorzeichen; Mittel absolut und mit Vorzeichen")
     func deviations() throws {
         let entry = try #require(parse("2026-12-10;23:15;06:50").entries.first)

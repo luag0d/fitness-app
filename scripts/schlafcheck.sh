@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Schlaf-Check (docs/etappe-2-tragezeit-und-schlaf.md, Teil C): rechnet den Schlaf aus einem
 # Export der App mit denselben Funktionen wie die App und vergleicht ihn mit eigenen Notizen.
-# Gibt nur Zusammenfassungen aus. Läuft im selben Docker-Image wie swift-test.sh, ohne Netz.
+# Gibt keine Rohwerte aus, aber Uhrzeiten einzelner Nächte: Auch die Ausgabe gehört nicht ins
+# Repo. Läuft im selben Docker-Image wie swift-test.sh, ohne Netz.
 # Export und Notizen werden nur lesend eingebunden und gehören nicht ins Repo.
 #
 # Aufruf: scripts/schlafcheck.sh <pfad/zum/export.ndjson.gz> [pfad/zu/notizen.csv]

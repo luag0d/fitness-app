@@ -57,7 +57,7 @@ struct SleepNightsTests {
         return try #require(HistoricalRecord(frame))
     }
 
-    @Test("Sekunden zusammentragen: zuletzt gelesener Wert gilt, nur Version 24, Puls 0 ohne Puls")
+    @Test("Sekunden zusammentragen: zuletzt gelesener Wert gilt, nur Version 24, Puls 0 ohne Puls, Lage gerundet wie im Speicher")
     func recordSeconds() throws {
         var seconds = RecordSeconds()
         for record in [
@@ -68,12 +68,14 @@ struct SleepNightsTests {
             try Self.record(14, heartRate: 61, z: 1),
             try Self.record(14, heartRate: 0, z: 0.25),
             try Self.record(10, heartRate: 59, z: 1),
+            try Self.record(15, heartRate: 0, z: 0.123456),
         ] {
             seconds.add(record)
         }
         #expect(seconds.motionSamples() == [
             MotionSample(unix: 10, x: 0, y: 0, z: 1), MotionSample(unix: 11, x: 0, y: 0, z: 0.75),
             MotionSample(unix: 12, x: 0, y: 0, z: 0.5), MotionSample(unix: 14, x: 0, y: 0, z: 0.25),
+            MotionSample(unix: 15, x: 0, y: 0, z: 0.1235),
         ])
         // Heart rate 0 is no value, so it does not replace the 61 read before, as in the store.
         #expect(seconds.heartSamples() == [

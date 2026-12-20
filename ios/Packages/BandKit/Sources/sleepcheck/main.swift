@@ -1,7 +1,8 @@
 // Sleep check of own nights (docs/etappe-2-tragezeit-und-schlaf.md, part C): computes sleep
 // from an export of the app with the same functions as the app and compares it with own
-// notes. Prints summaries only, no single measured values. Run through scripts/schlafcheck.sh;
-// export and notes lie outside the repo.
+// notes. Prints no raw values, but times of single nights: the output is health data and does
+// not belong in the repo either. Run through scripts/schlafcheck.sh; export and notes lie
+// outside the repo.
 
 import BandKit
 import Foundation
@@ -118,6 +119,9 @@ print("# Schlaf-Check")
 print("Zeitzone: \(calendar.timeZone.identifier). Eigene Näherungen, keine medizinischen Messwerte.")
 print("Pakete: \(stats.notifications), Frames: \(stats.frames.frames), CRC-Fehler: \(stats.frames.crcErrors)")
 print("Sekunden mit Lage: \(motion.count), mit Puls: \(heart.count), Datensätze anderer Version: \(seconds.otherVersions)")
+// A worn sensor always measures about 1 g; much less hints at zeros from the band (offene-funde.md).
+let weak = motion.filter { ($0.x * $0.x + $0.y * $0.y + $0.z * $0.z).squareRoot() < 0.5 }.count
+print("Sekunden mit Betrag der Lage unter 0.5 g: \(weak)")
 if arguments.count == 3 {
     print("Notizen: \(diary.count) Nächte, übersprungene Zeilen: \(diaryProblems.count)")
     for problem in diaryProblems { print("  Zeile \(problem.line): \(problem.message)") }
@@ -226,8 +230,10 @@ print("Nächte mit Fenster aus der Lage: \(found.count) von \(nights.count)")
 let below = found.filter { $0.threshold.raw < $0.threshold.bounded }.count
 let above = found.filter { $0.threshold.raw > $0.threshold.bounded }.count
 print("Schwelle roh unter 0.13°: \(below) Nächte, über 0.50°: \(above) Nächte")
-if let spread = SleepRegularity.onsetSpreadMinutes(onsets: found.map(\.window.start), calendar: calendar) {
-    print("Streuung der Einschlafzeit: \(Int(spread.rounded())) min (Standardabweichung über \(found.count) Nächte)")
+// Like the app over the last 7 nights (4.6): over more nights the deviation comes out larger.
+let recent = found.suffix(7)
+if let spread = SleepRegularity.onsetSpreadMinutes(onsets: recent.map(\.window.start), calendar: calendar) {
+    print("Streuung der Einschlafzeit: \(Int(spread.rounded())) min (Standardabweichung über die letzten \(recent.count) Nächte)")
 } else {
     print("Streuung der Einschlafzeit: zu wenige Nächte (mindestens \(SleepRegularity.minimumNights))")
 }

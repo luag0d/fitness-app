@@ -245,7 +245,7 @@ public actor SQLiteStore: RawStore {
     private static let motionResumeKey = "motion_seconds.resume"
     /// Positions are stored as integers in 1/10,000 g: half the space of REAL, and a step of
     /// 0.0001 g is far finer than the sensor resolves.
-    private static let motionScale = 10_000.0
+    private static let motionScale = MotionSample.storedScale
 
     /// Derives the position per second like `deriveHeartRates`, with its own point to
     /// continue from. Every record of the confirmed version with a valid position counts,
