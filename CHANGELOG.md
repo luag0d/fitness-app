@@ -30,6 +30,13 @@ Erstes Release. Grundlage aufgeräumt und neue Oberfläche „Höhenluft“ (Eta
 - Uhrzeiten zweistellig, Wochentage mittig unter den Punkten, Stundenachse zur vollen Stunde.
 - `CLAUDE.md` nach neuer Vorlage gegliedert. `AGENTS.md` verweist nur noch auf `CLAUDE.md`.
 
+### Sicherheit
+
+- Security-Check über den ganzen Stand. Kein Fund mit hoher Schwere. Funde, die die App ändern, stehen in [docs/offene-funde.md](docs/offene-funde.md) und folgen nach dem Release.
+- Build: Actions auf Commit-SHAs gepinnt, der Token bleibt nicht im Checkout.
+- `.gitignore` schließt Exporte, Datenbanken, Notizen und `.env` aus.
+- Seriennummer des Armbands und Uhrzeiten einzelner Tage aus der Doku entfernt, auch aus der Git-Historie.
+
 ### Entfernt
 
 - Die Web-App mit Tests und dem Workflow für GitHub Pages. Ihr Code liegt in der Git-Historie. Die zuletzt veröffentlichte Seite bleibt online, bis sie in den Einstellungen des Repos abgeschaltet wird.
