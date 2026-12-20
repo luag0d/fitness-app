@@ -64,17 +64,9 @@ Vorschlag: Die Streuung im eigenen Verlauf zeigen und die Stufen höchstens mit 
 
 **Gefunden:** 20.12.2026 beim Gegencheck der Berechnungsgrundlagen.
 
-Der Richtwert von 85 % der National Sleep Foundation bezieht sich auf die Zeit im Bett (4.4). Die App rechnet im Schlaffenster, und beim WHOOP 4.0 lag die Effizienz im Mittel zusätzlich 4,1 Prozentpunkte zu hoch (Schyvens 2025). Ihr Wert liegt also eher über dem, was die Schwelle meint. Die Oberfläche zeigt „gut ab 85 %“ (`SleepView.swift:33`).
+Der Richtwert von 85 % der National Sleep Foundation bezieht sich auf die Zeit im Bett (4.4). Die App rechnet im Schlaffenster, und beim WHOOP 4.0 lag die Effizienz im Mittel zusätzlich 4,1 Prozentpunkte zu hoch (Schyvens 2025). Ihr Wert liegt also eher über dem, was die Schwelle meint. Seit 0.7.0 zeigt die Oberfläche keine Schwelle mehr.
 
-Vorschlag: Im UI „Richtwert 85 % (bezogen auf Bettzeit)“ schreiben oder eine höhere Schwelle für die App als eigene Festlegung begründen.
-
-## Oberfläche nennt das Schlaffenster „im Bett“
-
-**Gefunden:** 20.12.2026 beim Gegencheck der Berechnungsgrundlagen.
-
-Die Oberfläche und oberflaeche.md nennen das Schlaffenster „im Bett“ bzw. „Bettzeit“ (`SleepView.swift:22`, `SampleData.swift:42`, oberflaeche.md:89). Die App weiß aber nicht, wann man im Bett liegt, und rechnet ausdrücklich im Schlaffenster.
-
-Vorschlag: Im UI „Schlaffenster“ schreiben, etwa „Schlaffenster 7 h 58 min · 23:41 bis 07:39“, und „Bettzeit“ in oberflaeche.md ersetzen. `bedtime` und `inBed` gegebenenfalls umbenennen.
+Vorschlag: Bevor die echte Auswertung die Effizienz einordnet, entscheiden: den Richtwert 85 % mit dem Bezug auf die Bettzeit nennen oder eine höhere Schwelle für die App als eigene Festlegung begründen.
 
 ## RR-Intervalle entfernen oder korrigieren
 
@@ -164,13 +156,13 @@ Keytel 2005 wurde bei gleichmäßiger Belastung von 57 bis 90 % des Maximalpulse
 
 Vorschlag: Vor der Umsetzung am Volltext klären, ob der Wert brutto ist. Über 90 % des Maximalpulses begrenzen oder kennzeichnen. Außerhalb von 18 bis 45 Jahren einen Hinweis zeigen.
 
-## Ruheumsatz in den Einstellungen
+## Name des Ruheumsatzes in BandKit
 
 **Gefunden:** 20.12.2026 beim Gegencheck der Berechnungsgrundlagen.
 
-Mifflin 1990 schätzt den Ruheumsatz, nicht den Grundumsatz im strengen Sinn (8.2). Die Einstellungen nennen den Wert „Grundumsatz“ und zeigen ihn auf 1 kcal genau (`SettingsView.swift:97-98`), 8.2 sieht für Kalorien nur gerundete Werte vor.
+Mifflin 1990 schätzt den Ruheumsatz, nicht den Grundumsatz im strengen Sinn (8.2). Seit 0.7.0 heißt der Wert in den Einstellungen „Ruheumsatz (nach Mifflin)“ und ist auf 10 kcal gerundet. In BandKit heißt die Funktion noch `basalMetabolicRate` (`Profile.swift`), ihr Kommentar spricht vom Grundumsatz.
 
-Vorschlag: „Ruheumsatz (nach Mifflin)“ schreiben und auf 10 kcal runden oder „etwa“ voranstellen. oberflaeche.md nachziehen.
+Vorschlag: In `restingEnergyExpenditure` umbenennen, spätestens wenn Etappe 4 die Kalorien baut.
 
 ## Angenommene Werte im Profil
 
@@ -196,14 +188,6 @@ Vorschlag: Die Untergrenze auf 18 anheben oder außerhalb der Bereiche „außer
 
 Vorschlag: Vor Etappe 4 in 5.3 festlegen, ob der Anteil auf 0 bis 1 begrenzt wird. Tests für Anteile unter 0 und über 1. In `reserveThreshold` dieselbe Prüfung wie in `reserveFraction`.
 
-## Balken der Belastung gegen 100
-
-**Gefunden:** 20.12.2026 beim Gegencheck der Berechnungsgrundlagen.
-
-Die Kachel Belastung zeigt einen Fortschrittsbalken gegen den festen Wert 100 (`TodayView.swift:47`). Das wirkt wie ein Zielwert, laut 5.3 gibt es aber keinen und die Belastung wird nur mit dem eigenen Schnitt verglichen. Heute sind das Beispieldaten.
-
-Vorschlag: Den Balken relativ zum eigenen Schnitt zeichnen, mit einer Markierung beim Schnitt, oder weglassen.
-
 ## Feld-Check summiert ungültige RR-Intervalle
 
 **Gefunden:** 20.12.2026 beim Gegencheck der Berechnungsgrundlagen.
@@ -219,3 +203,27 @@ Vorschlag: Nur gültige Intervalle summieren oder in feldcheck.md vermerken, das
 feldcheck.md:61 und protokoll.md:105 schreiben „etwa alle 20 Minuten … rund eine Minute“. Eine Minute je 20 Minuten ergäbe etwa 4,8 % Datensätze der Version 25, gemessen sind 3,1 %. Das sind rund 40 Sekunden je 20 Minuten.
 
 Vorschlag: Am Export prüfen und angleichen, etwa „etwa alle 20 Minuten für rund 40 Sekunden“.
+
+## Ruhepuls mit Normalbereich
+
+**Gefunden:** 20.12.2026 beim Abgleich von Code und Vorlage mit den berichtigten Berechnungsgrundlagen.
+
+Das Blatt Erholung zeigt den Ruhepuls vor einem Normalbereich von 51 bis 56 Schlägen/min (`SampleData.restingRange`). Abschnitt 6.3 kennt für den Ruhepuls keinen Bereich, nur die Baseline und die Schwellen von 3 und 4 Schlägen/min über ihr an zwei Nächten in Folge. Heute sind das Beispielwerte.
+
+Vorschlag: Mit der echten Auswertung die Baseline und den Abstand zu ihr zeigen statt eines Bereichs, oder einen Bereich in 6.3 als eigene Festlegung begründen.
+
+## HRV als Nachtwert oder 7-Nächte-Mittel
+
+**Gefunden:** 20.12.2026 beim Abgleich von Code und Vorlage mit den berichtigten Berechnungsgrundlagen.
+
+Übersicht, Tag, Nacht und Analyse zeigen bei der HRV den Wert der letzten Nacht, Analyse auch vor dem Normalbereich. Abschnitt 6.2 vergleicht aber das 7-Nächte-Mittel mit dem Normalbereich, ein einzelner Nachtwert schwankt dafür zu stark. Heute sind das Beispielwerte.
+
+Vorschlag: Mit der echten Auswertung das 7-Nächte-Mittel gegen den Normalbereich zeigen und den Nachtwert nur als Einzelwert ohne Einordnung.
+
+## Richtwert für das Alter beim Schlafziel
+
+**Gefunden:** 20.12.2026 beim Abgleich von Code und Vorlage mit den berichtigten Berechnungsgrundlagen.
+
+Abschnitt 4.5 sagt, die App zeige neben dem Schlafziel den Richtwert für das Alter (7 bis 9 Stunden von 18 bis 64 Jahren, 7 bis 8 ab 65). Abschnitt 8.5 sagt, Schlaf nutze die Profilangaben nicht, und keine Seite zeigt einen solchen Richtwert. Die Doku widerspricht sich hier selbst.
+
+Vorschlag: Erst entscheiden, ob der Richtwert erscheinen soll. Dann 4.5 oder 8.5 angleichen und den Richtwert gegebenenfalls beim Schlafziel zeigen.
