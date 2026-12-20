@@ -16,6 +16,10 @@ private func sample(_ index: Int, block: Int? = 1) -> RawNotification {
     )
 }
 
+private func fileSize(_ path: String) throws -> Int {
+    (try FileManager.default.attributesOfItem(atPath: path)[.size] as? NSNumber)?.intValue ?? 0
+}
+
 @Suite("SQLite-Speicher")
 struct SQLiteStoreTests {
     @Test("Gespeicherte Pakete kommen unverändert und in Reihenfolge zurück")
@@ -48,6 +52,20 @@ struct SQLiteStoreTests {
         }
         let reopened = try SQLiteStore(path: path)
         #expect(try await reopened.notificationCount() == 2)
+    }
+
+    @Test("Die Größe der Datenbank wächst mit den Paketen und zählt Seiten im WAL mit")
+    func databaseBytes() async throws {
+        let path = temporaryDatabase()
+        let store = try SQLiteStore(path: path)
+        let empty = try await store.databaseBytes()
+        #expect(empty > 0)
+        try await store.append((0..<2_000).map { sample($0) })
+        let filled = try await store.databaseBytes()
+        #expect(filled > empty)
+        // Far below the auto-checkpoint of 1000 WAL pages: the new pages are only in the
+        // WAL, so the main file is still smaller, but page_count counts them anyway.
+        #expect(try fileSize(path) < filled)
     }
 
     @Test("Sitzungsberichte werden ersetzt statt verdoppelt")
