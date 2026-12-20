@@ -2,19 +2,6 @@
 
 Funde aus Reviews und Prüfungen, die nicht sofort behoben wurden. Ist ein Fund behoben, wird er hier gestrichen. Die Behebung steht dann in der Commit-Message.
 
-## Security-Check vor 0.7.0: App
-
-**Gefunden:** 20.12.2026 im Security-Check vor dem ersten Release. Keiner der Funde ist hoch. Alle ändern die App und kommen deshalb erst nach dem Release, damit 0.7.0 genau der auf dem iPhone geprüfte Build bleibt.
-
-
-## Security-Check vor 0.7.0: Werkzeuge
-
-**Gefunden:** 20.12.2026 im Security-Check vor dem ersten Release.
-
-`scripts/swift.Dockerfile` bindet das Swift-Image per Tag ein, nicht per Digest, und `libsqlite3-dev` ohne feste Version. Der Container läuft ohne Netz, hat aber das Repo beschreibbar eingebunden. Den Digest konnte ich ohne Anmeldedaten für Docker nicht abfragen.
-
-Vorschlag: `FROM swift:6.3.3-noble@sha256:…` mit dem Digest, den `docker buildx imagetools inspect swift:6.3.3-noble` zeigt.
-
 ## Grenze für Pakete außerhalb eines Downloads prüfen
 
 **Gefunden:** 21.12.2026 bei der Behebung der Funde aus dem Security-Check.
