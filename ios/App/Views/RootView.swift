@@ -94,7 +94,12 @@ struct RootView: View {
         case .band:
             BandView(model: model, profileStore: profileStore, onClose: { activeSheet = nil })
         case .profile:
-            SettingsView(store: profileStore, onDone: { activeSheet = nil })
+            // The stack only carries the keyboard toolbar of the number fields; the sheet has
+            // its own header, so the bar stays hidden.
+            NavigationStack {
+                SettingsView(store: profileStore, onDone: { activeSheet = nil })
+                    .toolbar(.hidden, for: .navigationBar)
+            }
         case .recovery:
             RecoverySheet(navigator: navigator, onClose: { activeSheet = nil })
         case .strain:
