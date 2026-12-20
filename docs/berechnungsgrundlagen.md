@@ -91,7 +91,7 @@ Fehlende, doppelte oder falsch erkannte Schläge verfälschen die HRV stark. In 
   - Die Autoren sind Gründer von Kubios.
 - **Umgang mit auffälligen Intervallen:** Sie werden entfernt. Über die entstandene Lücke hinweg wird keine Differenz gebildet. Eigene Festlegung, abweichend vom Verfahren: Lipponen & Tarvainen korrigieren auffällige Schläge je nach Art. Die RMSSD der App ist deshalb nicht direkt mit Werten vergleichbar, die Kubios korrigiert hat, etwa der Referenz in Dial 2025.
   - Peltola 2012 gibt wieder, dass Löschen für die RMSSD nicht empfohlen wird. Gemeint ist dort Löschen mit Aneinanderschieben der Intervalle.
-  - Das Belassen der Lücke schnitt für die RMSSD in einer Simulation an EKG-Daten am besten unter den geprüften Verfahren ab (Morelli 2019, 30 bis 70 % fehlende Werte, Autoren mit Firmeninteressen). Leitlinien bevorzugen für die HRV allgemein Interpolation.
+  - Das Belassen der Lücke schnitt für die RMSSD in einer Simulation an EKG-Daten am besten unter den geprüften Verfahren ab (Morelli 2019, 30 bis 70 % fehlende Werte, Autoren mit Firmeninteressen). Leitlinien bevorzugen für die HRV allgemein Interpolation (Quigley 2024, Carter 2026).
 - **Fenster verwerfen:** Ein 5-Minuten-Fenster wird nicht ausgewertet, wenn mehr als 5 % der Schläge auffällig sind. Eigene Festlegung. Die Zahl ist aus Dial 2025 übernommen, dort galt sie aber je Nacht und für den Brustgurt (von Kubios korrigierte Schläge). Munoz 2015 verwarf Aufzeichnungen ab mehr als 5 % interpolierten Intervallen. Einen festen Standard gibt es nicht. Üblich ist laut Peltola 2012, mindestens 80 % normale Intervalle zu verlangen. In einzelnen Studien wurden 1 bis 30 % der Intervalle bearbeitet. Bei kurzen Reihen können schon weniger als 5 % bearbeitete Intervalle die RMSSD verändern.
 
 **Vorbehalt:** Die Veröffentlichung von Lipponen & Tarvainen ist nicht frei zugänglich. Die Zahlen 5,2, 91 und 11 stammen aus frei verfügbaren Beschreibungen des Verfahrens und sind vor der Umsetzung am Originaltext zu prüfen. Dasselbe gilt für Einzelheiten, die nur die Code-Umsetzungen zeigen: Negative Abweichungen vom Median werden vor der Normierung verdoppelt, und die Zuordnung zu den Arten nutzt feste Grenzen (0,13 und 0,17 sowie 3 für die normierte Medianabweichung). Das Handbuch von Kubios beschreibt die Prüfung auf fehlende und zusätzliche Schläge abweichend mit der doppelten Schwelle. Umgesetzt wird das Verfahren eigenständig.
@@ -367,14 +367,14 @@ Der Anteil an der Herzfrequenzreserve entspricht im Mittel annähernd dem Anteil
 - **Eigene Höchstwerte ersetzen die Formel, wenn sie höher liegen.** Bei Ausbelastung im Feldtest und im Wettkampf unterscheiden sich die Höchstwerte im Mittel nicht von Laborwerten (Boudet 2002, 16 ausdauertrainierte Männer mit Brustgurt). Über Höchstwerte aus dem Alltag ohne Ausbelastung und vom Handgelenk sagt die Arbeit nichts. Bei derselben Person schwanken die Höchstwerte um etwa 6 Schläge/min. Der Median mehrerer Höchstwerte ist stabiler als ein einzelner.
 - **Regel in der App (eigene Festlegung):** Es gilt der höhere Wert aus Formel und eigenem Höchstwert. Ein eigener Höchstwert zählt nur als Minutenmedian und erst, wenn er mehrfach erreicht wurde. Einzelne Sekundenspitzen zählen nie, weil die Messung am Handgelenk Ausreißer erzeugt.
 - **Grenzen dieser Regel:** Ein veröffentlichtes Verfahren, den Maximalpuls aus Alltagsdaten eines Armbands zu schätzen, wurde nicht gefunden. Empfohlen ist ein Belastungstest mit EKG oder geprüftem Brustgurt, sonst eine Formel (Schumann 2025).
-  - Die Filter fangen einzelne Spitzen ab, aber keine Fehler, die über Minuten anhalten und sich bei gleicher Bewegung wiederholen. Bei Burpees lag der Puls des WHOOP 4.0 am Handgelenk im Mittel 11 Schläge/min zu hoch, einzelne Werte bis 54 Schläge/min (Moghaddam 2025). Weil die Regel den höheren Wert nimmt, wirken nur Fehler nach oben, und zwar dauerhaft.
+  - Die Filter fangen einzelne Spitzen ab, aber keine Fehler, die über Minuten anhalten und sich bei gleicher Bewegung wiederholen. Bei Burpees lag der Puls des WHOOP 4.0 am Handgelenk im Mittel 11 Schläge/min zu hoch, die obere 95-%-Grenze der Übereinstimmung lag bei +54 Schläge/min (Moghaddam 2025). Weil die Regel den höheren Wert nimmt, wirken nur Fehler nach oben, und zwar dauerhaft.
   - Liegt der echte Maximalpuls unter der Formel, und das betrifft bei einer Streuung von etwa 10 Schlägen/min ungefähr jeden Zweiten, beginnt die moderate Zone zu spät: je Schlag zu viel um 0,4 Schläge. Beheben lässt sich das nur mit einem gemessenen Wert, der von Hand eingetragen wird (Abschnitt 8.5).
 
 **Ruhepuls:**
 
 - Welcher Ruhepuls in die Formel gehört, ist nicht einheitlich festgelegt. Die Belege zur Messung des Ruhepulses nennt die Übersicht INTERLIVE unzureichend (Schumann 2025). Liegend und sitzend gemessene Werte führen zu spürbar verschiedenen Zonen (Peters 2021).
 - Der Puls im Schlaf liegt unter dem Ruhepuls im Wachen, je nach Studie und Messweise um etwa 4 bis über 20 Schläge/min (Speed 2023, Matsuura 2019). Jeder Schlag weniger senkt die Grenze zur moderaten Zone um 0,6 Schläge. Liegt der Schlafwert 8 Schläge/min tiefer, beginnt die moderate Zone etwa 5 Schläge/min früher.
-- Welcher Wert der richtige Bezug ist, ist strittig. In einer kleinen Prüfung gegen die Sauerstoffreserve passte die Reserve mit dem Puls im Schlaf am besten (Matsuura 2019, 12 Personen). INTERLIVE empfiehlt den Puls der Nacht, als niedrigstes gleitendes 2-Stunden-Mittel im Schlaf, und den Ruhepuls im Wachen nur, wenn keine Nachtdaten vorliegen (Schumann 2025). Die Prüfung von Warner 2025 lief dagegen mit dem Ruhepuls der Uhr, nicht mit einem Nachtwert, und traf die Schwelle.
+- Welcher Wert der richtige Bezug ist, ist strittig. In einer kleinen Prüfung gegen die Sauerstoffreserve passte die Reserve mit dem Puls im Schlaf am besten (Matsuura 2019, 12 Personen). INTERLIVE empfiehlt den Puls der Nacht, als niedrigstes gleitendes 2-Stunden-Mittel im Schlaf, und den Ruhepuls im Wachen nur, wenn keine Nachtdaten vorliegen (Schumann 2025). Die Prüfung von Warner 2025 lief dagegen mit dem Ruhepuls der Uhr, nicht mit einem Nachtwert. Die Schwelle lag dort am oberen Rand des Zielbereichs (Abschnitt 5.2).
 - **Eigene Festlegung:** Für die Zonen gilt der Ruhepuls im Wachen, berechnet als Median der bewegungslosen Wachfenster der letzten 28 Tage (Abschnitt 7.3). Bis genug Tage vorliegen, gilt der Ruhepuls der Nacht, mit Hinweis. INTERLIVE verlangt für Vergleiche über die Zeit durchgehend dasselbe Verfahren. Der Wechsel vom Nacht- zum Wachwert verschiebt die Zonengrenzen und damit Minuten und TRIMP.
 
 ### 5.2 Bewegung pro Woche (Richtwert belegt, Zählung eingeschränkt)
@@ -467,7 +467,7 @@ WHOOP beschreibt Strain als Zahl von 0 bis 21, angelehnt an die Borg-Skala und n
 **Warum die ganze Nacht:**
 
 - Miller 2022 prüfte das Mittel der ganzen Nacht aus Intervallen des WHOOP 3.0. Bei Dial 2025 war nur die Referenz, der Brustgurt, ein Mittel der ganzen Nacht, der Wert des WHOOP war zur letzten Tiefschlafphase gewichtet. Die eigene Rechnung auf Daten des WHOOP 4.0 ist ungeprüft.
-- Der Wert der ganzen Nacht streut von Nacht zu Nacht am wenigsten: 9 bis 12 % gegenüber 13 bis 16 % am Ende und 21 % am Anfang der Nacht. Eine Messung im Liegen nach dem Aufwachen streute 19 bis 23 % (Mishica 2022, Bettsensor, 11 jugendliche Sportler). Mishica bildet den Nachtwert als Mitte einer Ausgleichsgeraden durch 3-Minuten-Werte, nicht als Mittel aller Fenster.
+- Der Wert der ganzen Nacht streut von Nacht zu Nacht am wenigsten: 9 bis 12 % gegenüber 13 bis 16 % am Ende und 21 % am Anfang der Nacht. Eine Messung im Liegen nach dem Aufwachen streute 19 bis 23 % (Mishica 2022, 11 jugendliche Sportler, nachts mit Bettsensor, morgens mit Pulsmesser von Polar). Mishica bildet den Nachtwert als Mitte einer Ausgleichsgeraden durch 3-Minuten-Werte, nicht als Mittel aller Fenster.
 - Die Wiederholbarkeit ist hoch: Übereinstimmung zwischen zwei Nächten für die ganze Nacht 0,98 beim Puls und 0,97 bei lnRMSSD (Nuuttila 2022, 15 Freizeitläufer, EKG-Gerät). Über alle drei geprüften Abschnitte, also ganze Nacht, 4 Stunden und Morgenwert, lag die Übereinstimmung bei 0,97 bis 0,98 für den Puls und 0,92 bis 0,97 für lnRMSSD.
 - Ähnlich zuverlässig ist ein Abschnitt von 4 Stunden, der 30 Minuten nach dem Zubettgehen beginnt (Nuuttila 2022). Nach lockerem Training unterschied er sich nicht von der ganzen Nacht, nach harter Belastung reagierte er stärker. Austauschbar sind beide Werte also nicht. Dass er als Ausweichlösung dient, falls kurze oder zerstückelte Nächte den Mittelwert verzerren, ist eine eigene Festlegung. Bei Nächten unter 4,5 Stunden gibt es ihn nicht vollständig.
 
@@ -489,15 +489,15 @@ Normalbereich = Mittelwert der letzten 28 Nächte ± 0,5 × Standardabweichung
 - Die Form Mittelwert ± 0,5 Standardabweichungen über 4 Wochen stammt aus Vesterinen 2016 und Javaloyes 2019. Vesterinen mittelte RMSSD ohne Logarithmus aus Morgenmessungen. Nuuttila 2022 nutzte Nachtwerte vom Handgelenk, aber aus einem 4-Stunden-Abschnitt und als 3-Tage-Wert.
 - Wie oft Werte außerhalb liegen: Beim Kontrollathleten von Plews 2012 lag etwa jedes dritte Wochenmittel außerhalb, je zur Hälfte darüber und darunter (eine Person, wenige Wochen). Einzelwerte lagen deutlich häufiger außerhalb.
 - Die Standardabweichung wird über die einzelnen Nächte gerechnet, wie bei Plews 2012 und in den Trainingsstudien mit 28 Tageswerten (Manresa-Rocamora 2021). Carrasco-Poyatos 2020 rechnet sie vermutlich über die 7-Tage-Mittel, das ergibt ein engeres Band.
-- **Bezug:** Die Trainingsstudien mit 7-Tage-Mittel nutzten einen festen Bezugszeitraum von 3 bis 4 Wochen, der beibehalten oder einmal erneuert wurde (Manresa-Rocamora 2021, Vesterinen 2016). Welche Variante besser ist, ist offen. Der gleitende Bezug der App schließt die 7 Nächte des aktuellen Werts ein, ein über Wochen sinkender Wert zieht den Bezug also um rund ein Viertel der Änderung mit. Nuuttila 2022 sah bei einem laufend erneuerten Bezug ein langsames Abwandern der Grenzen. Vesterinen 2016 fordert außerdem, den Bezug nicht unter starkem Stress oder Krankheit zu erheben. Im gleitenden Bezug der App landen solche Nächte zwangsläufig.
+- **Bezug:** Die Trainingsstudien mit 7-Tage-Mittel nutzten einen festen Bezugszeitraum von 3 bis 4 Wochen, der beibehalten oder einmal erneuert wurde (Manresa-Rocamora 2021, Vesterinen 2016). Welche Variante besser ist, ist offen. Der gleitende Bezug der App schließt die 7 Nächte des aktuellen Werts ein. Eine Änderung in diesen Nächten zieht den Bezug deshalb selbst mit, bei 28 Tagen um rund ein Viertel (eigene Überschlagsrechnung). Ein über Wochen sinkender Wert verschiebt den Bezug laufend. Nuuttila 2022 sah bei einem laufend erneuerten Bezug ein langsames Abwandern der Grenzen. Vesterinen 2016 fordert außerdem, den Bezug nicht unter starkem Stress oder Krankheit zu erheben. Im gleitenden Bezug der App landen solche Nächte zwangsläufig.
 - **Genauigkeit am WHOOP 4.0:** Je Nacht wich der auf die eigene Streuung bezogene Wert der WHOOP-App im Mittel um 0,32 Standardabweichungen vom Brustgurt ab (Dial 2025). Einzelne Nächte sind für ein Band von ± 0,5 Standardabweichungen also zu ungenau, deshalb wird das 7-Nächte-Mittel verglichen. Wie genau die eigene Rechnung ist, zeigt erst ein Vergleich mit einem Brustgurt.
 - Einordnung der Größe: Für Ruhe-HRV allgemein nennt Buchheit 2014 eine kleinste bedeutsame Zunahme von etwa 3 %, hochgerechnet aus Gruppenmitteln nach Aufbauphasen. Für Abnahmen ist sie nicht untersucht. Kurze Ruhemessungen schwanken von Tag zu Tag um etwa 12 %, das gilt nicht für den Wert der ganzen Nacht. Einen praktischen Nutzen sieht Buchheit für keine Schwelle belegt.
 
-**Nur als Verlauf, ohne Schwelle:** die Streuung von lnRMSSD innerhalb der Woche und das Verhältnis von lnRMSSD zum Schlagabstand. Buchheit 2014 nennt beide einen vielversprechenden, noch nicht ausreichend geprüften Ansatz, nennt keine Zahlen und hält die Streuung nur bei täglichen Messungen für sinnvoll.
+**Nur als Verlauf, ohne Schwelle:** die Streuung von lnRMSSD innerhalb der Woche und das Verhältnis von lnRMSSD zum Schlagabstand. Das Verhältnis empfiehlt Buchheit 2014 bei Sportlern, um eine Sättigung zu erkennen. Die Streuung von Tag zu Tag nennt er einen vielversprechenden, noch spekulativen Ansatz und hält sie nur bei täglichen Messungen für sinnvoll. Schwellen nennt er für keins von beiden.
 
 ### 6.3 Auffälliger Ruhepuls (eingeschränkt)
 
-Regel aus dem Verfahren „NightSignal“ (Alavi 2022, 3.318 Personen mit Fitbit oder Apple Watch), soweit nicht anders gekennzeichnet nach Studie und veröffentlichtem Code:
+Regel aus dem Verfahren „NightSignal“ (Alavi 2022, 3.318 Personen, ausgewertet mit Fitbit und Apple Watch), soweit nicht anders gekennzeichnet nach Studie und veröffentlichtem Code:
 
 - **Nachtmittel:** NightSignal bildet es aus Pulswerten ohne Schritte zwischen 0 und 7 Uhr. Die App nimmt den mittleren Puls im Schlaffenster (Abschnitt 6.1). Die Schwellen sind auf die Größe von NightSignal abgestimmt.
 - **Baseline:** Median der Nachtmittelwerte aller bisherigen Nächte. Eine einzelne fehlende Nacht wird mit dem Mittel aus Vor- und Folgenacht aufgefüllt.
@@ -530,7 +530,7 @@ Die beiden Bausteine sind veröffentlicht, ihre Verknüpfung zu drei Stufen ist 
 | Einfluss | Wirkung | Quelle |
 |---|---|---|
 | Alkohol | in den ersten 3 Stunden Schlaf Puls +1,4 / +4,0 / +8,7 Schläge/min und RMSSD −2,0 / −5,7 / −12,9 ms bei wenig / mittel / viel Alkohol | Pietilä 2018, 4.098 Personen |
-| Spätes hartes Training | maximales statt leichtes Training, das 2 Stunden vor der gewohnten Einschlafzeit endet: Ruhepuls +3,9 Schläge/min, HRV −14 %. Endet es 4 Stunden vorher, sind es noch etwa +2,9 Schläge/min. Ab 4 Stunden Abstand fand sich nur auf den Schlaf selbst kein Effekt | Leota 2025, 14.689 WHOOP-Nutzer, Nachtwerte der WHOOP-App |
+| Spätes hartes Training | maximales statt leichtes Training, das 2 Stunden vor der gewohnten Einschlafzeit endet: Ruhepuls +3,9 Schläge/min, HRV −14 %. Endet es 4 Stunden vorher, sind es noch etwa +2,9 Schläge/min. Der fehlende Effekt ab 4 Stunden Abstand gilt nur für den Schlaf selbst | Leota 2025, 14.689 WHOOP-Nutzer, Nachtwerte der WHOOP-App |
 | Spätes Zubettgehen | 30 Minuten später als üblich: Ruhepuls +0,2 Schläge/min | Faust 2020 |
 | Zyklus | RMSSD in der zweiten Zyklushälfte niedriger, in 8 von 10 Studien, je nach Studie um 3 bis 9 % | de Jager 2026, Übersicht über 10 Studien |
 | Infekt | Ruhepuls steigt, oft vor den ersten Symptomen | Alavi 2022, Mishra 2020 |
@@ -763,7 +763,7 @@ Diese Angaben stammen nicht aus der Originalarbeit, sondern aus einer anderen Ar
 ### 9.6 Übertragbarkeit
 
 - Mehrere Studien prüfen ältere WHOOP-Generationen oder Geräte anderer Hersteller.
-- Die Studien zur Trainingsbelastung und zur Steuerung nach HRV stammen aus dem Leistungssport.
+- Die Studien zur Trainingsbelastung und zur Steuerung nach HRV stammen überwiegend aus dem Leistungssport, einzelne mit Freizeitsportlern.
 - Die Zusammenhänge mit Sterblichkeit und Erkrankungen sind Beobachtungen an großen Gruppen. Sie belegen keine Ursache und sagen nichts über den Einzelnen.
 
 ### 9.7 Korrekturen gegenüber der Fassung vom 06.12.2026
@@ -784,7 +784,7 @@ Diese Angaben stammen nicht aus der Originalarbeit, sondern aus einer anderen Ar
 | van de Ven 2024 | Alltagsstudie | Laborstudie |
 | Presby 2023 | Angestellte von WHOOP als Teilnehmer | 1.778 Nutzer, Angestellte als Autoren |
 | Aktivierung | Puls und HRV gewichtet | der Puls trägt den Wert, HRV nur ergänzend |
-| Ausblenden nach Training | 3 Stunden | 3,5 Stunden, Rest des Tages markiert. Untersucht sind nur mittlere und harte Läufe (Abschnitt 7.3) |
+| Ausblenden nach Training | 3 Stunden | 3,5 Stunden, Rest des Tages markiert. Die Ausblendzeit beruht nur auf mittleren und harten Läufen (Abschnitt 7.3) |
 | Maximalpuls für Frauen | offen | dieselbe Formel. Gulati 2010 leitete aus Belastungstests an 5.437 beschwerdefreien Frauen 206 − 0,88 × Alter ab und empfiehlt eigene Werte für Frauen. Ob die Ausbelastung gesichert war, ist ohne Volltext offen. Die App bleibt bei Tanaka, das ist eine eigene Festlegung |
 | Ruhepuls für die Zonen | nicht festgelegt | Ruhepuls im Wachen, eine eigene Festlegung. Welcher Wert der richtige Bezug ist, ist strittig (Abschnitt 5.1) |
 | Kalorien | Stufe eingeschränkt | Stufe schwach, Formel nach Keytel nur bei Belastung |
@@ -849,6 +849,8 @@ Die Links führen über die DOI zur Seite des Verlags. Viele Arbeiten sind dort 
 - Shaffer et al. 2020: [sehr kurze HRV-Messungen, kritische Übersicht](https://doi.org/10.3389/fnins.2020.594880)
 - Munoz et al. 2015, PLoS One: [RMSSD aus kurzen Aufzeichnungen](https://doi.org/10.1371/journal.pone.0138921)
 - Morelli et al. 2019, Sensors: [fehlende RR-Intervalle auffüllen oder belassen](https://doi.org/10.3390/s19143163)
+- Quigley et al. 2024, Psychophysiology: [Leitlinie zu Puls- und HRV-Studien, Teil 1](https://doi.org/10.1111/psyp.14604)
+- Carter et al. 2026, American Journal of Physiology: [Leitlinie zu HRV in der Herz-Kreislauf-Forschung](https://doi.org/10.1152/ajpheart.00041.2026)
 - Billman 2013: [warum LF/HF das Nervensystem nicht abbildet](https://doi.org/10.3389/fphys.2013.00026)
 - Herzig et al. 2017: [Wiederholbarkeit der HRV im Schlaf](https://doi.org/10.3389/fphys.2017.01100)
 - Quer et al. 2020, PLoS One: [Ruhepuls bei 92.457 Erwachsenen](https://doi.org/10.1371/journal.pone.0227709)
@@ -915,6 +917,7 @@ Die Links führen über die DOI zur Seite des Verlags. Viele Arbeiten sind dort 
 - Fridolfsson et al. 2023, BMC Public Health: [absolute gegen relative Intensität](https://doi.org/10.1186/s12889-023-17281-4)
 - Speed et al. 2023, PLOS Digital Health: [Ruhepuls im Tagesverlauf](https://doi.org/10.1371/journal.pdig.0000236)
 - Matsuura et al. 2019, BMC Sports Science, Medicine and Rehabilitation: [Ruhepuls im Schlaf für die Herzfrequenzreserve](https://doi.org/10.1186/s13102-019-0140-x)
+- US-Leitlinie 2018: [Physical Activity Guidelines for Americans, 2. Auflage](https://odphp.health.gov/sites/default/files/2019-09/Physical_Activity_Guidelines_2nd_edition.pdf)
 - Bull et al. 2020, BJSM: [Bewegungsempfehlungen der WHO](https://doi.org/10.1136/bjsports-2020-102955)
 - Arem et al. 2015, JAMA Internal Medicine: [Bewegung und Sterblichkeit](https://doi.org/10.1001/jamainternmed.2015.0533)
 - Ekelund et al. 2019, BMJ: [gemessene Bewegung und Sterblichkeit](https://doi.org/10.1136/bmj.l4570)
@@ -930,7 +933,7 @@ Die Links führen über die DOI zur Seite des Verlags. Viele Arbeiten sind dort 
 
 - Plews et al. 2012: [HRV bei Ausdauersportlern, Normalbereich](https://doi.org/10.1007/s00421-012-2354-4)
 - Plews et al. 2014: Mindestzahl an Messungen pro Woche, gelesen in der Dissertation
-- Plews 2013, Dissertation AUT: [HRV in der Trainingssteuerung, Kapitel 3 = Plews 2012, Kapitel 5 = Plews 2014](https://openrepository.aut.ac.nz/server/api/core/bitstreams/eae7e5f1-dd40-4941-95c7-37ac7691a9bd/content)
+- Plews 2013, Dissertation AUT: [HRV in der Trainingssteuerung, Kapitel 3 = Plews 2012, Kapitel 5 = Plews 2014](https://openrepository.aut.ac.nz/server/api/core/bitstreams/f5413184-69e4-4dc5-ab76-a36c864a3d67/content)
 - Buchheit 2014: [Trainingszustand über Pulsmaße beurteilen](https://doi.org/10.3389/fphys.2014.00073)
 - Nuuttila et al. 2022, IJSPP: [Wiederholbarkeit von Nachtpuls und Nacht-HRV](https://doi.org/10.1123/ijspp.2022-0145)
 - Nuuttila et al. 2022, MSSE: [Training nach nächtlicher HRV vom Handgelenk](https://doi.org/10.1249/mss.0000000000002968)
@@ -977,6 +980,14 @@ Die Links führen über die DOI zur Seite des Verlags. Viele Arbeiten sind dort 
 - Mifflin et al. 1990: [Ruheumsatz](https://doi.org/10.1093/ajcn/51.2.241)
 - Shcherbina et al. 2017: [Genauigkeit von Armbändern bei Puls und Kalorien](https://doi.org/10.3390/jpm7020003)
 - Cole et al. 1999, NEJM: [Puls-Erholung nach Belastung](https://doi.org/10.1056/NEJM199910283411804)
+
+### Software und Handbücher
+
+- Kubios: [HRV User's Guide, Beschreibung der Artefakt-Erkennung](https://www.kubios.com/downloads/Kubios_HRV_Users_Guide.pdf)
+- NeuroKit2: [Umsetzung der Artefakt-Erkennung](https://github.com/neuropsychology/NeuroKit/blob/master/neurokit2/signal/signal_fixpeaks.py)
+- systole: [Umsetzung der Artefakt-Erkennung](https://github.com/embodied-computation-group/systole/blob/master/systole/detection.py)
+- GGIR, Dokumentation: [Schlaffenster und seine Fehlbilder](https://wadpac.github.io/GGIR/articles/chapter9_SleepFundamentalsGuiders.html)
+- GGIR, Code: [Begrenzung der Schwelle auf 0,13 bis 0,50°](https://github.com/wadpac/GGIR/blob/master/R/HASPT.R)
 
 ### Angaben von WHOOP
 

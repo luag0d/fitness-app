@@ -56,7 +56,7 @@ Vorschlag: Tage mit mehr als 6 Stunden Lücke auslassen wie GGIR. Festlegen, ob 
 
 **Gefunden:** 20.12.2026 beim Gegencheck der Berechnungsgrundlagen.
 
-Die Stufen nach Huang 2020 beruhen auf einer Studie mit 111 Ereignissen, die mittleren Stufen waren nicht signifikant (4.6). Neuere Arbeiten nennen eine Wirkung je Stunde Streuung: Einschlafzeit 1,18 je Stunde (Huang 2020), 1,12 je Stunde in MESA nach 8,8 Jahren, Schlafdauer 1,13 bis 1,19 je Stunde in der UK Biobank (Huang 2025). Huang maß über 7 Tage. Über mehr Tage fällt die Standardabweichung im Mittel größer aus (Fischer 2021), ein Wert der App über einen längeren Zeitraum ist also nicht direkt mit den Stufen vergleichbar. Huang nennt nur „SD“, ob die Standardabweichung der Stichprobe oder der Gesamtheit gemeint ist, bleibt offen. Die Beispieldaten passen dazu nicht zusammen: `SampleData.swift:56` nennt 34 min, die gezeigten Einschlafzeiten ergeben 37,5 bzw. 40,5 min.
+Die Stufen nach Huang 2020 beruhen auf einer Studie mit 111 Ereignissen, die mittleren Stufen waren nicht signifikant (4.6). Als Wirkung je Stunde Streuung nennt schon Huang 2020 für die Einschlafzeit 1,18. Die verlängerte Auswertung von MESA (Lee 2026, 191 Ereignisse, 8,8 Jahre) findet 1,12 je Stunde, die UK Biobank für die Schlafdauer 1,13 bis 1,19 je Stunde (Huang 2025). Huang maß über 7 Tage. Über mehr Tage fällt die Standardabweichung im Mittel größer aus (Fischer 2021), ein Wert der App über einen längeren Zeitraum ist also nicht direkt mit den Stufen vergleichbar. Huang nennt nur „SD“, ob die Standardabweichung der Stichprobe oder der Gesamtheit gemeint ist, bleibt offen. Die Beispieldaten passen dazu nicht zusammen: `SampleData.swift:56` nennt 34 min, die gezeigten Einschlafzeiten ergeben 37,5 bzw. 40,5 min.
 
 Vorschlag: Die Streuung im eigenen Verlauf zeigen und die Stufen höchstens mit dem Vorbehalt aus 4.6. Den Zeitraum auf 7 Tage festlegen oder die Abweichung nennen. Eine Form der Standardabweichung festlegen und `onsetSpreadMinutes` in den Beispieldaten aus `sleepWindows` berechnen.
 
@@ -64,7 +64,7 @@ Vorschlag: Die Streuung im eigenen Verlauf zeigen und die Stufen höchstens mit 
 
 **Gefunden:** 20.12.2026 beim Gegencheck der Berechnungsgrundlagen.
 
-Der Richtwert von 85 % der National Sleep Foundation bezieht sich auf die Zeit im Bett (4.4). Die App rechnet im Schlaffenster, und das Armband liegt zusätzlich 4 bis 5 Prozentpunkte zu hoch. Ihr Wert liegt also eher über dem, was die Schwelle meint. Die Oberfläche zeigt „gut ab 85 %“ (`SleepView.swift:33`).
+Der Richtwert von 85 % der National Sleep Foundation bezieht sich auf die Zeit im Bett (4.4). Die App rechnet im Schlaffenster, und beim WHOOP 4.0 lag die Effizienz im Mittel zusätzlich 4,1 Prozentpunkte zu hoch (Schyvens 2025). Ihr Wert liegt also eher über dem, was die Schwelle meint. Die Oberfläche zeigt „gut ab 85 %“ (`SleepView.swift:33`).
 
 Vorschlag: Im UI „Richtwert 85 % (bezogen auf Bettzeit)“ schreiben oder eine höhere Schwelle für die App als eigene Festlegung begründen.
 
