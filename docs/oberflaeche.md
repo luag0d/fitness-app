@@ -182,7 +182,7 @@ Die Seite nennt keine Schwellen für Effizienz oder Regelmäßigkeit.
 **Daten und Export** (Unterseite im Blatt Armband):
 
 - Speicher: „Gespeichert“ mit der Größe der Datenbank in MB, Zahl der Pakete, letzter Export, Speicherort und Format „NDJSON · gzip“.
-- Export: Knopf „Exportieren“, danach „Neu exportieren“. Während des Exports zählt die App die Pakete mit. Danach folgen „Datei teilen“ mit der Größe der Datei und die Kontrolle, „vollständig“ oder „UNVOLLSTÄNDIG“.
+- Export: Knopf „Exportieren“, danach „Neu exportieren“. Während des Exports zählt die App die Pakete mit. Danach folgen „Datei teilen“ mit der Größe der Datei und die Kontrolle, „vollständig“ oder „UNVOLLSTÄNDIG“. Die Datei liegt nur lesbar, solange das iPhone entsperrt oder die Datei geöffnet ist. Beim Verlassen der Unterseite und beim Start der App löscht die App sie, danach steht dort wieder „Exportieren“.
 - „Messprotokoll kopieren“ kopiert den Bericht der letzten Verbindung, nur auf diesem iPhone (nicht über Universal Clipboard) und für 10 Minuten.
 - Ein Hinweis sagt, dass der Export die einzige Sicherung ist.
 
@@ -237,7 +237,7 @@ Den Code in `ios/App/` kann lokal niemand kompilieren, er wird erst im Build in 
 2. Titelbilder: scharf, sinnvoll beschnitten, ohne Kante zum Grund. Statusleiste: auf Tag dunkle Schrift, auf den anderen Seiten helle. Die Seite scrollt nicht unter die Uhr.
 3. Diagramme: Antippen und Ziehen zeigen Linie, Punkt und Beschriftung mit Datum und Wert oder „Keine Daten“. Die Seite scrollt dabei nicht ungewollt mit. Linie und Balken auf Tag und Analyse umschalten. Analyse mit 7, 28 und 90 Tagen: Der Wert eines Tages ist in allen Zeiträumen gleich.
 4. Blatt Armband: verbinden, „Jetzt synchronisieren“, der automatische Sync verbindet von selbst. „Letzte Syncs“ füllt sich. „Armband trennen“ fragt nach und schaltet den automatischen Sync aus.
-5. Daten und Export: „Gespeichert“ zeigt MB. Exportieren, „Datei teilen“, die Kontrolle meldet „vollständig“. Danach steht bei „Letzter Export“ das Datum. Vor dem ersten Export steht „Letzter Export“ rot mit „Export empfohlen“, ebenso die Zeile „Daten und Export“ im Blatt Armband.
+5. Daten und Export: „Gespeichert“ zeigt MB. Exportieren, „Datei teilen“, die Kontrolle meldet „vollständig“. Unterseite verlassen und wieder öffnen: Dort steht wieder „Exportieren“, „Letzter Export“ ist unverändert. Danach steht bei „Letzter Export“ das Datum. Vor dem ersten Export steht „Letzter Export“ rot mit „Export empfohlen“, ebenso die Zeile „Daten und Export“ im Blatt Armband.
 6. Diagnose: Probe, Version zeigt 0.7.0.
 7. Profil: Jede Angabe ist sofort gespeichert, auch nach dem Schließen mitten im Tippen und nach einem Neustart der App. Die Tastaturleiste zeigt „Fertig“, über die Kopfzeile und im Blatt Armband. Rechenbeispiel: weiblich, Geburtsjahr 1986 (40 Jahre), 165 cm, 60 kg ergibt Maximalpuls 180, moderate Bewegung ab 108 (mit dem angenommenen Ruhepuls 60) und Ruheumsatz 1.270 kcal.
 8. Schlafziel und Bewegungsziel ändern: Übersicht, Tag, Nacht und Analyse zeigen das neue Ziel.

@@ -159,6 +159,8 @@ final class AppModel {
             storeError = "Speicher lässt sich nicht öffnen: \(error)"
         }
         rememberedBand = RememberedBand.load()
+        // An export file left over from the last run is not needed any more.
+        try? FileManager.default.removeItem(at: Self.exportDirectory)
         let events = central.events
         Task {
             for await event in events { self.handle(event) }
@@ -280,13 +282,17 @@ final class AppModel {
         export = .running(notifications: 0)
         Task {
             do {
-                let directory = FileManager.default.temporaryDirectory.appendingPathComponent("Export", isDirectory: true)
+                let directory = Self.exportDirectory
                 try? FileManager.default.removeItem(at: directory)
-                try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+                // Readable only while the iPhone is unlocked or the file is open, e.g. while sharing.
+                let protection: [FileAttributeKey: Any] = [.protectionKey: FileProtectionType.completeUnlessOpen]
+                try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true,
+                                                        attributes: protection)
                 let url = directory.appendingPathComponent(Exporter.fileName(at: Date()))
                 let result = try await Exporter.write(store: store, to: url, appVersion: AppInfo.label) { count in
                     Task { @MainActor in self.exportProgress(count) }
                 }
+                try FileManager.default.setAttributes(protection, ofItemAtPath: url.path)
                 let check = try await Task.detached(priority: .userInitiated) { try Exporter.verify(url) }.value
                 self.export = .ready(result, check)
                 if check.matches(result) {
@@ -299,6 +305,19 @@ final class AppModel {
                 self.export = .failed("Export fehlgeschlagen: \(error)")
             }
         }
+    }
+
+    /// Folder of the export file in tmp. It is emptied at launch and when "Daten und Export"
+    /// is left, so the file does not stay on the iPhone after sharing.
+    private static var exportDirectory: URL {
+        FileManager.default.temporaryDirectory.appendingPathComponent("Export", isDirectory: true)
+    }
+
+    /// Deletes the export file and forgets it; not while an export is being written.
+    func discardExport() {
+        if case .running = export { return }
+        try? FileManager.default.removeItem(at: Self.exportDirectory)
+        export = .none
     }
 
     /// Copies the measurement report (JSON) of the current or most recent session.
