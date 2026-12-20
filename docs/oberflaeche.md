@@ -174,7 +174,7 @@ Die Seite nennt keine Schwellen für Effizienz oder Regelmäßigkeit.
 - Verbindung: Zustand in großer Serifenschrift. Ist Bluetooth nicht an, steht dort ein Hinweis. Darunter Akkustand und letzter Sync mit der Zahl der Datensätze.
 - Schalter „Automatisch synchronisieren“, nur mit gemerktem Armband. Ein Hinweis bittet, die App nicht im App-Umschalter wegzuwischen.
 - Der eine passende Knopf: „Mit … verbinden“ mit „Anderes Armband suchen“, „Armband suchen“, „Suche beenden“, „Abbrechen“ oder „Jetzt synchronisieren“. „Jetzt synchronisieren“ startet den Voll-Download ohne Rückfrage, so wie es der automatische Sync auch tut.
-- Während der Suche eine Liste der gefundenen Armbänder. Antippen verbindet.
+- Während der Suche eine Liste der gefundenen Armbänder. Antippen verbindet. In der Liste stehen nur Geräte, die den Dienst des Armbands melden oder genau `WHOOP <Seriennummer>` heißen (9 Buchstaben oder Ziffern).
 - Letzte Syncs: die letzten fünf Voll-Downloads mit Uhrzeit, an früheren Tagen mit Datum, dazu Anlass, Datensätze und Dauer. Bei abgebrochenen steht der Grund im Akzent.
 - Einstellungen: „Daten und Export“, „Profil und Ziele“ und „Diagnose“ öffnen Unterseiten im Blatt. Ist ein Export fällig, steht bei „Daten und Export“ rot „Export empfohlen“.
 - „Armband trennen“ erscheint, solange eine Verbindung besteht oder aufgebaut wird. Die Zeile fragt nach und schaltet den automatischen Sync aus. Während eines Syncs ist sie gesperrt.

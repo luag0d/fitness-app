@@ -96,15 +96,20 @@ struct BandAdvertisementTests {
         #expect(BandAdvertisement.matches(name: "Irgendwas", serviceUUIDs: ["180F", BandUUID.service]))
     }
 
-    @Test("Erkannt am Namen, wenn der Dienst fehlt")
+    @Test("Erkannt am Namen mit Seriennummer, wenn der Dienst fehlt")
     func byName() {
+        // Invented serial numbers.
         #expect(BandAdvertisement.matches(name: "WHOOP 4C1234567", serviceUUIDs: []))
-        #expect(BandAdvertisement.matches(name: "whoop", serviceUUIDs: []))
+        #expect(BandAdvertisement.matches(name: "whoop 4c1234567", serviceUUIDs: []))
     }
 
-    @Test("Fremde Geräte werden ignoriert")
+    @Test("Fremde Geräte werden ignoriert, auch wenn ihr Name mit WHOOP beginnt")
     func others() {
         #expect(!BandAdvertisement.matches(name: "Kopfhörer", serviceUUIDs: ["180D"]))
         #expect(!BandAdvertisement.matches(name: nil, serviceUUIDs: []))
+        for name in ["WHOOP", "whoop", "WHOOP ", "WHOOPX 4C1234567", "WHOOP 4C12345678", "WHOOP 4C123456",
+                     "WHOOP 4C12345-7", "WHOOP 4C12345Ä7", "WHOOP  4C123456"] {
+            #expect(!BandAdvertisement.matches(name: name, serviceUUIDs: []), "\(name)")
+        }
     }
 }

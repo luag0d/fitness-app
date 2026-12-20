@@ -8,16 +8,20 @@ public enum BandUUID {
     public static let write = make(2)
 }
 
-/// Recognises the band while scanning: by its advertised service or, as a fallback,
-/// by the name prefix it advertises (some firmware versions omit the service).
+/// Recognises the band while scanning: by its advertised service or, as a fallback, by its
+/// name "WHOOP " plus the 9 letters or digits of the serial number (some firmware versions
+/// omit the service). Other devices whose name merely starts with "WHOOP" are not offered.
 public enum BandAdvertisement {
-    public static let namePrefix = "WHOOP"
+    public static let namePrefix = "WHOOP "
+    static let serialLength = 9
 
     public static func matches(name: String?, serviceUUIDs: [String]) -> Bool {
         if serviceUUIDs.contains(where: { $0.caseInsensitiveCompare(BandUUID.service) == .orderedSame }) {
             return true
         }
-        return name?.uppercased().hasPrefix(namePrefix) ?? false
+        guard let name = name?.uppercased(), name.hasPrefix(namePrefix) else { return false }
+        let serial = name.dropFirst(namePrefix.count)
+        return serial.count == serialLength && serial.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber) }
     }
 }
 
