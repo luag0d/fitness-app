@@ -1,8 +1,8 @@
 import Foundation
 
 /// One historical record (packet type 47) with the fields checked on the own band:
-/// time, heart rate and the RR intervals. The complete frame stays available, so tools
-/// can look at fields that are not confirmed yet (see docs/protokoll.md).
+/// time, heart rate, the RR intervals and the position. The complete frame stays available,
+/// so tools can look at fields that are not confirmed yet (see docs/protokoll.md).
 public struct HistoricalRecord: Equatable, Sendable {
     public let unix: UInt32
     public let heartRate: UInt8
@@ -10,6 +10,9 @@ public struct HistoricalRecord: Equatable, Sendable {
     public let version: UInt8
     /// Beat-to-beat intervals in milliseconds, as sent by the band (not cleaned).
     public let rrIntervals: [UInt16]
+    /// Position of the band in this second. Only read in `confirmedVersion`; nil when the
+    /// frame is too short or a value is not finite or above `maxMotion` in magnitude.
+    public let motion: MotionSample?
     /// The complete frame, start byte to CRC32.
     public let bytes: [UInt8]
 
@@ -19,6 +22,11 @@ public struct HistoricalRecord: Equatable, Sendable {
 
     static let rrCountOffset = 22
     static let rrOffset = 23
+    /// x, y and z as float32 LE in g (docs/protokoll.md).
+    static let motionOffset = 40
+    /// Largest magnitude per axis in g that is still read as a position; at rest the band
+    /// sees about 1 g, so anything above is a broken value.
+    static let maxMotion = 16.0
 
     public init?(_ frame: Frame) {
         guard let header = HistoricalHeader(frame) else { return nil }
@@ -37,7 +45,16 @@ public struct HistoricalRecord: Equatable, Sendable {
         heartRate = header.heartRate
         version = header.version
         rrIntervals = intervals
+        motion = header.version == Self.confirmedVersion ? Self.motion(bytes, unix: header.unix, end: end) : nil
         self.bytes = bytes
+    }
+
+    /// Checked at the system boundary: only finite values within `maxMotion` count.
+    private static func motion(_ bytes: [UInt8], unix: UInt32, end: Int) -> MotionSample? {
+        guard motionOffset + 12 <= end else { return nil }
+        let axes = (0..<3).map { Double(Bytes.f32LE(bytes, at: motionOffset + 4 * $0)) }
+        guard axes.allSatisfy({ $0.isFinite && abs($0) <= maxMotion }) else { return nil }
+        return MotionSample(unix: unix, x: axes[0], y: axes[1], z: axes[2])
     }
 
     public var date: Date { Date(timeIntervalSince1970: TimeInterval(unix)) }

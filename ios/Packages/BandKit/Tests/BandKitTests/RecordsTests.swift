@@ -4,7 +4,8 @@ import Testing
 
 @Suite("Datensätze aus Rohdaten")
 struct RecordsTests {
-    static func recordFrame(unix: UInt32, heartRate: UInt8, rr: [UInt16] = [], version: UInt8 = 24) -> [UInt8] {
+    static func recordFrame(unix: UInt32, heartRate: UInt8, rr: [UInt16] = [], version: UInt8 = 24,
+                            motion: (Float, Float, Float) = (0, 0, 0), payloadSize: Int = 93) -> [UInt8] {
         // Payload index = frame offset − 7.
         var payload = [UInt8](repeating: 0, count: 93)
         payload.replaceSubrange(4..<8, with: Bytes.le(unix))
@@ -14,7 +15,11 @@ struct RecordsTests {
             payload[16 + 2 * index] = UInt8(interval & 0xFF)
             payload[17 + 2 * index] = UInt8(interval >> 8)
         }
-        return Frame.build(type: PacketType.historicalData.rawValue, seq: version, cmd: 0, payload: payload)
+        for (index, value) in [motion.0, motion.1, motion.2].enumerated() {
+            payload.replaceSubrange(33 + 4 * index ..< 37 + 4 * index, with: Bytes.le(value.bitPattern))
+        }
+        return Frame.build(type: PacketType.historicalData.rawValue, seq: version, cmd: 0,
+                           payload: Array(payload.prefix(payloadSize)))
     }
 
     static func stored(_ id: Int64, _ bytes: [UInt8], session: String = "s1",
@@ -44,6 +49,41 @@ struct RecordsTests {
         let short = try Frame(parsing: Frame.build(type: PacketType.historicalData.rawValue, seq: 24, cmd: 0, payload: payload))
         // Frame of 31 bytes: intervals at 23, 25 fit before the CRC at 27.
         #expect(HistoricalRecord(short)?.rrIntervals.count == 2)
+    }
+
+    @Test("Die Lage wird in Version 24 gelesen")
+    func motion() throws {
+        let frame = try Frame(parsing: Self.recordFrame(unix: 1_796_900_000, heartRate: 0, motion: (0.25, -0.5, 1.03)))
+        let record = try #require(HistoricalRecord(frame))
+        #expect(record.motion == MotionSample(unix: 1_796_900_000, x: 0.25, y: -0.5, z: Double(Float(1.03))))
+    }
+
+    @Test("Andere Versionen haben keine Lage")
+    func motionOtherVersion() throws {
+        let frame = try Frame(parsing: Self.recordFrame(unix: 1, heartRate: 60, version: 25, motion: (0, 0, 1)))
+        #expect(try #require(HistoricalRecord(frame)).motion == nil)
+    }
+
+    @Test("Ein Frame, der vor dem Ende der Lage aufhört, hat keine Lage")
+    func motionShortFrame() throws {
+        // Payload of 45 bytes: z ends at frame offset 52, right before the CRC.
+        let fits = try Frame(parsing: Self.recordFrame(unix: 1, heartRate: 60, motion: (0, 0, 1), payloadSize: 45))
+        #expect(HistoricalRecord(fits)?.motion == MotionSample(unix: 1, x: 0, y: 0, z: 1))
+        let short = try Frame(parsing: Self.recordFrame(unix: 1, heartRate: 60, motion: (0, 0, 1), payloadSize: 44))
+        #expect(try #require(HistoricalRecord(short)).motion == nil)
+    }
+
+    @Test("Nicht endliche Werte und Beträge über 16 g ergeben keine Lage")
+    func motionInvalid() throws {
+        let invalid: [(Float, Float, Float)] = [
+            (.nan, 0, 1), (0, .infinity, 1), (0, 0, -.infinity), (16.5, 0, 0), (0, 0, -16.5),
+        ]
+        for motion in invalid {
+            let frame = try Frame(parsing: Self.recordFrame(unix: 1, heartRate: 60, motion: motion))
+            #expect(try #require(HistoricalRecord(frame)).motion == nil)
+        }
+        let limit = try Frame(parsing: Self.recordFrame(unix: 1, heartRate: 60, motion: (16, -16, 0)))
+        #expect(HistoricalRecord(limit)?.motion == MotionSample(unix: 1, x: 16, y: -16, z: 0))
     }
 
     @Test("Andere Pakettypen sind keine Datensätze")

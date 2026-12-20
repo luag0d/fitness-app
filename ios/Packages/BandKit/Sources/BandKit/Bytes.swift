@@ -11,6 +11,10 @@ enum Bytes {
             | (UInt32(bytes[offset + 3]) << 24)
     }
 
+    static func f32LE(_ bytes: [UInt8], at offset: Int) -> Float {
+        Float(bitPattern: u32LE(bytes, at: offset))
+    }
+
     static func le(_ value: UInt32) -> [UInt8] {
         [
             UInt8(truncatingIfNeeded: value),
