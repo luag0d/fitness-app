@@ -40,15 +40,15 @@ Stand nach dem Feld-Check vom 19.12.2026, Einzelheiten in [feldcheck.md](feldche
 
 ### 2.1 Genauigkeit im Schlaf (belegt)
 
-Die Herzschläge erkennt die Firmware von WHOOP. Geprüft wurden genau die Intervalle, die auch die App verwendet:
+Die Herzschläge erkennt die Firmware von WHOOP. Die Studien prüften Werte aus dieser Erkennung. Die Intervalle, die das WHOOP 4.0 per Bluetooth an die App schickt, und die Rechnung der App hat keine Studie geprüft:
 
 | Studie | Gerät und Vergleich | Puls | HRV (RMSSD) |
 |---|---|---|---|
-| Miller 2022, 53 Personen, eine Nacht | WHOOP 3.0 gegen EKG im Schlaflabor | im Mittel 0,3 Schläge/min zu niedrig, einzelne Nächte −2,3 bis +1,6 | im Mittel 4,5 ms zu niedrig, einzelne Nächte ±7,6 ms um diesen Wert |
-| Bellenger 2021, 6 Personen | WHOOP 2.0 gegen EKG | Abweichung höchstens 0,2 Schläge/min | Abweichung 1,3 bis 4,9 ms |
-| Dial 2025, 13 Personen, 288 Nächte zu Hause | WHOOP 4.0 gegen Brustgurt (Polar H10) | im Mittel 1,4 Schläge/min zu niedrig | im Mittel 0,8 ms zu niedrig, einzelne Nächte −12,5 bis +10,9 ms, mittlerer Fehler 8 % |
+| Miller 2022, 53 Personen, eine Nacht | WHOOP 3.0 gegen EKG im Schlaflabor, Intervalle von WHOOP geliefert, Mittel über die Nacht | im Mittel 0,3 Schläge/min zu niedrig, einzelne Nächte −2,3 bis +1,6 | im Mittel 4,5 ms zu niedrig, einzelne Nächte ±7,6 ms um diesen Wert |
+| Bellenger 2021, 6 Personen | WHOOP 2.0 gegen EKG, letzte 5 Minuten der letzten Tiefschlafphase aus Dateien des Herstellers | Abweichung höchstens 0,2 Schläge/min | Abweichung 1,3 bis 4,9 ms |
+| Dial 2025, 13 Personen, 288 Nächte zu Hause | WHOOP 4.0 gegen Brustgurt (Polar H10). Verglichen wurden die Nachtwerte der WHOOP-App, von Hand abgeschrieben und zur letzten Tiefschlafphase gewichtet | im Mittel 1,4 Schläge/min zu niedrig | im Mittel 0,8 ms zu niedrig, einzelne Nächte −12,5 bis +10,9 ms, mittlerer Fehler 8 % |
 
-- Für das WHOOP 4.0 gibt es eine Prüfung gegen einen Brustgurt, aber keine gegen ein klinisches EKG.
+- Für Puls und HRV des WHOOP 4.0 im Schlaf gibt es nur die Prüfung gegen einen Brustgurt, keine gegen ein klinisches EKG. Den Puls am Tag hat Van Oost 2025 gegen ein EKG geprüft (Abschnitt 2.2).
 - Die Studien von Miller und Bellenger stammen aus einem Labor, das von WHOOP gefördert wird.
 
 ### 2.2 Genauigkeit bei Bewegung (eingeschränkt)
@@ -58,11 +58,11 @@ Die Herzschläge erkennt die Firmware von WHOOP. Geprüft wurden genau die Inter
 | Moghaddam 2025, 28 Personen, WHOOP 4.0 gegen Brustgurt | Ruhe | Handgelenk 2,9 %, Oberarm 2,5 % |
 | | Laufband mit steigender Last | Handgelenk 6,0 %, Oberarm 1,9 % |
 | | Burpees | Handgelenk 17,2 %, Oberarm 12,1 % |
-| Van Oost 2025, 24 Personen, WHOOP 4.0 gegen EKG | Sitzen, Stehen, Gehen mit Wechseln | 11,6 % je Sekunde, 10,0 % über 60 Sekunden. Einzelwerte bis ±34 Schläge/min daneben |
+| Van Oost 2025, 24 Personen, WHOOP 4.0 gegen EKG | Sitzen, Stehen, Gehen mit Wechseln | 11,6 % je Sekunde, 8,5 % über 10 Sekunden, 10,0 % über 60 Sekunden. Einzelwerte bis ±34 Schläge/min daneben |
 
 **Folgen für die App:**
 
-- Sekundenwerte des Pulses werden nie einzeln bewertet. Belastung und Zonen rechnen mit dem Median je Minute.
+- Sekundenwerte des Pulses werden nie einzeln bewertet. Belastung und Zonen rechnen mit dem Median je Minute. Das ist eine eigene Festlegung: Van Oost 2025 prüfte Mittelwerte über 10 und 60 Sekunden, nicht den Median, und über 10 Sekunden war der Fehler am kleinsten.
 - Am Oberarm misst das Armband bei Bewegung deutlich genauer. Die App weist beim Training darauf hin.
 - Bei Übungen mit starker Armbewegung ist der Puls unzuverlässig.
 
@@ -80,19 +80,21 @@ Die aus dem Pulssignal abgeleitete Variabilität stimmt in Ruhe ausreichend mit 
 
 ### 3.1 RR-Intervalle bereinigen (eingeschränkt)
 
-Fehlende, doppelte oder falsch erkannte Schläge verfälschen die HRV stark. In der Prüfung des WHOOP gegen EKG waren ungefilterte Intervalle deutlich schlechter als gefilterte (Bellenger 2021).
+Fehlende, doppelte oder falsch erkannte Schläge verfälschen die HRV stark. In der Prüfung des WHOOP 2.0 gegen EKG stimmten ungefilterte Intervalle schlechter mit dem EKG überein als gefilterte, laut den Autoren in kleinem bis mäßigem Maß. Zu starkes Filtern verschlechterte die Übereinstimmung wieder (Bellenger 2021).
 
 - **Stufe 1, grob:** Intervalle außerhalb von 300 bis 2000 ms verwerfen. Eigene Festlegung.
 - **Stufe 2:** Verfahren nach Lipponen & Tarvainen (2019).
-  - Es bildet zwei Hilfsreihen: die Differenz aufeinanderfolgender Intervalle und die Abweichung jedes Intervalls vom Median der 11 umliegenden.
-  - Beide werden an einer mitlaufenden Schwelle gemessen: 5,2 × die halbe Spanne zwischen dem unteren und oberen Viertel der Werte, berechnet über die 91 umliegenden Schläge.
-  - Feste Regeln ordnen jeden auffälligen Schlag einer Art zu: Extraschlag, fehlender Schlag, zusätzlich erkannter Schlag, zu langes oder zu kurzes Intervall.
-  - Berichtete Güte: simulierte fehlende und zusätzliche Schläge zu 100 % erkannt, echte Extraschläge zu 97 % bei 99,9 % richtig belassenen normalen Schlägen.
+  - Es bildet zwei Hilfsreihen: die Differenz aufeinanderfolgender Intervalle und die Abweichung jedes Intervalls vom Median über 11 Intervalle, also das Intervall selbst und je 5 davor und danach.
+  - Jede Reihe hat ihre eigene mitlaufende Schwelle: 5,2 × die halbe Spanne zwischen dem unteren und oberen Viertel der Beträge, berechnet über ein Fenster von 91 Werten, also der Schlag selbst und je 45 davor und danach.
+  - Ein Schlag über der Schwelle ist noch kein Artefakt. Erst feste Regeln entscheiden das anhand typischer Muster und ordnen ihn einer Art zu: Extraschlag, fehlender Schlag, zusätzlich erkannter Schlag, zu langes oder zu kurzes Intervall. Schläge ohne passendes Muster bleiben normale Schläge.
+  - Berichtete Güte: simulierte fehlende und zusätzliche Schläge zu 100 % erkannt, echte Extraschläge zu 97 % bei 99,9 % richtig belassenen normalen Schlägen. Am schwersten zu erkennen waren leicht verschobene Schläge, danach blieben Fehler der HRV bis knapp 8 %. Geprüft wurde an simulierten Fehlern und echten Extraschlägen, nicht an Pulsintervallen vom Handgelenk, wo ungenau getroffene Pulswellen typisch sind. Ob das Verfahren dort trägt, zeigt erst ein Vergleich mit einem Brustgurt.
   - Die Autoren sind Gründer von Kubios.
-- **Umgang mit auffälligen Intervallen:** Sie werden entfernt. Über die entstandene Lücke hinweg wird keine Differenz gebildet. Eigene Festlegung.
-- **Fenster verwerfen:** Ein 5-Minuten-Fenster wird nicht ausgewertet, wenn mehr als 5 % der Schläge auffällig sind. Die Grenze stammt aus Dial 2025. Einen Standard gibt es nicht, üblich sind Grenzen zwischen 1 und 30 % (Peltola 2012).
+- **Umgang mit auffälligen Intervallen:** Sie werden entfernt. Über die entstandene Lücke hinweg wird keine Differenz gebildet. Eigene Festlegung, abweichend vom Verfahren: Lipponen & Tarvainen korrigieren auffällige Schläge je nach Art. Die RMSSD der App ist deshalb nicht direkt mit Werten vergleichbar, die Kubios korrigiert hat, etwa der Referenz in Dial 2025.
+  - Peltola 2012 gibt wieder, dass Löschen für die RMSSD nicht empfohlen wird. Gemeint ist dort Löschen mit Aneinanderschieben der Intervalle.
+  - Das Belassen der Lücke schnitt für die RMSSD in einer Simulation an EKG-Daten am besten unter den geprüften Verfahren ab (Morelli 2019, 30 bis 70 % fehlende Werte, Autoren mit Firmeninteressen). Leitlinien bevorzugen für die HRV allgemein Interpolation.
+- **Fenster verwerfen:** Ein 5-Minuten-Fenster wird nicht ausgewertet, wenn mehr als 5 % der Schläge auffällig sind. Eigene Festlegung. Die Zahl ist aus Dial 2025 übernommen, dort galt sie aber je Nacht und für den Brustgurt (von Kubios korrigierte Schläge). Munoz 2015 verwarf Aufzeichnungen ab mehr als 5 % interpolierten Intervallen. Einen festen Standard gibt es nicht. Üblich ist laut Peltola 2012, mindestens 80 % normale Intervalle zu verlangen. In einzelnen Studien wurden 1 bis 30 % der Intervalle bearbeitet. Bei kurzen Reihen können schon weniger als 5 % bearbeitete Intervalle die RMSSD verändern.
 
-**Vorbehalt:** Die Veröffentlichung von Lipponen & Tarvainen ist nicht frei zugänglich. Die Zahlen 5,2, 91 und 11 stammen aus frei verfügbaren Beschreibungen des Verfahrens und sind vor der Umsetzung am Originaltext zu prüfen. Umgesetzt wird das Verfahren eigenständig.
+**Vorbehalt:** Die Veröffentlichung von Lipponen & Tarvainen ist nicht frei zugänglich. Die Zahlen 5,2, 91 und 11 stammen aus frei verfügbaren Beschreibungen des Verfahrens und sind vor der Umsetzung am Originaltext zu prüfen. Dasselbe gilt für Einzelheiten, die nur die Code-Umsetzungen zeigen: Negative Abweichungen vom Median werden vor der Normierung verdoppelt, und die Zuordnung zu den Arten nutzt feste Grenzen (0,13 und 0,17 sowie 3 für die normierte Medianabweichung). Das Handbuch von Kubios beschreibt die Prüfung auf fehlende und zusätzliche Schläge abweichend mit der doppelten Schwelle. Umgesetzt wird das Verfahren eigenständig.
 
 ### 3.2 HRV als RMSSD (belegt)
 
@@ -101,13 +103,13 @@ RMSSD = Wurzel( Mittelwert( (RR[i+1] − RR[i])² ) )
 ```
 
 - RMSSD bildet die Aktivität des Parasympathikus ab und ist in kurzen Fenstern stabil.
-- **Fensterlänge:** 5 Minuten, das ist der übliche Mindestwert. 2 Minuten liefern praktisch dasselbe Ergebnis (r = 0,99, Munoz 2015, 3.387 Personen), 1 Minute gilt bei sauberer Bereinigung als ausreichend (Shaffer 2020).
+- **Fensterlänge:** 5 Minuten, das ist der übliche Mindestwert. 2 Minuten aus derselben Ruhemessung im Liegen hängen sehr eng mit 4 bis 5 Minuten zusammen (lnRMSSD r = 0,99, Munoz 2015, 3.387 Personen). Im Gruppenmittel gibt es kaum einen Unterschied, der Einzelwert weicht aber bis etwa ±18 % ab. Bei Gesunden in Ruhe kann 1 Minute reichen, wenn Artefakte sorgfältig entfernt werden (Shaffer & Ginsberg 2017, ähnlich Shaffer 2020). Austauschbar mit 5 Minuten sind solche Werte laut beiden Übersichten nicht.
 - **Logarithmus:** Für Vergleiche über Tage wird der natürliche Logarithmus (lnRMSSD) verwendet. Er macht die Verteilung annähernd normal und den Messfehler gleichmäßiger.
 - **Keine Frequenzmaße:** Das Verhältnis LF/HF hängt von der Atmung ab und bildet das Nervensystem nicht verlässlich ab (Billman 2013). Im Schlaf ist es schlecht wiederholbar (Herzig 2017).
 
 ### 3.3 Bewegungslose Fenster (eingeschränkt)
 
-Ein Fenster gilt als bewegungslos, wenn sich die Lage des Armbands darin nicht nennenswert ändert und der Hautkontakt durchgehend besteht. Das Vorgehen folgt Presby 2023: Fenster von 5 Minuten, alle 30 Sekunden weitergeschoben, nur ohne Bewegung im Beschleunigungssensor. Die Schwelle für „keine Bewegung“ ist eine eigene Festlegung und wird an echten Daten bestimmt.
+Ein Fenster gilt als bewegungslos, wenn sich die Lage des Armbands darin nicht nennenswert ändert und es durchgehend getragen wird, die Daten also keine Lücke haben. Das Vorgehen folgt Presby 2023: Fenster von 5 Minuten, alle 30 Sekunden weitergeschoben, nur ohne Bewegung im Beschleunigungssensor. Die Schwelle für „keine Bewegung“ ist eine eigene Festlegung und wird an echten Daten bestimmt.
 
 ### 3.4 Eigene Baseline (belegt)
 
@@ -115,16 +117,16 @@ Ruhepuls, HRV und Aktivierung werden immer gegen den eigenen Normalbereich geste
 
 **Warum:**
 
-- In einer Auswertung von 92.457 Erwachsenen liegt der normale Ruhepuls je nach Person zwischen 40 und 109 Schlägen/min. Alter, Geschlecht, BMI und Schlafdauer erklären davon höchstens 10 %. Bei derselben Person schwankt er von Woche zu Woche im Mittel nur um 3 Schläge/min (Quer 2020).
+- In einer Auswertung von 92.457 Erwachsenen liegt der normale Ruhepuls je nach Person zwischen 40 und 109 Schlägen/min. Alter, Geschlecht, BMI und Schlafdauer erklären davon höchstens 10 %. Innerhalb einer Woche liegen höchster und niedrigster Tageswert derselben Person typischerweise nur etwa 3 Schläge/min auseinander (Quer 2020).
 - Für die HRV gilt dasselbe: Der Mittelwert in Studien liegt bei 42 ms, die Spanne zwischen den Studien bei 19 bis 75 ms (Nunan 2010), und sie sinkt mit dem Alter auf etwa die Hälfte (Voss 2015).
 
 **Wie stark die eigenen Werte von Nacht zu Nacht streuen:**
 
 | Wert | Streuung bei derselben Person | Quelle |
 |---|---|---|
-| Ruhepuls im Schlaf | etwa 4 bis 5 Schläge/min, rund 4 bis 9 % | Miller 2020 (WHOOP-Nutzer), Mishica 2022 |
-| RMSSD im Schlaf | rund 10 bis 12 % über die ganze Nacht, in Millisekunden bis 27 % | Mishica 2022, Miller 2020 |
-| lnRMSSD im Schlaf | etwa 6 %, je nach Person 3 bis 12 % | Costa 2019 |
+| Ruhepuls im Schlaf | rund 4 % als Mittel der Nacht. Etwa 5 Schläge/min oder 9 % als 5-Minuten-Wert am Ende der letzten Tiefschlafphase | Mishica 2022, Miller 2020 (WHOOP-Nutzer) |
+| RMSSD im Schlaf | rund 9 bis 12 % als Wert der Nacht, 27 % als 5-Minuten-Wert am Ende der letzten Tiefschlafphase | Mishica 2022, Miller 2020 |
+| lnRMSSD im Schlaf | etwa 6 %, je nach Person 3 bis 12 %, aus 10 Minuten Tiefschlaf. Wegen des Logarithmus nicht mit der Streuung der RMSSD in Millisekunden vergleichbar | Costa 2019 |
 | Atemfrequenz im Schlaf | etwa 0,5 Atemzüge/min, rund 3 % | Miller 2020 |
 
 Eine einzelne Nacht sagt deshalb wenig. Bewertet werden Mittelwerte über mehrere Nächte (Abschnitt 6).
@@ -138,7 +140,7 @@ Eine einzelne Nacht sagt deshalb wenig. Bewertet werden Mittelwerte über mehrer
 
 Grundlage aller Pulswerte ist der Minutenwert, nie die einzelne Sekunde (Abschnitt 2.2).
 
-- **Sekundenwerte:** Nach jedem Sync liest die App den Puls jedes Datensatzes aus den gespeicherten Originalpaketen und legt ihn je Sekunde ab. Puls 0 wird nicht übernommen, ebenso Datensätze einer anderen Formatversion als 24. Version 25 trägt an dieser Stelle keinen Puls (siehe [protokoll.md](protokoll.md)). Liefert das Armband eine Sekunde doppelt, gilt der zuletzt gelesene Wert.
+- **Sekundenwerte:** Nach jedem Download im Vordergrund, beim Öffnen und nach Mitternacht liest die App den Puls jedes Datensatzes aus den gespeicherten Originalpaketen und legt ihn je Sekunde ab. Puls 0 wird nicht übernommen, ebenso Datensätze einer anderen Formatversion als 24. Version 25 trägt an dieser Stelle keinen Puls (siehe [protokoll.md](protokoll.md)). Liefert das Armband eine Sekunde doppelt, gilt der zuletzt gelesene gültige Wert (Version 24, Puls über 0).
 - **Minutenwert:** Median der Sekunden einer Minute. Eine Minute zählt nur mit mindestens 20 Sekunden Daten. Weniger reicht nicht, um einzelne Ausreißer abzufangen. Die Zahl 20 ist eine eigene Festlegung.
 - **Stundenwert** im Diagramm „Puls heute“: Mittel der Minutenwerte der Stunde. Stunden ohne Minutenwert bleiben eine Lücke.
 - **Tief, Mittel, Hoch:** niedrigster Minutenwert, Mittel aller Minutenwerte und höchster Minutenwert des Tages.
@@ -163,7 +165,7 @@ Code: `HeartDay.swift` in BandKit, Ablage der Sekundenwerte in `SQLiteStore` (Ta
 
 **Abweichung von der Lehrbuch-Definition:** Die Schlafeffizienz bezieht sich üblicherweise auf die Zeit im Bett, also einschließlich der Einschlafdauer. Das Armband weiß nicht, wann man sich zum Schlafen hingelegt hat. Die App rechnet deshalb im Schlaffenster, wie es auch van Hees 2018 tut. Der Wert fällt dadurch höher aus.
 
-### 4.2 Schlaf erkennen (belegt, mit den Daten des Armbands noch zu prüfen)
+### 4.2 Schlaf erkennen (eingeschränkt, nur an anderen Geräten geprüft, mit den Daten des Armbands noch zu prüfen)
 
 Verwendet werden zwei veröffentlichte Verfahren mit festen Regeln. Keins braucht ein trainiertes Modell.
 
@@ -173,15 +175,17 @@ Verwendet werden zwei veröffentlichte Verfahren mit festen Regeln. Keins brauch
 Winkel = atan( a_z ÷ Wurzel(a_x² + a_y²) ) × 180 ÷ π
 ```
 
+- `a_x`, `a_y` und `a_z` sind nicht die einzelnen Messwerte, sondern je Achse der Median über ein gleitendes Fenster von 5 Sekunden. Bei etwa einer Messung pro Sekunde sind das 5 Werte. Der Median filtert laut den Autoren Atembewegungen und Bewegungen des Bettpartners heraus. Darauf beruht die Schwelle von 5° in Schritt 3.
 - `a_z` ist die Achse senkrecht zur Haut.
-- Der Winkel wird über je 5 Sekunden gemittelt.
-- Die Veröffentlichung von 2018 druckt dieselbe Formel ohne Wurzel. Maßgeblich ist die Fassung von 2015.
+- Der Winkel wird danach über je 5 Sekunden gemittelt.
+- Die Veröffentlichung von 2018 druckt die Formel im Text ohne Wurzel, in Abbildung 1 mit Wurzel. Maßgeblich ist die Fassung mit Wurzel wie 2015.
+- Vorher kalibrieren die Autoren die Rohdaten und erkennen Zeiten, in denen das Gerät nicht getragen wurde. Die Tragezeit kommt in der App aus den Lücken in den Daten (Abschnitt 2).
 
 **Schritt 2: Schlaffenster (van Hees 2018)**
 
 1. Betrag der Änderung des Winkels zwischen aufeinanderfolgenden 5-Sekunden-Werten bilden.
 2. Darüber einen gleitenden Median mit 5 Minuten Fensterbreite legen.
-3. Schwelle je Tag (12 Uhr bis 12 Uhr): das 10. Perzentil dieser Werte, multipliziert mit 15.
+3. Schwelle je Tag (12 Uhr bis 12 Uhr): das 10. Perzentil dieser Werte, multipliziert mit 15. In der Laborprüfung von 2018 und in GGIR wird die Schwelle auf 0,13 bis 0,50° begrenzt. Diese Grenzen stammen von Geräten mit 85 bis 100 Messungen pro Sekunde.
 4. Blöcke unter der Schwelle suchen und nur die behalten, die länger als 30 Minuten dauern.
 5. Lücken von weniger als 60 Minuten zwischen solchen Blöcken dazuzählen.
 6. Der längste Block des Tages ist das Schlaffenster.
@@ -190,33 +194,36 @@ Den Faktor 15 haben die Autoren durch Sichtprüfung gefunden, nicht durch Optimi
 
 **Schritt 3: Schlaf und Wach im Fenster (van Hees 2015)**
 
-Als Schlaf gilt jeder Abschnitt, in dem sich der Winkel mindestens 5 Minuten lang um nicht mehr als 5° ändert. Alles andere im Schlaffenster ist Wachzeit.
+Als Schlaf gilt jeder Abschnitt von mindestens 5 Minuten, in dem sich der Winkel von einem 5-Sekunden-Wert zum nächsten nie um mehr als 5° ändert. Alles andere im Schlaffenster ist Wachzeit.
 
 **Gegenprobe über den Puls (Perez-Pozuelo 2022)**
 
 Ein zweites Verfahren bestimmt das Schlaffenster nur aus dem Puls:
 
-- Schlaf, wenn der Puls unter dem 0,325-Quantil der eigenen 24-Stunden-Verteilung liegt (Tag ab 15 Uhr gerechnet).
-- Glättung mit einem gleitenden Median über 5 Minuten, Blöcke ab 20 Minuten, Lücken bis 90 Minuten werden überbrückt.
-- Die Ränder werden über die Streuung des Pulses nachgeschärft (gleitende Standardabweichung über 10 Minuten, Schwelle 6 Schläge/min).
+- Der Puls wird vorher zu Epochen gemittelt, in der Studie zu 15 Sekunden bis 1 Minute.
+- Schlaf, wenn der Puls unter dem 0,325-Quantil der eigenen 24-Stunden-Verteilung liegt (Tag ab 15 Uhr gerechnet). Das Quantil entspricht laut den Autoren etwa 8 Stunden des Tages, setzt also eine Nacht dieser Länge voraus.
+- Glättung mit einem gleitenden Median über 5 Minuten, Blöcke ab 20 Minuten, Lücken bis 90 Minuten werden überbrückt. Blöcke mit mehr als 90 Minuten Wach in den 4 Stunden davor zählen nicht.
+- Die Ränder werden über die Streuung des Pulses nachgeschärft (gleitende Standardabweichung über 10 Minuten, Schwelle 6 Schläge/min). Gesucht wird von 240 Minuten vor bis 60 Minuten nach der vorläufigen Grenze. Beim Einschlafen gilt die letzte, beim Aufwachen die erste Epoche mit einer Streuung ab 6 Schlägen/min.
 
-Die App rechnet beide Fenster. Weichen sie stark voneinander ab, wird die Nacht als unsicher markiert und zur Korrektur angeboten. Die Grenze dafür ist eine eigene Festlegung.
+Die App rechnet beide Fenster. Weichen sie stark voneinander ab, wird die Nacht als unsicher markiert und zur Korrektur angeboten. Die Grenze dafür ist eine eigene Festlegung. Ein Versatz ist zu erwarten: Im Labor lag das Puls-Fenster 29 bis 55 Minuten zu kurz, das Winkel-Fenster 44 Minuten zu lang (siehe Tabelle).
 
 **Validierung gegen das Schlaflabor**
 
 | Verfahren | Stichprobe | Ergebnis |
 |---|---|---|
 | van Hees 2015, Schlaf im Fenster | 28 Patienten einer Schlafklinik | Übereinstimmung 83 %, Schlaf zu 91 % erkannt, Wach zu 45 %, Schlafdauer im Mittel 31 min zu lang (Streuung 38 min) |
-| van Hees 2018, Schlaffenster | 22 Gesunde | Einschlafzeit im Mittel 20 min zu früh, mittlerer Fehler 33 min. Aufwachzeit mittlerer Fehler 21 min. Dauer des Fensters im Mittel 2 min daneben, mittlerer Fehler 38 min |
-| van Hees 2018, Schlaffenster | 28 Patienten | Einschlafzeit mittlerer Fehler 31 bis 40 min, Aufwachzeit 33 bis 47 min, Dauer 64 bis 71 min. Bei 7 von 28 lag das Fenster um mehr als 2 Stunden daneben. Effizienz etwa 9 Prozentpunkte zu hoch |
+| van Hees 2018, Schlaffenster | 22 Gesunde | Einschlafzeit im Mittel 20 min zu früh, mittlerer absoluter Fehler 33 min. Aufwachzeit mittlerer absoluter Fehler 21 min. Dauer des Fensters im Mittel 2 min daneben, mittlerer absoluter Fehler 38 min |
+| van Hees 2018, Schlaffenster | 28 Patienten | Einschlafzeit mittlerer absoluter Fehler 31 bis 40 min, Aufwachzeit 33 bis 47 min, Dauer 64 bis 71 min. Bei 7 von 28 lag das Fenster um mehr als 2 Stunden daneben. Effizienz etwa 9 Prozentpunkte zu hoch |
 | Patterson 2023, unabhängige Nachprüfung der Regel von 2015 | dieselben 28 Patienten | Übereinstimmung 76 %, Schlaf 84 %, Wach 48 %. Einfache Regeln schätzen die Schlafkennzahlen so robust wie trainierte Modelle |
-| Perez-Pozuelo 2022, Puls-Verfahren | 22 Personen, Apple Watch | Schlafdauer im Mittel 29 min zu kurz. Das Winkel-Verfahren lag im selben Datensatz 44 min zu lang |
+| Perez-Pozuelo 2022, Puls-Verfahren mit dem Nacht-Parametersatz (Quantil 0,80, Lücken bis 420 min) | 22 Personen mit Apple Watch, 1.154 Personen in MESA (Puls aus dem EKG) | Dauer des Schlaffensters im Mittel 29 min zu kurz, in MESA 55 min zu kurz. Das Winkel-Verfahren lag im Datensatz mit Apple Watch 44 min zu lang. Den Ganztags-Satz der App (0,325, 20, 90) haben die Autoren nur gegen Schlaftagebücher geprüft, Abweichung 9,8 und 17,6 min |
+| Sansom 2023, GGIR ohne Schlaftagebuch (Fenster nach 2018, Schlaf nach 2015) | 832 Erwachsene aus der Bevölkerung, ActiGraph mit 30 Messungen pro Sekunde | Schlafdauer im Mittel 26 min zu lang (Standardabweichung 69 min), Grenzen der Übereinstimmung −109 bis +162 min, Übereinstimmung schlecht (ICC 0,38). Kurze Nächte wurden stärker überschätzt |
 
 **Offene Punkte:**
 
-- Alle Validierungen nutzten Beschleunigungsdaten mit 50 bis 100 Messungen pro Sekunde. Das Armband liefert die Lage etwa einmal pro Sekunde. Das Verfahren selbst braucht nur 5-Sekunden-Mittel, es sollte also reichen. Eine Studie dazu wurde nicht gefunden. **Vor allem anderen an eigenen Nächten prüfen.**
+- Alle Validierungen nutzten Beschleunigungsdaten mit 30 bis 100 Messungen pro Sekunde, alle am Handgelenk. Das Armband liefert die Lage etwa einmal pro Sekunde. Ab den 5-Sekunden-Werten rechnet das Verfahren nur mit diesen, die gleitenden Mediane bilden die Autoren aber aus den Rohdaten. Ob eine Messung pro Sekunde reicht, ist nicht belegt, eine Studie dazu wurde nicht gefunden. Am Oberarm ist das Verfahren ungeprüft. **Vor allem anderen an eigenen Nächten prüfen.**
 - Das Verfahren findet nur das längste Schlaffenster des Tages. Nickerchen werden zunächst nicht ausgewertet.
-- Hautkontakt 0 heißt nicht getragen und schließt Schlaf aus. Eigene Festlegung.
+- Die Autoren nennen in der Dokumentation von GGIR zwei typische Fehlbilder: Eine ungewöhnlich lange Unterbrechung des Schlafs führt dazu, dass nur eine Hälfte der Nacht erkannt wird. Bei zerstückeltem Schlaf mit langem Mittagsschlaf wird der Mittagsschlaf zum Hauptschlaf.
+- Lücken in den Daten heißen nicht getragen und schließen Schlaf aus. Eigene Festlegung.
 
 Übernommen werden nur die veröffentlichten Verfahren, kein Code aus GGIR oder anderen Projekten.
 
@@ -234,23 +241,28 @@ Die Tabelle zeigt, wie gut WHOOPs eigene Auswertung abschneidet. Sie ist der Ma�
 
 **Folgen für die App:**
 
-- Die Schlafdauer ist im Mittel auf etwa 10 bis 30 Minuten genau, einzelne Nächte können um mehr als eine Stunde abweichen.
-- Ruhiges Wachliegen sieht wie Schlaf aus. Nur etwa die Hälfte der Wachzeit wird erkannt. Wachzeit und Aufwachphasen sind Untergrenzen.
-- Die Effizienz fällt etwa 4 bis 5 Prozentpunkte zu hoch aus.
+- Im Mittel liegt die Schlafdauer je nach Studie 8 bis 25 Minuten zu lang oder zu kurz. Der typische Fehler einer einzelnen Nacht liegt bei 30 bis 50 Minuten (mittlere absolute Abweichung), einzelne Nächte weichen um mehr als eine Stunde ab (Miller 2022, Schyvens 2025).
+- Ruhiges Wachliegen sieht wie Schlaf aus. Nur etwa die Hälfte der Wach-Abschnitte wird erkannt. Trotzdem ist die Wachzeit keine verlässliche Untergrenze, weil auch Schlaf als Wach gezählt wird. Beim WHOOP 4.0 lag sie im Mittel 19 Minuten zu niedrig, in einzelnen Nächten aber bis etwa 74 Minuten zu hoch (Schyvens 2025). Beim WHOOP 3.0 lag sie im Mittel 13 bis 18 Minuten zu hoch (Miller 2021 automatisch, Miller 2022). Wachzeit und Aufwachphasen sind deshalb nur grobe Schätzungen.
+- Beim WHOOP 4.0 fiel die Effizienz im Mittel 4,1 Prozentpunkte zu hoch aus (Schyvens 2025). Lee 2025 findet über verschiedene Armbänder eine Abweichung von 4,7 Prozentpunkten, die Richtung ist dort nicht eindeutig.
 
-### 4.4 Richtwerte (belegt)
+### 4.4 Richtwerte (belegt, Übertragung auf die App eingeschränkt)
 
 | Kennzahl | gut | nicht gut | Quelle |
 |---|---|---|---|
 | Schlafdauer, 18 bis 64 Jahre | 7 bis 9 Stunden | unter 6 oder über 10 Stunden (18 bis 25 Jahre: über 11) | National Sleep Foundation 2015 |
 | Schlafdauer, ab 65 Jahre | 7 bis 8 Stunden | unter 5 oder über 9 Stunden | National Sleep Foundation 2015 |
-| Schlafdauer | regelmäßig mindestens 7 Stunden | | AASM und Sleep Research Society 2015 |
-| Schlafeffizienz | ab 85 % | bis 74 % | National Sleep Foundation 2017 |
-| Wachzeit nach dem Einschlafen | höchstens 20 Minuten | ab 41 Minuten | National Sleep Foundation 2017 |
-| Aufwachphasen über 5 Minuten | höchstens eine pro Nacht | vier oder mehr | National Sleep Foundation 2017 |
-| Einschlafdauer | höchstens 30 Minuten | ab 46 Minuten | National Sleep Foundation 2017, in der App nicht messbar |
+| Schlafdauer, 18 bis 60 Jahre | regelmäßig mindestens 7 Stunden. Über 9 Stunden ist der Nutzen laut Gremium unklar | | AASM und Sleep Research Society 2015 |
+| Schlafeffizienz | ab 85 % | bis 74 % (18 bis 25 Jahre: bis 64 %) | National Sleep Foundation 2017 |
+| Wachzeit nach dem Einschlafen | höchstens 20 Minuten | ab 41 Minuten (ab 65 Jahre: keine Festlegung) | National Sleep Foundation 2017 |
+| Aufwachphasen über 5 Minuten | höchstens eine pro Nacht (ab 65 Jahre: höchstens zwei) | vier oder mehr | National Sleep Foundation 2017 |
+| Einschlafdauer | höchstens 30 Minuten | ab 46 Minuten (ab 65 Jahre: ab 61 Minuten) | National Sleep Foundation 2017, in der App nicht messbar |
 
 Zwischen „gut“ und „nicht gut“ liegt ein Bereich, für den sich das Gremium nicht festgelegt hat. Die App zeigt ihn neutral.
+
+**Übertragung auf die App:**
+
+- Die Schwellen der NSF 2017 beziehen sich auf Schlafdauer ÷ Zeit im Bett und auf eine genaue Erkennung von Wach. Die App teilt durch das kürzere Schlaffenster (Abschnitt 4.1), und das Armband erkennt Wach nur etwa zur Hälfte (Abschnitt 4.3). Ihre Effizienz liegt deshalb eher über dem Wert, den die NSF meint, und „gut ab 85 %“ wird zu leicht erreicht. Effizienz, Wachzeit und Aufwachphasen sind nur eine grobe Orientierung.
+- Die Richtwerte zur Schlafdauer beruhen überwiegend auf selbst berichteter Dauer. Die Kohortenstudien dahinter trennen Zeit im Bett und Schlaf oft nicht (Hirshkowitz 2015). Gemessener Schlaf liegt im Mittel deutlich unter selbst berichtetem. Gemessene 6 bis 7 Stunden zeigt die App deshalb neutral und nicht als Mangel, obwohl die AASM regelmäßig weniger als 7 Stunden mit gesundheitlichen Folgen verbindet.
 
 **Was hinter der Schlafdauer steht:**
 
@@ -261,7 +273,7 @@ Zwischen „gut“ und „nicht gut“ liegt ein Bereich, für den sich das Grem
 
 WHOOP errechnet einen täglichen Schlafbedarf aus einer persönlichen Basis, der Belastung und der Schlafschuld. Die Formel ist nicht veröffentlicht. Ein geprüftes Verfahren, den individuellen Bedarf oder eine Schlafschuld aus Armbanddaten zu bestimmen, wurde nicht gefunden. Das einzige gefundene Verfahren braucht mehrere Tage verlängerten Schlaf im Labor (Kitamura 2016).
 
-Die App rechnet deshalb gegen ein Ziel, das der Nutzer selbst einstellt, und zeigt daneben den Richtwert von 7 bis 9 Stunden.
+Die App rechnet deshalb gegen ein Ziel, das der Nutzer selbst einstellt, und zeigt daneben den Richtwert für sein Alter: 7 bis 9 Stunden von 18 bis 64 Jahren, 7 bis 8 Stunden ab 65 Jahren.
 
 ### 4.6 Regelmäßigkeit (belegt)
 
@@ -270,31 +282,33 @@ Die App rechnet deshalb gegen ein Ziel, das der Nutzer selbst einstellt, und zei
 Der Index gibt an, wie wahrscheinlich man zu zwei Zeitpunkten im Abstand von 24 Stunden im selben Zustand ist (schlafend oder wach):
 
 ```
-SRI = −100 + 200 ÷ (M × (N − 1)) × Anzahl der übereinstimmenden Paare
+SRI = −100 + 200 × Anzahl der übereinstimmenden Paare ÷ Anzahl der gültigen Paare
 ```
 
-- `M` ist die Zahl der Zeitabschnitte pro Tag, `N` die Zahl der Tage.
 - Ein Paar sind zwei Abschnitte im Abstand von genau 24 Stunden. Es stimmt überein, wenn beide Schlaf oder beide Wach sind.
+- Gültig ist ein Paar nur, wenn beide Abschnitte Daten haben (Phillips 2017). Lücken zählen so nicht als Abweichung. Bei lückenlosen Daten gibt es M × (N − 1) gültige Paare, `M` ist die Zahl der Zeitabschnitte pro Tag, `N` die Zahl der Tage.
 - 100 heißt jeden Tag gleich, 0 heißt zufällig.
-- Formel nach Lunsford-Avery 2018, dort mit Abschnitten von 30 Sekunden. Die App rechnet mit Minuten wie Phillips 2017.
-- Voraussetzung: mindestens 5 Tage mit gültigen Paaren (Windred 2024: mindestens 120 Stunden).
+- Lunsford-Avery 2018 schreibt die Formel für lückenlose Aufzeichnungen mit dem festen Nenner M × (N − 1), dort mit Abschnitten von 30 Sekunden. Die App rechnet mit Minuten wie Phillips 2017.
+- Voraussetzung: mindestens 120 Stunden gültige Paare, also 5 Tage, gezählt nach Abzug der Zeiten ohne Daten (Windred 2024).
 
-**Was dafür spricht:** In der UK Biobank (60.977 Personen mit Bewegungssensor, 7 Tage) sagt die Regelmäßigkeit die Sterblichkeit besser vorher als die Schlafdauer. Gegenüber dem unregelmäßigsten Fünftel haben die anderen ein um 20 bis 30 % niedrigeres Sterberisiko, wenn Alter, Lebensstil und Vorerkrankungen herausgerechnet sind (Windred 2024). Ohne diese Bereinigung sind es 28 bis 48 %. Das ist ein Zusammenhang, kein Beweis für Ursache.
+**Was dafür spricht:** In der UK Biobank (60.977 Personen mit Bewegungssensor, 7 Tage) sagt die Regelmäßigkeit die Sterblichkeit besser vorher als die Schlafdauer. Gegenüber dem unregelmäßigsten Fünftel haben die anderen ein um 20 bis 30 % niedrigeres Sterberisiko, wenn Alter, Geschlecht, Herkunft, Bewegung, soziale Lage, Rauchen, Schichtarbeit und Medikamente gegen Bluthochdruck oder Cholesterin herausgerechnet sind (Windred 2024). Nur nach Alter, Geschlecht und Herkunft bereinigt sind es 28 bis 48 %. Das ist ein Zusammenhang, kein Beweis für Ursache.
 
-**Vergleichswerte sind nicht übertragbar.** In derselben Kohorte liegt der mittlere SRI je nach Auswertung bei 81 (Windred 2024) oder bei 60 (Cribb 2023). Die App bewertet den SRI deshalb nicht gegen fremde Schwellen, sondern zeigt ihn im eigenen Verlauf.
+**Vergleichswerte sind nicht übertragbar.** In derselben Kohorte liegt der Median des SRI je nach Auswertung bei 81 (Windred 2024) oder bei 60 (Cribb 2023). Die App bewertet den SRI deshalb nicht gegen fremde Schwellen, sondern zeigt ihn im eigenen Verlauf.
 
-**Zweite Kennzahl mit festen Stufen: Streuung der Einschlafzeit (Huang 2020)**
+**Zweite Kennzahl: Streuung der Einschlafzeit (Huang 2020)**
 
-Standardabweichung der Einschlafzeit über 7 Tage, in einer Kohorte mit 1.992 Personen gegen Herz-Kreislauf-Ereignisse geprüft:
+Standardabweichung der Einschlafzeit über 7 Tage, gemessen mit Bewegungssensor am Handgelenk plus Schlaftagebuch und von geschulten Auswertern bestimmt. Geprüft in einer Kohorte mit 1.992 Personen ohne Herz-Kreislauf-Erkrankung, bei der Messung im Mittel etwa 69 Jahre alt, gegen 111 Herz-Kreislauf-Ereignisse in knapp 5 Jahren:
 
-| Streuung der Einschlafzeit | Risiko gegenüber der ruhigsten Gruppe |
+| Streuung der Einschlafzeit | Risiko gegenüber der ruhigsten Gruppe (95-%-Konfidenzintervall) |
 |---|---|
 | bis 30 Minuten | Vergleichsgruppe |
-| 31 bis 60 Minuten | 1,16-fach |
-| 61 bis 90 Minuten | 1,52-fach |
-| über 90 Minuten | 2,11-fach |
+| 31 bis 60 Minuten | 1,16-fach (0,64 bis 2,13), nicht gesichert |
+| 61 bis 90 Minuten | 1,52-fach (0,81 bis 2,88), nicht gesichert |
+| über 90 Minuten | 2,11-fach (1,13 bis 3,91) |
 
-Für die Streuung der Schlafdauer gilt Entsprechendes: bis 60 Minuten Vergleichsgruppe, über 120 Minuten 2,14-faches Risiko. Solche Streuungsmaße brauchen mehr als eine Woche Daten, um stabil zu sein (Fischer 2021).
+Die Grenzen in 30-Minuten-Schritten sind Auswertungsgruppen, keine geprüften Schwellen. Gesichert ist nur die Stufe über 90 Minuten, und auch sie nennen die Autoren eine vorläufige Zielgröße. Unter 45 Jahren gibt es keine Daten. Die App schätzt die Einschlafzeit ohne Tagebuch, mit einem mittleren absoluten Fehler um eine halbe Stunde (Abschnitt 4.2). Zufällige Fehler je Nacht erhöhen die gemessene Streuung, die Stufen sind deshalb nur näherungsweise übertragbar.
+
+Für die Streuung der Schlafdauer gilt Entsprechendes: bis 60 Minuten Vergleichsgruppe, über 120 Minuten 2,14-faches Risiko. Mit 7 Tagen oder weniger fällt die Standardabweichung systematisch etwas zu klein aus, die Unregelmäßigkeit wird also unterschätzt (Fischer 2021, Simulation). Huangs Stufen beruhen selbst auf 7 Tagen. Rechnet die App über mehr Tage, liegt ihr Wert im Mittel höher als in Huangs Daten.
 
 ### 4.7 Schlafphasen (schwach)
 
@@ -311,17 +325,17 @@ Für die Streuung der Schlafdauer gilt Entsprechendes: bis 60 Minuten Vergleichs
 
 **Was das bedeutet:**
 
-- Alle Verfahren sind an Schlaflabor-Daten trainierte Modelle. Ein geprüftes Verfahren mit festen Regeln wurde nicht gefunden.
+- Alle Verfahren sind trainierte Modelle. Als Referenz dienten Daten aus dem Schlaflabor, bei Beattie 2017 Heimaufzeichnungen mit EEG. Ein geprüftes Verfahren mit festen Regeln wurde nicht gefunden.
 - Die Fehler von WHOOP 3.0 und 4.0 gehen in entgegengesetzte Richtungen (Tiefschlaf einmal 20 min zu wenig, einmal 31 min zu viel). Die Phasen sind also nicht nur ungenau, sondern je nach Verfahren anders verzerrt.
-- Für Zielwerte fehlt die Grundlage: Das Gremium der National Sleep Foundation fand 2017 bei der Schlafarchitektur wenig Einigkeit. Genannt werden für Erwachsene 21 bis 30 % REM und 16 bis 20 % Tiefschlaf als gut.
+- Für Zielwerte fehlt die Grundlage: Das Gremium der National Sleep Foundation fand 2017 bei der Schlafarchitektur wenig Einigkeit. Genannt werden nur für 26 bis 64 Jahre 21 bis 30 % REM und 16 bis 20 % Tiefschlaf als gut.
 - Mit dem Alter sinkt der Tiefschlaf-Anteil um etwa 2 Prozentpunkte pro Jahrzehnt (Ohayon 2004). Eine neuere Metaanalyse findet dafür keinen gesicherten Effekt (Boulos 2019).
 
 **Umgang in der App:**
 
 - Phasen sind nachrangig und kommen erst, wenn Dauer, Wachzeit und Regelmäßigkeit an echten Nächten stimmen.
-- Sie werden als grobe Schätzung gekennzeichnet, mit einem Fehler in der Größenordnung von 30 Minuten pro Phase.
+- Sie werden als grobe Schätzung gekennzeichnet. Der mittlere absolute Fehler je Phase und Nacht lag beim WHOOP 3.0 bei 31 bis 44 Minuten (Miller 2022), beim WHOOP 4.0 bei 35 bis 62 Minuten, in einzelnen Nächten über ±100 Minuten (Schyvens 2025).
 - Verglichen wird nur mit dem eigenen Schnitt der letzten Wochen, ohne „gut“ oder „schlecht“.
-- Umsetzung in zwei Schritten: zuerst Wach, NREM und REM mit einem kleinen Modell, das auf den Daten von Walch trainiert ist. Die Trennung von Leicht und Tief folgt nur, wenn sie an echten Nächten plausibel ausfällt. Ob ein auf Apple-Watch-Daten trainiertes Modell auf WHOOP-Daten funktioniert, ist ungeprüft.
+- Umsetzung in zwei Schritten: zuerst Wach, NREM und REM mit einem kleinen Modell, das auf den Daten von Walch trainiert ist. Die Trennung von Leicht und Tief folgt nur, wenn sie an echten Nächten plausibel ausfällt. Ob ein auf Apple-Watch-Daten trainiertes Modell auf WHOOP-Daten funktioniert, ist ungeprüft. Walchs Ergebnis gilt für eine Aktivitätszählung aus Rohdaten mit etwa 50 Messungen pro Sekunde, geglätteten Puls und eine Näherung der Uhrzeit. Aus Lagewerten mit etwa einer Messung pro Sekunde lässt sich die Aktivitätszählung nicht gleich bilden. Ein Modell muss deshalb auf heruntergerechneten Daten von PhysioNet neu trainiert und an WHOOP-Nächten geprüft werden.
 
 ## 5. Belastung
 
