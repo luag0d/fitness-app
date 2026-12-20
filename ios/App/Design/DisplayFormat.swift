@@ -15,6 +15,15 @@ enum DisplayFormat {
         ByteCountFormatter.string(fromByteCount: Int64(count), countStyle: .file)
     }
 
+    /// Size in megabytes (10^6 bytes) without unit, German: "4,2" below 10 MB, "128" from
+    /// 10 MB on.
+    static func megabytes(_ bytes: Int) -> String {
+        let megabytes = Double(bytes) / 1_000_000
+        // Decided on the rounded value, so 9.96 MB becomes "10" and not "10,0".
+        let digits = (megabytes * 10).rounded() / 10 < 10 ? 1 : 0
+        return megabytes.formatted(.number.precision(.fractionLength(digits)).locale(Locale(identifier: "de_DE")))
+    }
+
     static func date(_ date: Date) -> String {
         date.formatted(date: .numeric, time: .shortened)
     }

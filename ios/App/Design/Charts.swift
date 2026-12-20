@@ -13,18 +13,32 @@ enum TrendAxis {
     case days
 }
 
-/// Values over time as bars or as a line with area. The newest value has the full
-/// colour, older ones are muted. Optional: the personal normal range as a band and a
-/// goal as dashed line.
+/// Values over time like `chart()` of the layout: dashed grid lines with their values on the
+/// right, a line (optionally with area) or bars. The newest value has the full colour, older
+/// ones are muted, days without data stay gaps. Optional: the personal normal range as a band
+/// and a goal as a dashed line. Tapping or dragging shows a vertical line, a dot and a label
+/// such as "18. Dez. · 48 ms" or "Keine Daten"; VoiceOver steps through the values by swiping
+/// up and down.
 struct TrendChart: View {
     let points: [TrendPoint]
     let topic: Topic
     let mode: ChartMode
     var axis: TrendAxis = .days
-    var normalRange: ClosedRange<Double>?
-    var goal: Double?
-    var height: CGFloat = 120
+    /// Unit in the selection label, e.g. "ms" or "/min"; empty for none.
+    var unit = ""
+    /// Decimal places of the values in the selection label.
+    var digits = 0
+    /// Fixed value range, e.g. 40...140 for the pulse; computed from the values if nil.
+    var scale: ClosedRange<Double>? = nil
+    var normalRange: ClosedRange<Double>? = nil
+    var goal: Double? = nil
+    /// Area under the line; only drawn as long as the line has no gap.
+    var showsArea = false
+    var height: CGFloat = 130
     let accessibilityText: String
+
+    @State private var selection: Date?
+    @Environment(\.palette) private var palette
 
     private struct Plotted: Identifiable {
         let date: Date
@@ -39,72 +53,113 @@ struct TrendChart: View {
 
     var body: some View {
         let plotted = self.plotted
-        let domain = yDomain(plotted)
-        // The area cannot be split into segments, so it is only drawn without gaps. With a
-        // normal range the band is the area, a second one under the line would hide it.
-        let showsArea = Set(plotted.map(\.segment)).count <= 1 && normalRange == nil
+        let ticks = self.ticks(for: plotted.map(\.value))
+        let domain = (ticks.first ?? 0)...(ticks.last ?? 1)
+        let drawsArea = showsArea && Set(plotted.map(\.segment)).count <= 1
+        let selected = selectedIndex
         Chart {
-            if let normalRange, let first = points.first?.date, let last = points.last?.date {
-                RectangleMark(xStart: .value("Beginn", first, unit: unit),
-                              xEnd: .value("Ende", last, unit: unit),
+            if let normalRange {
+                RectangleMark(xStart: .value("Beginn", xDomain.lowerBound),
+                              xEnd: .value("Ende", xDomain.upperBound),
                               yStart: .value("Untergrenze", normalRange.lowerBound),
                               yEnd: .value("Obergrenze", normalRange.upperBound))
-                    .foregroundStyle(topic.color.opacity(0.12))
+                    .foregroundStyle(topic.color.opacity(0.1))
             }
             ForEach(plotted) { point in
                 if mode == .bars {
-                    BarMark(x: .value("Zeit", point.date, unit: unit),
+                    BarMark(x: .value("Zeit", point.date, unit: dateUnit),
                             yStart: .value("Basis", domain.lowerBound),
-                            yEnd: .value("Wert", point.value))
+                            yEnd: .value("Wert", point.value),
+                            width: barWidth)
                         .foregroundStyle(point.isNewest ? topic.color : topic.muted)
-                        .cornerRadius(4)
+                        .cornerRadius(points.count > 60 ? 1 : 4)
                 } else {
-                    if showsArea {
-                        AreaMark(x: .value("Zeit", point.date, unit: unit),
+                    if drawsArea {
+                        AreaMark(x: .value("Zeit", point.date, unit: dateUnit),
                                  yStart: .value("Basis", domain.lowerBound),
                                  yEnd: .value("Wert", point.value))
-                            .foregroundStyle(topic.color.opacity(0.14))
-                            .interpolationMethod(.monotone)
+                            .foregroundStyle(LinearGradient(colors: [topic.color.opacity(0.32), topic.color.opacity(0.01)],
+                                                            startPoint: .top, endPoint: .bottom))
+                            .interpolationMethod(interpolation)
                     }
-                    LineMark(x: .value("Zeit", point.date, unit: unit),
+                    LineMark(x: .value("Zeit", point.date, unit: dateUnit),
                              y: .value("Wert", point.value),
                              series: .value("Abschnitt", point.segment))
                         .foregroundStyle(topic.color)
-                        .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
-                        .interpolationMethod(.monotone)
-                    if point.isolated && !point.isNewest {
-                        PointMark(x: .value("Zeit", point.date, unit: unit),
+                        .lineStyle(StrokeStyle(lineWidth: points.count > 30 ? 1.5 : 2.2, lineCap: .round, lineJoin: .round))
+                        .interpolationMethod(interpolation)
+                    if point.isNewest || point.isolated || points.count <= 7 {
+                        PointMark(x: .value("Zeit", point.date, unit: dateUnit),
                                   y: .value("Wert", point.value))
-                            .foregroundStyle(topic.color)
-                            .symbolSize(30)
-                    }
-                    if point.isNewest {
-                        PointMark(x: .value("Zeit", point.date, unit: unit),
-                                  y: .value("Wert", point.value))
-                            .foregroundStyle(topic.color)
-                            .symbolSize(70)
+                            .symbol {
+                                Circle()
+                                    .fill(topic.color)
+                                    .frame(width: point.isNewest ? 9 : 6, height: point.isNewest ? 9 : 6)
+                                    .overlay { Circle().stroke(palette.background, lineWidth: 2) }
+                            }
                     }
                 }
             }
             if let goal {
                 RuleMark(y: .value("Ziel", goal))
-                    .foregroundStyle(Theme.secondary)
-                    .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
+                    .foregroundStyle(palette.text.opacity(0.85))
+                    .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [5, 3]))
+            }
+            if let selected {
+                let point = points[selected]
+                RuleMark(x: .value("Auswahl", point.date, unit: dateUnit))
+                    .foregroundStyle(palette.muted)
+                    .lineStyle(StrokeStyle(lineWidth: 1))
+                    .annotation(position: .top, spacing: 4,
+                                overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
+                        Text(selectionLabel(selected))
+                            .font(.legend.monospacedDigit())
+                            .foregroundStyle(palette.background)
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 6)
+                            .background(palette.text, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+                    }
+                if let value = point.value {
+                    PointMark(x: .value("Auswahl", point.date, unit: dateUnit),
+                              y: .value("Wert", value))
+                        .symbol {
+                            Circle()
+                                .fill(Color.white)
+                                .frame(width: 8.6, height: 8.6)
+                                .overlay { Circle().stroke(topic.color, lineWidth: 2) }
+                        }
+                }
             }
         }
         .chartXScale(domain: xDomain)
         .chartYScale(domain: domain)
-        .chartYAxis(.hidden)
-        .chartXAxis {
-            AxisMarks(values: .stride(by: strideComponent, count: strideCount)) { _ in
-                AxisValueLabel(format: labelFormat)
-                    .font(.axis)
-                    .foregroundStyle(Theme.secondary)
+        .chartYAxis {
+            AxisMarks(position: .trailing, values: ticks) { value in
+                AxisGridLine(stroke: StrokeStyle(lineWidth: 1, dash: [3, 4]))
+                    .foregroundStyle(palette.rule)
+                AxisValueLabel {
+                    Text(Self.tickLabel(value.as(Double.self)))
+                }
+                .font(.axis)
+                .foregroundStyle(palette.muted)
             }
         }
+        .chartXAxis {
+            AxisMarks(values: axisDates) { value in
+                AxisValueLabel(format: labelFormat, anchor: labelAnchor(index: value.index, count: value.count))
+                    .font(.axis)
+                    .foregroundStyle(palette.muted)
+            }
+        }
+        .chartXSelection(value: $selection)
         .frame(height: height)
+        .padding(.top, 11)
         .accessibilityElement()
         .accessibilityLabel(accessibilityText)
+        .accessibilityValue(accessibilityValue)
+        .accessibilityAdjustableAction { direction in
+            step(up: direction == .increment)
+        }
     }
 
     /// Values without the gaps, numbered by segment: a nil between two values starts a
@@ -129,19 +184,45 @@ struct TrendChart: View {
         }
     }
 
-    /// Bars start at zero; a line gets some room below its lowest value, so changes
-    /// stay visible.
-    private func yDomain(_ plotted: [Plotted]) -> ClosedRange<Double> {
-        var values = plotted.map(\.value)
-        if let normalRange { values += [normalRange.lowerBound, normalRange.upperBound] }
-        if let goal { values.append(goal) }
-        guard let low = values.min(), let high = values.max() else { return 0...1 }
-        let span = max(high - low, 1)
-        let lower = mode == .bars ? min(0, low) : low - span * 0.25
-        return lower...(high + span * 0.08)
+    /// Grid lines from low to high in round steps; bars start at zero. A fixed scale gets
+    /// its bounds and middle.
+    private func ticks(for values: [Double]) -> [Double] {
+        if let scale {
+            let middle = (scale.lowerBound + scale.upperBound) / 2
+            return [scale.lowerBound, middle, scale.upperBound]
+        }
+        var all = values
+        if let normalRange { all += [normalRange.lowerBound, normalRange.upperBound] }
+        if let goal { all.append(goal) }
+        guard var low = all.min(), var high = all.max() else { return [0, 1] }
+        if mode == .bars { low = min(0, low) }
+        let step = Self.roundStep((high - low) / 2)
+        low = (low / step).rounded(.down) * step
+        high = (high / step).rounded(.up) * step
+        if high <= low { high = low + step }
+        return Array(stride(from: low, through: high + step / 2, by: step))
     }
 
-    private var unit: Calendar.Component { axis == .hours ? .hour : .day }
+    /// 1, 2, 2.5 or 5 times a power of ten, at least the given step.
+    private static func roundStep(_ raw: Double) -> Double {
+        guard raw > 0, raw.isFinite else { return 1 }
+        let power = pow(10, log10(raw).rounded(.down))
+        for factor in [1, 2, 2.5, 5] where factor * power >= raw {
+            return factor * power
+        }
+        return 10 * power
+    }
+
+    private static func tickLabel(_ value: Double?) -> String {
+        value.map { DisplayFormat.number($0, digits: 1) } ?? ""
+    }
+
+    private var dateUnit: Calendar.Component { axis == .hours ? .hour : .day }
+
+    private var interpolation: InterpolationMethod { points.count > 30 ? .linear : .monotone }
+
+    /// At most 23 pt wide like the layout; with many values a share of the slot.
+    private var barWidth: MarkDimension { points.count <= 7 ? .fixed(23) : .ratio(0.7) }
 
     /// The whole period, also the days or hours still to come.
     private var xDomain: ClosedRange<Date> {
@@ -149,34 +230,68 @@ struct TrendChart: View {
             let now = Date()
             return now...now.addingTimeInterval(1)
         }
-        let end = Calendar.current.date(byAdding: unit, value: 1, to: last) ?? last
+        let end = Calendar.current.date(byAdding: dateUnit, value: 1, to: last) ?? last
         return first...max(end, first.addingTimeInterval(1))
     }
 
-    private var strideComponent: Calendar.Component {
-        switch axis {
-        case .hours: .hour
-        case .days: points.count > 31 ? .month : .day
-        }
+    /// Labels in the middle of the day or hour: every value up to 7, otherwise five spread
+    /// over the period.
+    private var axisDates: [Date] {
+        let count = points.count
+        guard count > 0 else { return [] }
+        let indices = count <= 7
+            ? Array(0..<count)
+            : Array(Set((0..<5).map { Int((Double(count - 1) * Double($0) / 4).rounded()) })).sorted()
+        let half: TimeInterval = axis == .hours ? 30 * 60 : 12 * 60 * 60
+        return indices.map { points[$0].date.addingTimeInterval(half) }
     }
 
-    private var strideCount: Int {
-        switch axis {
-        case .hours: 6
-        case .days: points.count > 31 ? 1 : (points.count > 7 ? 7 : 1)
-        }
-    }
-
+    /// Weekdays for a week, otherwise the date; times for hours.
     private var labelFormat: Date.FormatStyle {
-        if axis == .hours { return .dateTime.hour(.defaultDigits(amPM: .omitted)) }
-        if points.count > 31 { return .dateTime.month(.abbreviated) }
-        if points.count > 7 { return .dateTime.day().month(.defaultDigits) }
-        return .dateTime.weekday(.abbreviated)
+        if axis == .hours { return .dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits) }
+        if points.count <= 7 { return .dateTime.weekday(.abbreviated) }
+        return .dateTime.day(.twoDigits).month(.twoDigits)
+    }
+
+    /// Like the layout: the first and last label of a line sit inside the plot.
+    private func labelAnchor(index: Int, count: Int) -> UnitPoint {
+        guard mode == .line, count > 1 else { return .top }
+        if index == 0 { return .topLeading }
+        if index == count - 1 { return .topTrailing }
+        return .top
+    }
+
+    /// The point under the finger or chosen with VoiceOver.
+    private var selectedIndex: Int? {
+        guard let selection, !points.isEmpty else { return nil }
+        return points.lastIndex { $0.date <= selection } ?? 0
+    }
+
+    private func selectionLabel(_ index: Int) -> String {
+        let point = points[index]
+        let when = axis == .hours
+            ? point.date.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
+            : point.date.formatted(.dateTime.day().month(.abbreviated))
+        guard let value = point.value else { return "\(when) · Keine Daten" }
+        let number = DisplayFormat.number(value, digits: digits)
+        return unit.isEmpty ? "\(when) · \(number)" : "\(when) · \(number) \(unit)"
+    }
+
+    private var accessibilityValue: String {
+        guard !points.isEmpty else { return "Keine Daten" }
+        let newest = points.lastIndex { $0.value != nil } ?? points.count - 1
+        return selectionLabel(selectedIndex ?? newest)
+    }
+
+    private func step(up: Bool) {
+        guard !points.isEmpty else { return }
+        let current = selectedIndex ?? (points.lastIndex { $0.value != nil } ?? points.count - 1)
+        let next = up ? min(current + 1, points.count - 1) : max(current - 1, 0)
+        selection = points[next].date
     }
 }
 
-/// A value against the personal normal range: track, band for the range, dot for the
-/// value.
+/// A value against the personal normal range (.range): band for the range, knob for the value.
 struct RangeBar: View {
     let value: Double
     let normal: ClosedRange<Double>
@@ -185,24 +300,30 @@ struct RangeBar: View {
     let topic: Topic
     let accessibilityText: String
 
+    @Environment(\.palette) private var palette
+
     var body: some View {
         GeometryReader { proxy in
             let width = proxy.size.width
-            ZStack(alignment: .leading) {
-                Capsule().fill(Theme.raised)
-                Capsule()
-                    .fill(topic.muted)
-                    .frame(width: max(position(normal.upperBound) - position(normal.lowerBound), 0) * width)
-                    .offset(x: position(normal.lowerBound) * width)
-                Circle()
-                    .fill(topic.color)
-                    .overlay(Circle().stroke(Theme.card, lineWidth: 3))
-                    .frame(width: 14, height: 14)
-                    .offset(x: position(value) * width - 7)
-            }
+            Rectangle()
+                .fill(palette.rule)
+                .overlay(alignment: .leading) {
+                    Rectangle()
+                        .fill(topic.color.opacity(0.68))
+                        .frame(width: max(position(normal.upperBound) - position(normal.lowerBound), 0) * width)
+                        .offset(x: position(normal.lowerBound) * width)
+                }
+                .overlay(alignment: .leading) {
+                    ZStack {
+                        Circle().fill(palette.background).frame(width: 17, height: 17)
+                        Circle().fill(palette.text).frame(width: 13, height: 13)
+                    }
+                    .offset(x: position(value) * width - 8.5)
+                }
         }
-        .frame(height: 6)
-        .padding(.vertical, 4)
+        .frame(height: 7)
+        .padding(.top, 18)
+        .padding(.bottom, 10)
         .accessibilityElement()
         .accessibilityLabel(accessibilityText)
     }
@@ -220,46 +341,61 @@ struct SleepSegment {
     let asleep: Bool
 }
 
-/// The night as a strip: high blocks asleep, low blocks awake.
+/// The night like `sleep()` of the layout: sleep below in sky, awake above in amber, a seam
+/// at every change, times below and a legend.
 struct SleepTimeline: View {
     let segments: [SleepSegment]
     let labels: [String]
     let accessibilityText: String
 
-    private let gap: CGFloat = 3
+    /// Seam between two parts (#c9bcff77).
+    private static let seam = Color(hex: 0xC9BCFF, opacity: 0x77 / 255.0)
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 0) {
             GeometryReader { proxy in
-                let total = max(segments.reduce(0) { $0 + $1.minutes }, 1)
-                let available = proxy.size.width - gap * CGFloat(max(segments.count - 1, 0))
-                HStack(alignment: .center, spacing: gap) {
-                    ForEach(Array(segments.enumerated()), id: \.offset) { _, segment in
-                        RoundedRectangle(cornerRadius: segment.asleep ? 8 : 6, style: .continuous)
-                            .fill(segment.asleep ? Theme.lavender : Theme.lavender.opacity(0.3))
-                            .frame(width: available * CGFloat(segment.minutes) / CGFloat(total),
-                                   height: segment.asleep ? 38 : 14)
+                let total = CGFloat(max(segments.reduce(0) { $0 + $1.minutes }, 1))
+                let perMinute = proxy.size.width / total
+                // Drawn on 76 units of height like the layout.
+                let unit = proxy.size.height / 76
+                ZStack(alignment: .topLeading) {
+                    ForEach(Array(placed.enumerated()), id: \.offset) { index, part in
+                        RoundedRectangle(cornerRadius: 4, style: .continuous)
+                            .fill(part.segment.asleep ? Theme.sky : Theme.amber)
+                            .frame(width: max(CGFloat(part.segment.minutes) * perMinute, 1), height: 31 * unit)
+                            .offset(x: CGFloat(part.start) * perMinute, y: (part.segment.asleep ? 38 : 3) * unit)
+                        if index > 0 {
+                            Rectangle()
+                                .fill(Self.seam)
+                                .frame(width: 2.5, height: 34 * unit)
+                                .offset(x: CGFloat(part.start) * perMinute - 1.25, y: 20 * unit)
+                        }
                     }
                 }
-                .frame(height: 38)
             }
-            .frame(height: 38)
+            .frame(height: 56)
+            .padding(.top, 14)
             .accessibilityElement()
             .accessibilityLabel(accessibilityText)
             AxisLabels(labels: labels)
-            HStack(spacing: 14) {
-                LegendItem(text: "Schlaf") { swatch(Theme.lavender) }
-                LegendItem(text: "wach") { swatch(Theme.lavender.opacity(0.3)) }
-            }
+            Legend(items: [(Theme.sky, "Schlaf"), (Theme.amber, "Wach")])
+                .padding(.top, 12)
         }
     }
 
-    private func swatch(_ color: Color) -> some View {
-        RoundedRectangle(cornerRadius: 3).fill(color)
+    /// Every part with its start in minutes after the first.
+    private var placed: [(start: Int, segment: SleepSegment)] {
+        var result: [(start: Int, segment: SleepSegment)] = []
+        var start = 0
+        for segment in segments {
+            result.append((start, segment))
+            start += segment.minutes
+        }
+        return result
     }
 }
 
-/// Times of falling asleep and waking up over several nights, for the regularity.
+/// Times of falling asleep and waking up over several nights.
 struct SleepWindow: Identifiable {
     let label: String
     /// Hours after 22:00, may be negative for earlier.
@@ -268,47 +404,61 @@ struct SleepWindow: Identifiable {
     var id: String { label }
 }
 
+/// Sleep windows of several nights like "Regelmäßigkeit" of the layout: one bar per night
+/// from falling asleep (top) to waking up (bottom), 22:00 to 10:00, the last night in full
+/// colour.
 struct SleepWindowChart: View {
     let nights: [SleepWindow]
     let accessibilityText: String
 
+    @Environment(\.palette) private var palette
+
     var body: some View {
         Chart {
             ForEach(Array(nights.enumerated()), id: \.offset) { index, night in
-                BarMark(xStart: .value("Einschlafen", night.start),
-                        xEnd: .value("Aufwachen", night.end),
-                        y: .value("Nacht", night.label),
-                        height: .fixed(12))
-                    .foregroundStyle(index == nights.count - 1 ? Theme.lavender : Theme.lavender.opacity(0.45))
-                    .cornerRadius(6)
+                // Negative values, so the night runs downwards like in the layout.
+                BarMark(x: .value("Nacht", night.label),
+                        yStart: .value("Einschlafen", -Self.clamped(night.start)),
+                        yEnd: .value("Aufwachen", -Self.clamped(night.end)),
+                        width: .fixed(20))
+                    .foregroundStyle(Theme.sky.opacity(index == nights.count - 1 ? 1 : 0.5))
+                    .cornerRadius(7)
             }
         }
-        .chartXScale(domain: 0...11)
-        .chartXAxis {
-            AxisMarks(values: [0.0, 2, 5, 8, 11]) { value in
+        .chartYScale(domain: -12.0...0.0)
+        .chartYAxis {
+            AxisMarks(position: .trailing, values: [0.0, -4, -8, -12]) { value in
+                AxisGridLine(stroke: StrokeStyle(lineWidth: 1, dash: [3, 4]))
+                    .foregroundStyle(palette.rule)
                 AxisValueLabel {
                     Text(Self.clockLabel(value.as(Double.self)))
                 }
                 .font(.axis)
-                .foregroundStyle(Theme.secondary)
+                .foregroundStyle(palette.muted)
             }
         }
-        .chartYAxis {
-            AxisMarks(position: .leading) { _ in
+        .chartXAxis {
+            AxisMarks { _ in
                 AxisValueLabel()
-                    .font(.axis)
-                    .foregroundStyle(Theme.secondary)
+                    .font(.legend)
+                    .foregroundStyle(palette.muted)
             }
         }
-        .frame(height: CGFloat(nights.count) * 19 + 24)
+        .frame(height: 150)
+        .padding(.top, 14)
         .accessibilityElement()
         .accessibilityLabel(accessibilityText)
     }
 
-    /// Hours after 22:00 as clock hour.
-    private static func clockLabel(_ hours: Double?) -> String {
-        guard let hours else { return "" }
-        return "\((22 + Int(hours)) % 24)"
+    private static func clamped(_ hours: Double) -> Double {
+        min(max(hours, 0), 12)
+    }
+
+    /// Axis value (negative hours after 22:00) as clock time.
+    private static func clockLabel(_ value: Double?) -> String {
+        guard let value else { return "" }
+        let hour = (22 + Int((-value).rounded())) % 24
+        return hour < 10 ? "0\(hour):00" : "\(hour):00"
     }
 }
 
@@ -321,107 +471,90 @@ enum ActivationLevel {
     case moving
     /// Not rated: recovery after training.
     case afterTraining
+
+    var color: Color {
+        switch self {
+        case .normal: Theme.sky
+        case .raised: Theme.amber
+        case .high: Theme.ember
+        case .moving: Theme.slate
+        case .afterTraining: Theme.blue
+        }
+    }
 }
 
+/// Activation at rest like `today()` of the layout: one cell per half hour, times below,
+/// legend.
 struct ActivationStrip: View {
     let cells: [ActivationLevel]
     let labels: [String]
     let accessibilityText: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 3) {
                 ForEach(Array(cells.enumerated()), id: \.offset) { _, level in
-                    ActivationCell(level: level)
-                        .frame(maxWidth: .infinity)
-                        .frame(height: 30)
+                    RoundedRectangle(cornerRadius: 3, style: .continuous)
+                        .fill(level.color)
                 }
             }
+            .frame(height: 29)
+            .padding(.top, 18)
             .accessibilityElement()
             .accessibilityLabel(accessibilityText)
             AxisLabels(labels: labels)
-            FlowLegend()
-        }
-    }
-}
-
-private struct ActivationCell: View {
-    let level: ActivationLevel
-
-    var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 5, style: .continuous)
-        switch level {
-        case .normal: shape.fill(Color(hex: 0x2A3140))
-        case .raised: shape.fill(Theme.amber)
-        case .high: shape.fill(Theme.coral)
-        case .moving: shape.stroke(Theme.separator, lineWidth: 1)
-        case .afterTraining:
-            Hatch()
-                .stroke(Color(hex: 0x3A4152), lineWidth: 2)
-                .clipShape(shape)
-        }
-    }
-}
-
-private struct FlowLegend: View {
-    var body: some View {
-        // Two rows, so it fits next to each other on a small iPhone too.
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 14) {
-                LegendItem(text: "normal") { ActivationCell(level: .normal) }
-                LegendItem(text: "erhöht") { ActivationCell(level: .raised) }
-                LegendItem(text: "stark erhöht") { ActivationCell(level: .high) }
+            // Two rows, so the legend fits on a small iPhone too.
+            VStack(alignment: .leading, spacing: 6) {
+                Legend(items: [(ActivationLevel.normal.color, "Normal"),
+                               (ActivationLevel.raised.color, "Erhöht"),
+                               (ActivationLevel.high.color, "stark erhöht")])
+                Legend(items: [(ActivationLevel.moving.color, "Bewegung"),
+                               (ActivationLevel.afterTraining.color, "Nach dem Training")])
             }
-            HStack(spacing: 14) {
-                LegendItem(text: "in Bewegung") { ActivationCell(level: .moving) }
-                LegendItem(text: "nach Training") { ActivationCell(level: .afterTraining) }
+            .padding(.top, 12)
+        }
+    }
+}
+
+/// Coloured dots with words below a chart (.legend).
+struct Legend: View {
+    let items: [(color: Color, text: String)]
+
+    @Environment(\.palette) private var palette
+
+    var body: some View {
+        HStack(spacing: 10) {
+            ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+                HStack(spacing: 5) {
+                    Circle()
+                        .fill(item.color)
+                        .frame(width: 8, height: 8)
+                        .accessibilityHidden(true)
+                    Text(item.text)
+                }
             }
         }
+        .font(.legend)
+        .foregroundStyle(palette.muted)
     }
 }
 
-/// Diagonal lines for "nach Training".
-private struct Hatch: Shape {
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        var x = -rect.height
-        while x < rect.width {
-            path.move(to: CGPoint(x: x, y: rect.maxY))
-            path.addLine(to: CGPoint(x: x + rect.height, y: rect.minY))
-            x += 6
-        }
-        return path
-    }
-}
-
-/// Small coloured square and a word.
-struct LegendItem<Swatch: View>: View {
-    let text: String
-    @ViewBuilder var swatch: Swatch
-
-    var body: some View {
-        HStack(spacing: 6) {
-            swatch.frame(width: 10, height: 10)
-            Text(text)
-                .font(.axis)
-                .foregroundStyle(Theme.secondary)
-        }
-    }
-}
-
-/// Labels spread evenly under a strip.
+/// Labels spread evenly under a strip (.axis).
 struct AxisLabels: View {
     let labels: [String]
 
+    @Environment(\.palette) private var palette
+
     var body: some View {
-        HStack {
+        HStack(spacing: 0) {
             ForEach(Array(labels.enumerated()), id: \.offset) { index, label in
                 Text(label)
-                if index < labels.count - 1 { Spacer(minLength: 0) }
+                if index < labels.count - 1 { Spacer(minLength: 4) }
             }
         }
         .font(.axis)
-        .foregroundStyle(Theme.secondary)
+        .foregroundStyle(palette.muted)
+        .padding(.top, 6)
         .accessibilityHidden(true)
     }
 }
