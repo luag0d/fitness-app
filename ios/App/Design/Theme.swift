@@ -30,14 +30,9 @@ enum Theme {
     /// Ground of Nacht.
     static let nightGround = Color(hex: 0x081621)
 
-    /// Ground of the light sheets.
-    static let sheetGround = Color(hex: 0xF7F3EB)
-    static let sheetText = Color(hex: 0x102330)
-    static let sheetMuted = Color(hex: 0x596773)
-    static let sheetRule = Color(hex: 0x163343, opacity: 0x26 / 255.0)
-    static let sheetAccent = Color(hex: 0xC13918)
-    /// Accent inside the lists of a sheet.
-    static let sheetCardAccent = Color(hex: 0x215B74)
+    /// Ground of the sheets: ink lifted a little, so that a sheet stands out from the dimmed
+    /// page behind it.
+    static let sheetGround = Color(hex: 0x142833)
 
     /// Dot of the sample notice in the header; lighter on the dark cover of Übersicht.
     static let sampleMark = Color(hex: 0xE3491C)
@@ -74,9 +69,8 @@ struct Palette: Equatable {
     static let night = Palette(background: Theme.nightGround, text: Theme.paper, muted: Theme.muted, rule: Theme.rule,
                                accent: Theme.sky, cardAccent: Theme.sky, sampleMark: Theme.sampleMark)
     static let analysis = Palette.day
-    static let sheet = Palette(background: Theme.sheetGround, text: Theme.sheetText, muted: Theme.sheetMuted,
-                               rule: Theme.sheetRule, accent: Theme.sheetAccent, cardAccent: Theme.sheetCardAccent,
-                               sampleMark: Theme.sampleMark)
+    static let sheet = Palette(background: Theme.sheetGround, text: Theme.paper, muted: Theme.muted, rule: Theme.rule,
+                               accent: Theme.ember, cardAccent: Theme.sky, sampleMark: Theme.sampleMark)
 }
 
 private struct PaletteKey: EnvironmentKey {

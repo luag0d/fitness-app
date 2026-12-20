@@ -2,7 +2,7 @@ import Combine
 import SwiftUI
 
 /// The four pages with the flat tab bar at the bottom. Band, profile and the details of
-/// recovery and strain open as light sheets; values jump to other pages via `Navigator`.
+/// recovery and strain open as dark sheets; values jump to other pages via `Navigator`.
 struct RootView: View {
     let model: AppModel
     let profileStore: ProfileStore

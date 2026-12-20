@@ -245,14 +245,14 @@ struct SheetHeader: View {
 }
 
 extension View {
-    /// Light sheet (#sheet): palette "Blatt" for all building blocks, light system controls,
-    /// own ground and a visible grabber. Put it on the root view of every sheet.
+    /// Dark sheet: palette "Blatt" for all building blocks, dark system controls, own ground
+    /// and a visible grabber. Put it on the root view of every sheet.
     func sheetStyle() -> some View {
         environment(\.palette, .sheet)
-            .environment(\.colorScheme, .light)
+            .environment(\.colorScheme, .dark)
             // UIKit parts of the sheet (bar of pushed pages, keyboard, confirmation dialogs)
             // follow the presentation, not the environment.
-            .preferredColorScheme(.light)
+            .preferredColorScheme(.dark)
             .tint(Palette.sheet.accent)
             .presentationBackground(Palette.sheet.background)
             .presentationDragIndicator(.visible)

@@ -324,7 +324,7 @@ struct NumberField: View {
                     .foregroundStyle(palette.text)
                     .padding(.horizontal, 8)
                     .frame(width: 85, height: 44)
-                    .background(Color.white.opacity(0.53), in: shape)
+                    .background(Color.white.opacity(0.06), in: shape)
                     .overlay {
                         shape.stroke(palette.rule, lineWidth: 1)
                     }
