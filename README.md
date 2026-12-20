@@ -17,11 +17,12 @@ ios/                 native iOS-App (Swift, SwiftUI)
     Views/           Seiten und Blätter in SwiftUI
     Resources/       Titelbilder von Übersicht, Tag und Nacht (WebP)
     Sample/          Beispielwerte, bis die Auswertung steht
-  Packages/BandKit/  Logik ohne Apple-Frameworks: Protokoll, Sync, Speicher, Auswertung, Prüfprogramm fieldcheck
+  Packages/BandKit/  Logik ohne Apple-Frameworks: Protokoll, Sync, Speicher, Auswertung, Prüfprogramme fieldcheck und sleepcheck
 scripts/
   swift-test.sh      testet BandKit lokal in Docker (offizielles Swift-Image plus SQLite-Header)
   swift.Dockerfile   das Image dazu, wird beim ersten Aufruf gebaut
   feldcheck.sh       prüft die Rohdaten eines Exports und gibt nur Zusammenfassungen aus
+  schlafcheck.sh     rechnet den Schlaf aus einem Export nach und vergleicht mit eigenen Notizen
 .github/workflows/
   ios.yml            Build der unsignierten .ipa, startet nur von Hand
 docs/                Protokoll, Testanleitungen, Berechnungsgrundlagen, Oberfläche, Vorlage, Deployment-Checkliste
@@ -43,6 +44,12 @@ Feld-Check der Rohdaten aus einem Export der App (Datei außerhalb des Repos abl
 scripts/feldcheck.sh ~/Exporte/fitness-export.ndjson.gz
 ```
 
+Schlaf-Check eigener Nächte, Notizen optional (beide Dateien außerhalb des Repos, siehe [docs/schlafcheck.md](docs/schlafcheck.md)):
+
+```bash
+scripts/schlafcheck.sh ~/Exporte/fitness-export.ndjson.gz ~/Exporte/schlafnotizen.csv
+```
+
 Die App selbst braucht das iOS-SDK, und das gibt es nur auf macOS. Gebaut wird sie deshalb in GitHub Actions: **Actions → „iOS“ → „Run workflow“**, Branch wählen. Das Ergebnis ist eine unsignierte `.ipa` unter „Artifacts“. iloader signiert sie auf dem PC und installiert sie per Kabel auf dem iPhone. SideStore wäre der Weg ohne PC, die Anmeldung dort ist aber zurzeit kaputt. Die Anleitung steht in [docs/ios-installation.md](docs/ios-installation.md).
 
 ## Deployment
@@ -61,6 +68,7 @@ Deployments löst ausschließlich der Mensch aus, siehe [docs/deployment-checkli
 - [docs/berechnungsgrundlagen.md](docs/berechnungsgrundlagen.md): welche Werte die App berechnet, wissenschaftliche Grundlage und Richtwerte
 - [docs/oberflaeche.md](docs/oberflaeche.md): Oberfläche der iOS-App, Farben, Bausteine, Seiten und Blätter, was echt ist und was Beispielwert
 - [docs/feldcheck.md](docs/feldcheck.md): Prüfprogramm für die Rohdaten eines Exports, was es ausgibt und was es ergeben hat
+- [docs/schlafcheck.md](docs/schlafcheck.md): Schlaf-Check an eigenen Nächten, Format der Notizen, Ausgabe und Ergebnis
 - [docs/offene-funde.md](docs/offene-funde.md): Funde aus Reviews und Prüfungen, die noch nicht behoben sind
 - [docs/hoehenluft.html](docs/hoehenluft.html): Vorlage der Oberfläche „Höhenluft“ mit Beispielwerten, im Browser zu öffnen
 - [docs/ios-installation.md](docs/ios-installation.md): App mit iloader installieren und wöchentlich erneuern, Stand bei SideStore

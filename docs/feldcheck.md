@@ -16,7 +16,7 @@ scripts/feldcheck.sh <pfad/zum/export.ndjson.gz>
 - **Die Datei gehört nicht ins Repo.** Das Skript bricht ab, wenn sie im Repo liegt, auch über einen Symlink. Pfade mit Doppelpunkt lehnt es ab, weil Docker sie nicht einbinden kann.
 - Das Programm läuft im selben Docker-Image wie `scripts/swift-test.sh`, ohne Netz (`--network none`). Die Exportdatei wird nur lesend eingebunden.
 - Zeitzone für die Einteilung in Nacht und Tag: `Europe/Berlin`, änderbar mit `FELDCHECK_TZ=…`.
-- Code: `ios/Packages/BandKit/Sources/fieldcheck/main.swift`. Es liest den Export mit `Exporter.forEachNotification` und setzt die Datensätze mit `RecordReader` zusammen, wie die App.
+- Code: `ios/Packages/BandKit/Sources/fieldcheck/main.swift`. Es liest die Datensätze mit `Exporter.forEachRecord`, der sie mit `RecordReader` zusammensetzt wie die App. Dieselbe Funktion nutzt der [Schlaf-Check](schlafcheck.md).
 
 ## Ausgabe
 

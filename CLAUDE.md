@@ -20,6 +20,7 @@ Eigene App für das Armband WHOOP 4.0, ohne Abo und ohne Cloud: Sie lädt die Da
 - Lint / Typecheck: kein eigener Linter. Die Typprüfung für BandKit macht `scripts/swift-test.sh`, für `ios/App/` nur der Build in CI.
 - Build: GitHub Actions, Workflow „iOS“, startet nur von Hand und nur durch den Menschen.
 - Feld-Check der Rohdaten: `scripts/feldcheck.sh <export.ndjson.gz>`, Exportdatei außerhalb des Repos.
+- Schlaf-Check eigener Nächte: `scripts/schlafcheck.sh <export.ndjson.gz> [notizen.csv]`, beide Dateien außerhalb des Repos.
 
 ## Architektur-Leitplanken
 
