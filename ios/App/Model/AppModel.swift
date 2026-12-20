@@ -46,6 +46,16 @@ enum SyncDefaults {
     }
 }
 
+/// Date of the last complete export, kept in UserDefaults like `SyncDefaults`.
+enum ExportDefaults {
+    private static let lastExportKey = "lastExportAt"
+
+    static var lastExportAt: Date? {
+        get { UserDefaults.standard.object(forKey: lastExportKey) as? Date }
+        set { UserDefaults.standard.set(newValue, forKey: lastExportKey) }
+    }
+}
+
 enum ExportState: Equatable {
     case none
     case running(notifications: Int)
@@ -107,9 +117,13 @@ final class AppModel {
     private(set) var report: SessionReport?
     private(set) var log: [String] = []
     private(set) var storedNotifications: Int?
+    /// Size of the database in bytes, nil until read or if reading failed.
+    private(set) var storedBytes: Int?
     private(set) var storeError: String?
     private(set) var export: ExportState = .none
     private(set) var reportCopied = false
+    /// Time of the last export whose check matched, nil if there was none.
+    private(set) var lastExportAt = ExportDefaults.lastExportAt
     private(set) var autoSync = SyncDefaults.autoSync
     private(set) var lastCompletedSyncAt = SyncDefaults.lastCompletedAt
     /// Trigger of the running download, nil if none runs.
@@ -161,6 +175,12 @@ final class AppModel {
         case .downloading:
             runningTrigger.map { $0 == .manual ? "Download läuft" : "Automatischer Sync läuft" } ?? "Download läuft"
         }
+    }
+
+    /// True if stored data has not been exported completely for 7 days. The export is the
+    /// only backup, the database is excluded from backups.
+    var exportDue: Bool {
+        ExportReminder.isDue(lastExportAt: lastExportAt, now: Date()) && (storedNotifications ?? 0) > 0
     }
 
     // MARK: - Actions
@@ -268,6 +288,11 @@ final class AppModel {
                 }
                 let check = try await Task.detached(priority: .userInitiated) { try Exporter.verify(url) }.value
                 self.export = .ready(result, check)
+                if check.matches(result) {
+                    let now = Date()
+                    self.lastExportAt = now
+                    ExportDefaults.lastExportAt = now
+                }
                 self.appendLog("Export: \(result.notifications) Pakete, \(result.sessions) Sitzungen, Kontrolle \(check.matches(result) ? "vollständig" : "UNVOLLSTÄNDIG")")
             } catch {
                 self.export = .failed("Export fehlgeschlagen: \(error)")
@@ -593,6 +618,7 @@ final class AppModel {
     private func refreshStoredCount() async {
         guard let store else { return }
         storedNotifications = try? await store.notificationCount()
+        storedBytes = try? await store.databaseBytes()
     }
 
     private func loadRecentSyncs() async {
