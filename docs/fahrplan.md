@@ -33,9 +33,11 @@ Jede Etappe läuft gleich ab: Plan, Umsetzung in kleinen Commits, Tests in BandK
 
 Der Plan, mit der neuen Oberfläche „Höhenluft“, steht in [etappe-1-grundlage-und-oberflaeche.md](etappe-1-grundlage-und-oberflaeche.md).
 
+**Stand 20.12.:** umgesetzt sind das Entfernen der Web-App, die Oberfläche „Höhenluft“, die Größe der Datenbank und die Erinnerung an den Export. Offen sind der Build in GitHub Actions, die Prüfung auf dem iPhone und das Release 0.7.0.
+
 - **Schritt 3a:** erledigt am 20.12. Die Web-App ist mit Tests, Pages-Workflow und Doku entfernt, ihr Code liegt in der Git-Historie. Ein letzter Export aus Bluefy entfiel: Die Daten dort waren nicht wichtig, und Bluefy ist gelöscht (Micha, 19.12.). Die alte Seite auf GitHub Pages schaltet Micha in den Einstellungen des Repos ab.
 - **Speicherplatz:** Die Originalpakete wachsen um rund 9 MB pro Tag, also gut 3 GB im Jahr. Sie liegen nur auf dem iPhone und sind von Backups ausgenommen, gesichert wird nur über den Export. Dazu gehören:
-  - Größe in MB im Tab Armband der App statt der Zahl der Pakete.
+  - Größe in MB: steht jetzt im Blatt „Daten und Export“, neben der Zahl der Pakete.
   - Hinweis, wann der letzte Export war.
   - **Entscheidung nötig:** ob alte Originalpakete nach einem geprüften Export je gelöscht werden dürfen. Bisher gilt, dass sie unverändert bleiben, damit sich alles neu berechnen lässt.
 - **Erstes Release:** Branch `main` anlegen, `CHANGELOG.md` beginnen, Security-Check über alles seit Beginn, `release/0.7.0`, Tag `v0.7.0`.

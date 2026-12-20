@@ -1,230 +1,205 @@
 import BandKit
 import SwiftUI
 
-/// Overview of the day. "Puls heute" shows real values, the other cards sample values
-/// until their evaluation exists; the goals come from the real profile.
+/// Tag: recovery, pulse today, strain, movement and activation at rest. "Puls heute" shows
+/// real values, everything else sample values until the evaluation exists; the weekly goal
+/// comes from the profile.
 struct TodayView: View {
+    let model: AppModel
     let profile: Profile
-    let heart: HeartDaySummary?
-    /// The app is still working through stored data, so an empty day is not final yet.
-    let derivingHeart: Bool
-    let onOpenSleep: () -> Void
-    let onOpenSettings: () -> Void
+    /// Section to scroll to after a jump from another page; set back to nil once done.
+    @Binding var anchor: DayAnchor?
+    let navigator: Navigator
 
     @State private var pulseMode: ChartMode = .line
     @State private var movementMode: ChartMode = .bars
+    @Environment(\.palette) private var palette
 
     var body: some View {
         let now = Date()
-        ScreenScroll {
-            ScreenHeader(subtitle: now.formatted(.dateTime.weekday(.wide).day().month(.wide)), title: "Heute") {
-                Button(action: onOpenSettings) {
-                    Image(systemName: "slider.horizontal.3")
-                        .font(.system(size: 18, weight: .bold))
-                        .foregroundStyle(Theme.text)
-                        .frame(width: 44, height: 44)
-                        .background(Theme.card, in: Circle())
+        ScrollViewReader { proxy in
+            PageScroll {
+                Cover(art: .day) {
+                    PageHeader(date: now.formatted(.dateTime.weekday(.wide).day().month(.wide)),
+                               sample: "Beispielwerte außer Puls", model: model, navigator: navigator)
+                    CoverLead(eyebrow: "Erholung", action: { navigator.show(.recovery) }) {
+                        Text(SampleData.recoveryLabel)
+                            .serif(58)
+                    }
                 }
-                .accessibilityLabel("Einstellungen")
+                HeroStats([
+                    HeroStat(label: "Schlaf", value: DisplayFormat.hoursMinutes(SampleData.sleepMinutes),
+                             action: { navigator.open(.night) }),
+                    HeroStat(label: "HRV", value: DisplayFormat.number(SampleData.hrv), unit: "ms",
+                             action: { navigator.select(.hrv) }),
+                    HeroStat(label: "Ruhepuls", value: DisplayFormat.number(SampleData.restingHeartRate), unit: "/min",
+                             action: { navigator.select(.resting) }),
+                ])
+                pulseBlock(now: now)
+                    .id(DayAnchor.pulse)
+                strainBlock
+                movementBlock(now: now)
+                    .id(DayAnchor.movement)
+                activationBlock
+                PageFooter()
             }
-            // "Beispiel" temporarily replaces the pills "7 Nächte" (Erholung), "Ziel … min"
-            // (Bewegung) and "vorläufig" (Aktivierung); they return with the real values,
-            // see docs/oberflaeche.md.
-            SampleNotice(text: "Beispielwerte außer Puls heute, Auswertung folgt")
-            HeroCard(topic: .recovery, label: "Erholung", value: SampleData.recoveryLabel, badge: "Beispiel") {
-                RecoveryScale(position: 1)
+            .background {
+                AnchorScroll(anchor: $anchor, proxy: proxy)
             }
-            HStack(alignment: .top, spacing: Theme.spacing) {
-                Button(action: onOpenSleep) {
-                    MetricTile(label: "Schlaf", value: DisplayFormat.hoursMinutes(SampleData.sleepMinutes),
-                               topic: .sleep, detail: "Ziel \(DisplayFormat.number(profile.sleepGoalHours, digits: 1)) h",
-                               progress: Double(SampleData.sleepMinutes) / (profile.sleepGoalHours * 60))
-                        .sampleMark()
-                }
-                .buttonStyle(.plain)
-                MetricTile(label: "Belastung", value: DisplayFormat.number(SampleData.strain), topic: .strain,
-                           detail: "dein Schnitt \(DisplayFormat.number(SampleData.strainAverage))",
-                           progress: SampleData.strain / 100)
-                    .sampleMark()
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            pulseCard(now: now)
-            movementCard(now: now)
-            HStack(alignment: .top, spacing: Theme.spacing) {
-                RangeTile(topic: .recovery, label: "HRV", value: SampleData.hrv, unit: "ms",
-                          normal: SampleData.hrvRange, scale: 25...75,
-                          detail: "dein Bereich \(DisplayFormat.number(SampleData.hrvRange.lowerBound))–\(DisplayFormat.number(SampleData.hrvRange.upperBound))")
-                    .sampleMark()
-                RangeTile(topic: .pulse, label: "Ruhepuls", value: SampleData.restingHeartRate, unit: "/min",
-                          normal: SampleData.restingRange, scale: 40...70,
-                          detail: "Baseline \(DisplayFormat.number(SampleData.restingBaseline))")
-                    .sampleMark()
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            activationCard
-            FootNote(text: "Eigene Näherungen, kein Medizinprodukt.")
         }
     }
 
-    /// Today's summary, nil if there is none for today or it holds no minute values yet.
-    private func heartOfToday(now: Date) -> HeartDaySummary? {
-        guard let heart, heart.minutes > 0,
-              heart.hours.first?.start == Calendar.current.startOfDay(for: now) else { return nil }
-        return heart
-    }
-
-    private func pulseCard(now: Date) -> some View {
+    private func pulseBlock(now: Date) -> some View {
         let today = heartOfToday(now: now)
-        return Card(spacing: 8) {
-            HStack {
-                TopicLabel(topic: .pulse, text: "Puls heute")
-                Spacer()
+        return Block(hasTool: today != nil) {
+            HStack(spacing: 8) {
+                TopicTag(topic: .pulse, text: "Puls heute", symbol: "waveform.path.ecg")
+                Spacer(minLength: 8)
                 if today != nil {
                     ChartModeToggle(mode: $pulseMode)
                 }
             }
             if let today, let latest = today.latest, let low = today.low, let mean = today.mean,
                let high = today.high {
+                let muted = palette.muted
                 TimelineView(.everyMinute) { context in
-                    ValueText(value: DisplayFormat.number(latest.median),
-                              unit: today.isCurrent(at: context.date)
-                                  ? "/min jetzt" : "/min um \(DisplayFormat.time(latest.start))")
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        ValueText(value: DisplayFormat.number(latest.median), unit: "/min", font: .number)
+                        Text(today.isCurrent(at: context.date) ? "jetzt" : "um \(DisplayFormat.time(latest.start)) Uhr")
+                            .font(.note)
+                            .foregroundStyle(muted)
+                    }
                 }
                 TrendChart(points: today.hours.map { TrendPoint(date: $0.start, value: $0.mean) },
-                           topic: .pulse, mode: pulseMode, axis: .hours, height: 100,
+                           topic: .pulse, mode: pulseMode, axis: .hours, unit: "/min", scale: 40...140,
+                           showsArea: true,
                            accessibilityText: "Puls im Tagesverlauf, Mittel je Stunde, tief \(DisplayFormat.number(low)), hoch \(DisplayFormat.number(high))")
-                HStack(spacing: 8) {
-                    Pill(text: "Tief \(DisplayFormat.number(low))")
-                    Pill(text: "Mittel \(DisplayFormat.number(mean))")
-                    Pill(text: "Hoch \(DisplayFormat.number(high))")
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    QuickStat(label: "Tief", value: low)
+                    Spacer(minLength: 6)
+                    QuickStat(label: "Mittel", value: mean)
+                    Spacer(minLength: 6)
+                    QuickStat(label: "Hoch", value: high)
                 }
-                .padding(.top, 4)
-            } else if derivingHeart {
+                .padding(.top, 16)
+            } else if model.derivingHeartRates {
                 HStack(spacing: 10) {
                     ProgressView()
-                        .tint(Theme.secondary)
+                        .tint(palette.muted)
                     Text("Pulswerte werden berechnet")
-                        .font(.cardHeadline)
-                        .foregroundStyle(Theme.text)
+                        .font(.heading)
                 }
-                CardNote(text: "Die App arbeitet die gespeicherten Daten durch. Nach einem Update kann das ein paar Minuten dauern, der heutige Tag kommt zuletzt.")
+                .padding(.top, 14)
+                Note("Die App arbeitet die gespeicherten Daten durch. Nach einem Update kann das ein paar Minuten dauern, der heutige Tag kommt zuletzt.")
             } else {
                 Text("Noch keine Pulswerte heute")
-                    .font(.cardHeadline)
-                    .foregroundStyle(Theme.text)
-                CardNote(text: "Sie erscheinen nach dem nächsten Sync mit dem Armband.")
+                    .font(.heading)
+                    .padding(.top, 14)
+                Note("Sie erscheinen nach dem nächsten Sync mit dem Armband.")
             }
         }
     }
 
-    private func movementCard(now: Date) -> some View {
+    /// Strain against the own average: the track reaches twice the average, the mark sits
+    /// at the average.
+    private var strainBlock: some View {
+        Block(action: { navigator.show(.strain) }) {
+            HStack(spacing: 8) {
+                TopicTag(topic: .strain, text: "Belastung")
+                Spacer(minLength: 8)
+                HStack(spacing: 6) {
+                    Text("Dein Schnitt \(DisplayFormat.number(SampleData.strainAverage))")
+                    Image(systemName: "arrow.up.right")
+                        .font(.system(size: 13, weight: .medium))
+                        .accessibilityHidden(true)
+                }
+                .font(.subheadline)
+            }
+            ValueText(value: DisplayFormat.number(SampleData.strain))
+                .padding(.top, 14)
+            Track(fraction: SampleData.strain / (2 * SampleData.strainAverage), mark: 0.5,
+                  accessibilityText: "\(DisplayFormat.number(SampleData.strain)), dein Schnitt \(DisplayFormat.number(SampleData.strainAverage))")
+        }
+    }
+
+    private func movementBlock(now: Date) -> some View {
         let points = SampleData.movementThisWeek(now: now)
         let done = points.compactMap(\.value).reduce(0, +)
         let goal = Double(profile.weeklyActivityGoalMinutes)
-        return Card {
-            CardHeader(topic: .strain, title: "Bewegung diese Woche", pill: "Beispiel", pillStyle: .notice)
-            HStack {
-                ValueText(value: DisplayFormat.number(done), unit: "von \(profile.weeklyActivityGoalMinutes) min")
-                Spacer()
+        return Block(hasTool: true) {
+            HStack(spacing: 8) {
+                TopicTag(topic: .movement, text: "Bewegung")
+                Spacer(minLength: 8)
                 ChartModeToggle(mode: $movementMode)
             }
-            StepBar(fraction: done / goal, color: Theme.coral, height: 10)
-            TrendChart(points: points, topic: .strain, mode: movementMode, height: 90,
-                       accessibilityText: "Bewegung pro Tag dieser Woche, Beispielwerte")
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                ValueText(value: DisplayFormat.number(done), unit: "von \(profile.weeklyActivityGoalMinutes) min")
+                Text("Diese Woche")
+                    .font(.note)
+                    .foregroundStyle(palette.muted)
+            }
+            TrendChart(points: points, topic: .movement, mode: movementMode, unit: "min",
+                       accessibilityText: "Bewegungsminuten pro Tag dieser Woche, Beispielwerte")
+            Note(done >= goal ? "Wochenziel erreicht." : "Noch \(DisplayFormat.number(goal - done)) min bis zum Wochenziel.")
         }
     }
 
-    private var activationCard: some View {
-        Card {
-            CardHeader(topic: .notice, title: "Aktivierung in Ruhe", pill: "Beispiel", pillStyle: .notice)
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text("Nachmittags erhöht")
-                    .font(.cardHeadline)
-                    .foregroundStyle(Theme.text)
-                Text("+6 /min über normal")
-                    .font(.label)
-                    .foregroundStyle(Theme.secondary)
-            }
-            ActivationStrip(cells: SampleData.activation, labels: ["7", "10", "13", "16", "19", "21"],
-                            accessibilityText: "Aktivierung von 7 bis 21 Uhr, Beispielwerte: erhöht am frühen Nachmittag")
-            CardNote(text: "Zeigt körperliche Aktivierung, kein Gefühl. Auch Essen, Hitze oder ein Infekt heben den Wert.")
+    private var activationBlock: some View {
+        Block {
+            TopicTag(topic: .pulse, text: "Aktivierung in Ruhe", symbol: "waveform.path.ecg")
+            Text("Nachmittags erhöht")
+                .font(.heading)
+                .padding(.top, 14)
+            Text("\(SampleData.activationAboveUsual) Schläge pro Minute über deinem üblichen Wert um diese Zeit")
+                .font(.note)
+                .foregroundStyle(palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 2)
+            ActivationStrip(cells: SampleData.activation, labels: ["7 Uhr", "10", "13", "16", "19", "21"],
+                            accessibilityText: "Aktivierung in Ruhe von 7 bis 21 Uhr, Beispielwerte: ab 13 Uhr erhöht, von 13:30 bis 14:30 Uhr stark erhöht")
+            Note("Auch Essen, Alkohol, Training oder ein Infekt heben den Puls in Ruhe.")
         }
+    }
+
+    /// Today's summary, nil if there is none for today or it holds no minute values yet.
+    private func heartOfToday(now: Date) -> HeartDaySummary? {
+        guard let heart = model.heartToday, heart.minutes > 0,
+              heart.hours.first?.start == Calendar.current.startOfDay(for: now) else { return nil }
+        return heart
     }
 }
 
-/// Three segments below, in and above the personal normal range.
-private struct RecoveryScale: View {
-    /// 0 below, 1 normal, 2 above.
-    let position: Int
+/// Scrolls Tag to the section another page jumped to once the page is on screen, then clears
+/// the request. Holds the proxy as a property, so the task captures only this view.
+private struct AnchorScroll: View {
+    @Binding var anchor: DayAnchor?
+    let proxy: ScrollViewProxy
 
     var body: some View {
-        VStack(spacing: 6) {
-            HStack(spacing: 6) {
-                ForEach(0..<3, id: \.self) { index in
-                    Capsule()
-                        .fill(index == position ? Theme.onColor : Theme.onColor.opacity(0.18))
-                        .frame(height: 8)
-                }
+        Color.clear
+            .task(id: anchor) {
+                guard let target = anchor else { return }
+                proxy.scrollTo(target, anchor: .top)
+                anchor = nil
             }
-            HStack {
-                label("unter Normal", index: 0)
-                Spacer()
-                label("Normal", index: 1)
-                Spacer()
-                label("über Normal", index: 2)
-            }
-        }
-        .accessibilityElement()
-        .accessibilityLabel(["unter Normal", "Normal", "über Normal"][position])
-    }
-
-    private func label(_ text: String, index: Int) -> some View {
-        Text(text)
-            .font(.system(.caption2, design: .rounded, weight: index == position ? .heavy : .bold))
-            .opacity(index == position ? 1 : 0.7)
     }
 }
 
-/// Tile with a value against the personal range.
-private struct RangeTile: View {
-    let topic: Topic
+/// Low, mean or high of the pulse today (.quickstats).
+private struct QuickStat: View {
     let label: String
     let value: Double
-    let unit: String
-    let normal: ClosedRange<Double>
-    let scale: ClosedRange<Double>
-    let detail: String
+
+    @Environment(\.palette) private var palette
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            TopicLabel(topic: topic, text: label)
-            ValueText(value: DisplayFormat.number(value), unit: unit)
-            RangeBar(value: value, normal: normal, scale: scale, topic: topic,
-                     accessibilityText: "\(label) \(DisplayFormat.number(value)) \(unit), \(detail)")
-            Text(detail)
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Text(label)
                 .font(.note)
-                .foregroundStyle(Theme.secondary)
+                .foregroundStyle(palette.muted)
+            Text(DisplayFormat.number(value))
+                .font(.title3.weight(.medium).monospacedDigit())
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .padding(16)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.tileRadius, style: .continuous))
-    }
-}
-
-/// Scrolling screen with the spacing of the layout.
-struct ScreenScroll<Content: View>: View {
-    @ViewBuilder var content: Content
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Theme.spacing) {
-                content
-            }
-            .padding(.horizontal, Theme.screenPadding)
-            .padding(.top, 8)
-            .padding(.bottom, 24)
-        }
-        .scrollIndicators(.hidden)
-        .background(Theme.background)
+        .accessibilityElement(children: .combine)
     }
 }

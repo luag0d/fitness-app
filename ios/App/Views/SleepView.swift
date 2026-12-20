@@ -1,69 +1,145 @@
 import BandKit
 import SwiftUI
 
-/// The last night. Sample values until the sleep detection exists; the goal comes from
-/// the profile.
+/// Nacht: the last night. Sample values until the sleep detection exists; the sleep goal
+/// comes from the profile.
 struct SleepView: View {
+    let model: AppModel
     let profile: Profile
+    let navigator: Navigator
+
+    @Environment(\.palette) private var palette
 
     var body: some View {
         let now = Date()
         let segments = SampleData.sleepSegments
-        let inBed = segments.reduce(0) { $0 + $1.minutes }
+        let window = segments.reduce(0) { $0 + $1.minutes }
         let calendar = Calendar.current
-        let bedtime = calendar.date(bySettingHour: SampleData.bedtime.hour, minute: SampleData.bedtime.minute, second: 0,
-                                    of: calendar.date(byAdding: .day, value: -1, to: now) ?? now) ?? now
-        let wake = bedtime.addingTimeInterval(Double(inBed) * 60)
-        ScreenScroll {
-            ScreenHeader(subtitle: "Nacht auf \(now.formatted(.dateTime.weekday(.wide)))", title: "Schlaf")
-            SampleNotice()
-            HeroCard(topic: .sleep, label: "Geschlafen", value: DisplayFormat.hoursMinutes(SampleData.sleepMinutes),
-                     badge: "Ziel \(DisplayFormat.number(profile.sleepGoalHours, digits: 1)) h") {
-                Text("im Bett \(DisplayFormat.hoursMinutes(inBed)) · \(DisplayFormat.time(bedtime)) bis \(DisplayFormat.time(wake))")
-                    .font(.system(.caption, design: .rounded, weight: .bold))
-                    .opacity(0.75)
+        let start = calendar.date(bySettingHour: SampleData.bedtime.hour, minute: SampleData.bedtime.minute, second: 0,
+                                  of: calendar.date(byAdding: .day, value: -1, to: now) ?? now) ?? now
+        let end = start.addingTimeInterval(Double(window) * 60)
+        let span = "\(DisplayFormat.time(start)) bis \(DisplayFormat.time(end))"
+        // Five times spread evenly over the window, like the axis below the timeline.
+        let labels = (0...4).map { DisplayFormat.time(start.addingTimeInterval(Double(window * 15 * $0))) }
+        PageScroll {
+            Cover(art: .night) {
+                PageHeader(date: "Nacht auf \(now.formatted(.dateTime.weekday(.wide)))",
+                           sample: "Beispielwerte", model: model, navigator: navigator)
+                CoverLead(eyebrow: "Geschlafen", action: { navigator.select(.sleep) }) {
+                    SerifDuration(minutes: SampleData.sleepMinutes)
+                }
             }
-            Card {
-                TopicLabel(topic: .sleep, text: "Verlauf der Nacht")
-                SleepTimeline(segments: segments,
-                              labels: [DisplayFormat.time(bedtime), "02", "04", "06", DisplayFormat.time(wake)],
-                              accessibilityText: "Zeitachse der Nacht, Beispielwerte: vier Schlafabschnitte, drei Wachphasen")
+            HeroStats([
+                HeroStat(label: "Effizienz", value: "\(SampleData.sleepEfficiency)", unit: "%"),
+                HeroStat(label: "Wachzeit", value: "\(SampleData.awakeMinutes)", unit: "min"),
+                HeroStat(label: "Aufwachen", value: "\(SampleData.awakenings)", unit: "Mal"),
+            ])
+            Block {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Verlauf der Nacht")
+                        .font(.heading)
+                        .accessibilityAddTraits(.isHeader)
+                    Text("Schlaffenster \(DisplayFormat.hoursMinutes(window)) · \(span)")
+                        .font(.note)
+                        .foregroundStyle(palette.muted)
+                }
+                SleepTimeline(segments: segments, labels: labels,
+                              accessibilityText: "Verlauf der Nacht, Beispielwerte: Schlaffenster \(span), \(Self.awakeText(segments))")
             }
-            HStack(alignment: .top, spacing: 10) {
-                MetricTile(label: "Effizienz", value: "\(SampleData.sleepEfficiency)", unit: "%", detail: "gut ab 85 %")
-                MetricTile(label: "Wachzeit", value: "\(SampleData.awakeMinutes)", unit: "min", detail: "in der Nacht")
-                MetricTile(label: "Aufwachen", value: "\(SampleData.awakenings)", unit: "mal", detail: "über 5 min")
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            Card(spacing: 0) {
+            goalBlock
+            Block {
                 Text("Werte der Nacht")
-                    .font(.label)
-                    .foregroundStyle(Theme.secondary)
+                    .font(.heading)
+                    .accessibilityAddTraits(.isHeader)
                     .padding(.bottom, 6)
-                nightRow(.pulse, "Ruhepuls", "\(DisplayFormat.number(SampleData.restingHeartRate)) /min", first: true)
-                nightRow(.recovery, "HRV", "\(DisplayFormat.number(SampleData.hrv)) ms")
-                nightRow(.breathing, "Atmung", "\(DisplayFormat.number(SampleData.respiratoryRate, digits: 1)) /min")
+                nightRow("Ruhepuls", value: "\(DisplayFormat.number(SampleData.restingHeartRate)) /min", metric: .resting,
+                         showsRule: false)
+                nightRow("HRV", value: "\(DisplayFormat.number(SampleData.hrv)) ms", metric: .hrv)
+                nightRow("Atmung", value: "\(DisplayFormat.number(SampleData.respiratoryRate, digits: 1)) /min",
+                         metric: .breathing)
             }
-            Card {
-                CardHeader(topic: .sleep, title: "Regelmäßigkeit", pill: "7 Nächte")
-                Text("Einschlafzeit streut um \(SampleData.onsetSpreadMinutes) min")
-                    .font(.cardHeadline)
-                    .foregroundStyle(Theme.text)
+            Block {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text("Regelmäßigkeit")
+                        .font(.heading)
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer(minLength: 8)
+                    Text("7 Nächte")
+                        .font(.note)
+                        .foregroundStyle(palette.muted)
+                }
                 SleepWindowChart(nights: SampleData.sleepWindows(now: now),
-                                 accessibilityText: "Schlafzeiten der letzten sieben Nächte zwischen 22 und 9 Uhr, Beispielwerte")
-                CardNote(text: "Bis 30 min Streuung gilt als sehr regelmäßig.")
+                                 accessibilityText: "Schlaffenster der letzten sieben Nächte, Beispielwerte")
+                Note("Deine Einschlafzeit schwankt um \(SampleData.onsetSpreadMinutes) Minuten.")
             }
-            FootNote(text: "Ruhiges Wachliegen zählt das Armband oft als Schlaf.")
+            PageFooter()
         }
     }
 
-    private func nightRow(_ topic: Topic, _ label: String, _ value: String, first: Bool = false) -> some View {
-        SettingsRow(label: label, showsSeparator: !first) {
-            RowValue(text: value)
+    /// Sleep against the goal of the profile; opens the profile.
+    private var goalBlock: some View {
+        let goal = max(Int((profile.sleepGoalHours * 60).rounded()), 1)
+        let missing = goal - SampleData.sleepMinutes
+        return Block(action: { navigator.show(.profile) }) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text("Schlafziel \(DisplayFormat.number(profile.sleepGoalHours, digits: 1)) h")
+                    .font(.heading)
+                Spacer(minLength: 8)
+                HStack(spacing: 4) {
+                    Text(missing > 0 ? "\(DisplayFormat.hoursMinutes(missing)) fehlen" : "Ziel erreicht")
+                    Image(systemName: "arrow.up.right")
+                        .font(.system(size: 11, weight: .semibold))
+                        .accessibilityHidden(true)
+                }
+                .font(.note)
+                .foregroundStyle(palette.muted)
+            }
+            Track(fraction: Double(SampleData.sleepMinutes) / Double(goal))
         }
-        .overlay(alignment: .leading) {
-            Circle().fill(topic.color).frame(width: 8, height: 8).offset(x: -14)
+    }
+
+    /// Value of the night that jumps to its metric on Analyse.
+    private func nightRow(_ label: String, value: String, metric: Metric, showsRule: Bool = true) -> some View {
+        Button {
+            navigator.select(metric)
+        } label: {
+            ListRow(label: label, showsRule: showsRule) {
+                HStack(spacing: 6) {
+                    Text(value)
+                    Image(systemName: "arrow.up.right")
+                        .font(.system(size: 12, weight: .semibold))
+                        .accessibilityHidden(true)
+                }
+            }
         }
-        .padding(.leading, 14)
+        .buttonStyle(.pressable)
+    }
+
+    /// "3 Wachphasen von 9, 22 und 15 Minuten" for VoiceOver.
+    private static func awakeText(_ segments: [SleepSegment]) -> String {
+        let awake = segments.filter { !$0.asleep }.map { "\($0.minutes)" }
+        guard let last = awake.last else { return "keine Wachphasen" }
+        let list = awake.count == 1 ? last : "\(awake.dropLast().joined(separator: ", ")) und \(last)"
+        return "\(awake.count) \(awake.count == 1 ? "Wachphase" : "Wachphasen") von \(list) Minuten"
+    }
+}
+
+/// Hours and minutes in large serif digits with small units like the lead of the layout.
+private struct SerifDuration: View {
+    let minutes: Int
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Text("\(minutes / 60)")
+                .serif(58)
+            Text("h")
+                .font(.title2)
+            Text("\(minutes % 60)")
+                .serif(58)
+            Text("min")
+                .font(.title2)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(DisplayFormat.hoursMinutes(minutes))
     }
 }

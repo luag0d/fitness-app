@@ -131,5 +131,5 @@ Der **Reichweitentest ist bewusst zurückgestellt** und wird bei Bedarf nachgeho
 
 ## Danach
 
-- Oberfläche nach den Mockups: als Gerüst gebaut in Version 0.5.0, siehe [oberflaeche.md](oberflaeche.md)
+- Oberfläche nach den Mockups: als Gerüst gebaut in Version 0.5.0, seit 0.7.0 nach der Vorlage Höhenluft, siehe [oberflaeche.md](oberflaeche.md)
 - Schritt 3a: erledigt in Version 0.7.0, siehe [fahrplan.md](fahrplan.md)

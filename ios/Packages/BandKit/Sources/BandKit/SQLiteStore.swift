@@ -151,6 +151,16 @@ public actor SQLiteStore: RawStore {
         return Int(sqlite3_column_int64(statement, 0))
     }
 
+    /// Size of the database in bytes, raw notifications and derived tables included.
+    /// `page_count` is the logical size, so pages still waiting in the WAL count too. The
+    /// `-wal` file itself is not counted; after a checkpoint it keeps up to about 4 MB.
+    public func databaseBytes() throws -> Int {
+        let statement = try prepare("SELECT page_count * page_size FROM pragma_page_count(), pragma_page_size()")
+        defer { sqlite3_finalize(statement) }
+        guard sqlite3_step(statement) == SQLITE_ROW else { throw error(sqlite3_errcode(db)) }
+        return Int(sqlite3_column_int64(statement, 0))
+    }
+
     /// Notifications ordered by id, starting after `afterID`.
     public func notifications(after afterID: Int64, limit: Int) throws -> [StoredNotification] {
         let statement = try prepare("""
