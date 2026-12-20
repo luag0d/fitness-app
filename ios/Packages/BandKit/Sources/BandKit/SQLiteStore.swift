@@ -4,6 +4,7 @@
 //   notifications  every BLE notification exactly as received (lossless raw layer)
 //   sessions       one report per connection with its measurements (JSON)
 //   heart_seconds  heart rate per second, derived from the notifications (schema 2)
+//   motion_seconds position per second, derived from the notifications (schema 3)
 //   derive_state   where deriving continues (schema 2)
 //
 // Derived tables can be dropped and rebuilt from the notifications at any time.
@@ -46,13 +47,15 @@ public struct DeriveProgress: Equatable, Sendable {
 }
 
 public actor SQLiteStore: RawStore {
-    public static let schemaVersion: Int32 = 2
+    public static let schemaVersion: Int32 = 3
 
     // Only touched from the actor and from deinit, when no other reference exists.
     private nonisolated(unsafe) let db: OpaquePointer
     private nonisolated(unsafe) var insertStatement: OpaquePointer?
-    /// Reader of the running derivation and the last notification it has read.
-    private var heartReader: (reader: RecordReader, lastRead: Int64)?
+    /// Reader of a running derivation and the last notification it has read.
+    private typealias PendingDerive = (reader: RecordReader, lastRead: Int64)
+    private var heartReader: PendingDerive?
+    private var motionReader: PendingDerive?
 
     public init(path: String) throws {
         var handle: OpaquePointer?
@@ -84,6 +87,12 @@ public actor SQLiteStore: RawStore {
             CREATE TABLE IF NOT EXISTS heart_seconds (
                 unix INTEGER PRIMARY KEY,
                 heart_rate INTEGER NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS motion_seconds (
+                unix INTEGER PRIMARY KEY,
+                x INTEGER NOT NULL,
+                y INTEGER NOT NULL,
+                z INTEGER NOT NULL
             );
             CREATE TABLE IF NOT EXISTS derive_state (
                 key TEXT PRIMARY KEY,
@@ -227,17 +236,46 @@ public actor SQLiteStore: RawStore {
     /// lost. The saved point is the last one without a half frame; after a restart the
     /// next run starts there and reads a few records again.
     public func deriveHeartRates(limit: Int = 2000) throws -> DeriveProgress {
+        try derive(limit: limit, resumeKey: Self.heartResumeKey, pending: &heartReader,
+                   insert: "INSERT OR REPLACE INTO heart_seconds (unix, heart_rate) VALUES (?, ?)") { record in
+            record.heartRate > 0 ? [Int64(record.unix), Int64(record.heartRate)] : nil
+        }
+    }
+
+    private static let motionResumeKey = "motion_seconds.resume"
+    /// Positions are stored as integers in 1/10,000 g: half the space of REAL, and a step of
+    /// 0.0001 g is far finer than the sensor resolves.
+    private static let motionScale = 10_000.0
+
+    /// Derives the position per second like `deriveHeartRates`, with its own point to
+    /// continue from. Every record of the confirmed version with a valid position counts,
+    /// heart rate 0 included: the seconds with a record show when the band was worn.
+    public func deriveMotion(limit: Int = 2000) throws -> DeriveProgress {
+        try derive(limit: limit, resumeKey: Self.motionResumeKey, pending: &motionReader,
+                   insert: "INSERT OR REPLACE INTO motion_seconds (unix, x, y, z) VALUES (?, ?, ?, ?)") { record in
+            record.motion.map { motion in
+                [Int64(motion.unix)] + [motion.x, motion.y, motion.z].map { Int64(($0 * Self.motionScale).rounded()) }
+            }
+        }
+    }
+
+    /// One step of deriving, shared by the tables per second. Reads at most `limit`
+    /// notifications with the reader of the running derivation (or from the point saved
+    /// under `resumeKey`), turns every record of the confirmed version into the values bound
+    /// to `insert` (nil skips the record) and saves them with the new point in one transaction.
+    private func derive(limit: Int, resumeKey: String, pending: inout PendingDerive?, insert sql: String,
+                        values: (HistoricalRecord) -> [Int64]?) throws -> DeriveProgress {
         var reader: RecordReader
         var lastRead: Int64
-        if let pending = heartReader {
-            (reader, lastRead) = pending
+        if let running = pending {
+            (reader, lastRead) = running
         } else {
-            let saved = try stateValue(Self.heartResumeKey) ?? 0
+            let saved = try stateValue(resumeKey) ?? 0
             reader = RecordReader(resumeAfter: saved)
             lastRead = saved
         }
         let rows = try notifications(after: lastRead, limit: limit)
-        var samples: [HeartSample] = []
+        var samples: [[Int64]] = []
         var otherVersions = 0
         for row in rows {
             for record in reader.push(row) {
@@ -245,33 +283,34 @@ public actor SQLiteStore: RawStore {
                     otherVersions += 1
                     continue
                 }
-                if record.heartRate > 0 {
-                    samples.append(HeartSample(unix: record.unix, heartRate: record.heartRate))
+                if let sample = values(record) {
+                    samples.append(sample)
                 }
             }
             lastRead = row.id
         }
         let resume = reader.resumeAfter
 
-        let insert = try prepare("INSERT OR REPLACE INTO heart_seconds (unix, heart_rate) VALUES (?, ?)")
+        let insert = try prepare(sql)
         defer { sqlite3_finalize(insert) }
         try execute("BEGIN IMMEDIATE")
         do {
             for sample in samples {
                 sqlite3_reset(insert)
-                sqlite3_bind_int64(insert, 1, Int64(sample.unix))
-                sqlite3_bind_int64(insert, 2, Int64(sample.heartRate))
+                for (index, value) in sample.enumerated() {
+                    sqlite3_bind_int64(insert, Int32(index + 1), value)
+                }
                 let status = sqlite3_step(insert)
                 guard status == SQLITE_DONE else { throw error(status) }
             }
-            try setStateValue(Self.heartResumeKey, resume)
+            try setStateValue(resumeKey, resume)
             try execute("COMMIT")
         } catch {
             try? execute("ROLLBACK")
-            heartReader = nil
+            pending = nil
             throw error
         }
-        heartReader = (reader, lastRead)
+        pending = (reader, lastRead)
         return DeriveProgress(notifications: rows.count, samples: samples.count, otherVersions: otherVersions,
                               finished: rows.count < limit)
     }
@@ -293,10 +332,30 @@ public actor SQLiteStore: RawStore {
         return samples
     }
 
+    /// Positions of the seconds in `from..<to`, in time order. A second counts when its time
+    /// lies in the range, as in `heartSamples`; for that both dates round up to whole seconds.
+    public func motionSamples(from: Date, to: Date) throws -> [MotionSample] {
+        let statement = try prepare("SELECT unix, x, y, z FROM motion_seconds WHERE unix >= ? AND unix < ? ORDER BY unix")
+        defer { sqlite3_finalize(statement) }
+        sqlite3_bind_int64(statement, 1, Self.wholeSecond(atOrAfter: from))
+        sqlite3_bind_int64(statement, 2, Self.wholeSecond(atOrAfter: to))
+        var samples: [MotionSample] = []
+        while true {
+            let status = sqlite3_step(statement)
+            if status == SQLITE_DONE { break }
+            guard status == SQLITE_ROW else { throw error(status) }
+            let axes = (1...3).map { Double(sqlite3_column_int64(statement, $0)) / Self.motionScale }
+            samples.append(MotionSample(unix: UInt32(clamping: sqlite3_column_int64(statement, 0)),
+                                        x: axes[0], y: axes[1], z: axes[2]))
+        }
+        return samples
+    }
+
     /// Drops everything derived; the next run rebuilds it from the notifications.
     public func resetDerived() throws {
         heartReader = nil
-        try execute("BEGIN IMMEDIATE; DELETE FROM heart_seconds; DELETE FROM derive_state; COMMIT;")
+        motionReader = nil
+        try execute("BEGIN IMMEDIATE; DELETE FROM heart_seconds; DELETE FROM motion_seconds; DELETE FROM derive_state; COMMIT;")
     }
 
     private func stateValue(_ key: String) throws -> Int64? {
@@ -367,6 +426,14 @@ public actor SQLiteStore: RawStore {
     /// SQLITE_TRANSIENT: SQLite copies the bound value right away.
     private static var transient: sqlite3_destructor_type {
         unsafeBitCast(-1, to: sqlite3_destructor_type.self)
+    }
+
+    /// First whole second at or after `date`, limited to the range of `UInt32` seconds so
+    /// that no date traps the conversion.
+    private static func wholeSecond(atOrAfter date: Date) -> Int64 {
+        let seconds = date.timeIntervalSince1970.rounded(.up)
+        guard seconds > 0 else { return 0 }
+        return Int64(min(seconds, Double(UInt32.max) + 1))
     }
 
     static func millis(_ date: Date) -> Int64 {
