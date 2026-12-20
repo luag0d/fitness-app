@@ -36,6 +36,8 @@ enum SampleData {
         .high, .raised, .normal, .normal, .normal, .normal, .normal,
         .moving, .moving, .moving, .afterTraining, .afterTraining, .afterTraining, .afterTraining,
     ]
+    /// Beats per minute above the usual value at that time of day, in the raised afternoon.
+    static let activationAboveUsual = 6
 
     // MARK: Schlaf
 
