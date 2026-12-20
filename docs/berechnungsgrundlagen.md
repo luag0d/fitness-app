@@ -217,6 +217,7 @@ Die App rechnet beide Fenster. Weichen sie stark voneinander ab, wird die Nacht 
 | Patterson 2023, unabhängige Nachprüfung der Regel von 2015 | dieselben 28 Patienten | Übereinstimmung 76 %, Schlaf 84 %, Wach 48 %. Einfache Regeln schätzen die Schlafkennzahlen so robust wie trainierte Modelle |
 | Perez-Pozuelo 2022, Puls-Verfahren mit dem Nacht-Parametersatz (Quantil 0,80, Lücken bis 420 min) | 22 Personen mit Apple Watch, 1.154 Personen in MESA (Puls aus dem EKG) | Dauer des Schlaffensters im Mittel 29 min zu kurz, in MESA 55 min zu kurz. Das Winkel-Verfahren lag im Datensatz mit Apple Watch 44 min zu lang. Den Ganztags-Satz der App (0,325, 20, 90) haben die Autoren nur gegen Schlaftagebücher geprüft, Abweichung 9,8 und 17,6 min |
 | Sansom 2023, GGIR ohne Schlaftagebuch (Fenster nach 2018, Schlaf nach 2015) | 832 Erwachsene aus der Bevölkerung, ActiGraph mit 30 Messungen pro Sekunde | Schlafdauer im Mittel 26 min zu lang (Standardabweichung 69 min), Grenzen der Übereinstimmung −109 bis +162 min, Übereinstimmung schlecht (ICC 0,38). Kurze Nächte wurden stärker überschätzt |
+| Plekhanova 2023, GGIR, nur als Zusammenfassung gelesen | 30 Gesunde, eine Nacht im Schlaflabor, drei Gerätemarken an beiden Handgelenken | Fenster, Schlafdauer, Einschlaf- und Aufwachzeit im Mittel innerhalb von ±10 % des Schlaflabors, aber außer bei der Aufwachzeit mit weiten Grenzen der Übereinstimmung. Effizienz und Wachzeit stimmten schlecht überein (ICC ab 0,08) |
 
 **Offene Punkte:**
 
@@ -724,7 +725,7 @@ Die Recherche vom 07.12.2026 hat jede Angabe einer von vier Stufen zugeordnet. G
 
 ### 9.2 Nur als Zusammenfassung (Abstract) gelesen
 
-Miller 2020 (Schlaf), Berryhill 2020, Yin 2017, Van Dongen 2003, Boulos 2019, Beattie 2017, Fonseca 2017 und 2020, Nes 2013, Boudet 2002, Swain & Leutholtz 1997, Ferri Marini 2021, Gulati 2010, Stamatakis 2022, Wallace 2014, García-Ramos 2015, Manzi 2009, Lucia 2003, Stagno 2007, Impellizzeri 2020, Wang 2020, Foster 1998, Keytel 2005, Mifflin 1990, Cole 1999, Javaloyes 2019, Düking 2021, Doherty 2025, Schäfer & Vagedes 2013, Menghini 2019, Lipponen & Tarvainen 2019, Vaessen 2021, Siepe 2025, Pieper 2007 und 2010, Schwerdtfeger & Gerteis 2014, Stanley 2013, Waaler 1991, Myrtek 1999, Hall 2004, Brosschot 2007.
+Miller 2020 (Schlaf), Berryhill 2020, Yin 2017, Van Dongen 2003, Boulos 2019, Beattie 2017, Fonseca 2017 und 2020, Plekhanova 2023, Nes 2013, Boudet 2002, Swain & Leutholtz 1997, Ferri Marini 2021, Gulati 2010, Stamatakis 2022, Wallace 2014, García-Ramos 2015, Manzi 2009, Lucia 2003, Stagno 2007, Impellizzeri 2020, Wang 2020, Foster 1998, Keytel 2005, Mifflin 1990, Cole 1999, Javaloyes 2019, Düking 2021, Doherty 2025, Schäfer & Vagedes 2013, Menghini 2019, Lipponen & Tarvainen 2019, Vaessen 2021, Siepe 2025, Pieper 2007 und 2010, Schwerdtfeger & Gerteis 2014, Stanley 2013, Waaler 1991, Myrtek 1999, Hall 2004, Brosschot 2007.
 
 ### 9.3 Aus zweiter Hand
 
@@ -864,6 +865,7 @@ Die Links führen über die DOI zur Seite des Verlags. Viele Arbeiten sind dort 
 - Patterson et al. 2023: [Nachprüfung von Schlafverfahren, 40 Jahre Aktigrafie](https://doi.org/10.1038/s41746-023-00802-1)
 - Perez-Pozuelo et al. 2022, Scientific Reports: [Schlaffenster aus dem Puls](https://doi.org/10.1038/s41598-022-11792-7)
 - Sansom et al. 2023, Sleep Advances: [GGIR gegen Schlaflabor in der Bevölkerung](https://doi.org/10.1093/sleepadvances/zpad028)
+- Plekhanova et al. 2023, Journal of Sleep Research: [GGIR an drei Gerätemarken gegen Schlaflabor](https://doi.org/10.1111/jsr.13760)
 - Miller et al. 2020, Journal of Sports Sciences: [WHOOP gegen Schlaflabor](https://doi.org/10.1080/02640414.2020.1797448)
 - Miller et al. 2021, Biosensors: [WHOOP automatisch und manuell](https://doi.org/10.3390/bios11060185)
 - Schyvens et al. 2025, Sleep Advances: [sechs Armbänder, darunter WHOOP 4.0](https://doi.org/10.1093/sleepadvances/zpaf021)
@@ -883,7 +885,8 @@ Die Links führen über die DOI zur Seite des Verlags. Viele Arbeiten sind dort 
 - Fischer et al. 2021, Sleep: [Vergleich von Maßen der Regelmäßigkeit](https://doi.org/10.1093/sleep/zsab103)
 - Walch et al. 2019, Sleep: [Schlafphasen aus Puls und Bewegung](https://doi.org/10.1093/sleep/zsz180), [Datensatz auf PhysioNet](https://physionet.org/content/sleep-accel/1.0.0/)
 - Birrer et al. 2024: [Übersicht zur Schlafphasen-Erkennung mit Armbändern](https://doi.org/10.1038/s41746-024-01016-9)
-- Beattie 2017, Fonseca 2017 und 2020, Radha 2019: Modelle zur Phasenerkennung, nur als Zusammenfassung gelesen
+- Beattie 2017, Fonseca 2017 und 2020: Modelle zur Phasenerkennung, nur als Zusammenfassung gelesen
+- Radha 2019: Modell zur Phasenerkennung
 - Ohayon et al. 2004, Sleep: [Schlafwerte über die Lebensspanne](https://doi.org/10.1093/sleep/27.7.1255)
 - Boulos et al. 2019, Lancet Respiratory Medicine 7(6):533: Normwerte aus dem Schlaflabor
 
