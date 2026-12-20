@@ -148,6 +148,20 @@ public enum Exporter {
         if let failure { throw failure }
     }
 
+    /// Reads the historical records of an export in file order with a `RecordReader`, as the
+    /// store derives them: one reassembler per session, only the data characteristic, a half
+    /// frame at the end of a session is dropped. For the tools on the PC.
+    @discardableResult
+    public static func forEachRecord(in url: URL, _ body: (HistoricalRecord) throws -> Void) throws -> ExportRecordStats {
+        var reader = RecordReader()
+        var notifications = 0
+        try forEachNotification(in: url) { stored in
+            notifications += 1
+            for record in reader.push(stored) { try body(record) }
+        }
+        return ExportRecordStats(notifications: notifications, frames: reader.finish())
+    }
+
     /// Splits the decompressed file into lines without the newline; empty lines are skipped.
     private static func forEachLine(in url: URL, _ body: (ArraySlice<UInt8>) -> Void) throws {
         var rest: [UInt8] = []
@@ -162,6 +176,13 @@ public enum Exporter {
         }
         if !rest.isEmpty { body(rest[...]) }
     }
+}
+
+/// Counters of `Exporter.forEachRecord`.
+public struct ExportRecordStats: Equatable, Sendable {
+    public let notifications: Int
+    /// Frames, dropped bytes and CRC errors over all sessions.
+    public let frames: ReassemblerStats
 }
 
 public enum ExportReadError: Error, Equatable, Sendable {

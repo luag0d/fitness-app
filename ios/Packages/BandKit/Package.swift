@@ -23,6 +23,8 @@ let package = Package(
         ),
         // Feld-Check der Rohdaten aus einem Export, nur für den PC (scripts/feldcheck.sh).
         .executableTarget(name: "fieldcheck", dependencies: ["BandKit"]),
+        // Sleep check of own nights against notes, PC only (scripts/schlafcheck.sh).
+        .executableTarget(name: "sleepcheck", dependencies: ["BandKit"]),
         .testTarget(name: "BandKitTests", dependencies: [
             "BandKit",
             "CZlib",

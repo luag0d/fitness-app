@@ -48,7 +48,6 @@ struct Framed {
 let sampleLimit = 100_000
 let contactOffset = 55
 
-var notifications = 0
 var records: [Record] = []
 var framed: [Framed] = []
 var sampleStride = 1
@@ -57,47 +56,44 @@ var differences: [Double] = []
 var sums: [Double] = []
 var heartWithRR = 0
 var heartWithoutRR = 0
-var reader = RecordReader()
+let exportStats: ExportRecordStats
 do {
-    try Exporter.forEachNotification(in: URL(fileURLWithPath: arguments[1])) { stored in
-        notifications += 1
-        for record in reader.push(stored) {
-            let hour = UInt8(calendar.component(.hour, from: record.date))
-            let rr = record.rrIntervals
-            var hasher = Hasher()
-            hasher.combine(record.bytes)
-            records.append(Record(
-                unix: record.unix, heartRate: record.heartRate, version: record.version, hour: hour,
-                length: UInt16(clamping: record.bytes.count), rrCount: UInt8(clamping: rr.count),
-                rrFirst: rr.first, rrLast: rr.last,
-                contact: record.bytes.count > contactOffset + 4 ? record.bytes[contactOffset] : nil,
-                hash: hasher.finalize()))
-            if (records.count - 1) % sampleStride == 0 {
-                framed.append(Framed(heartRate: record.heartRate, hour: hour, bytes: record.bytes))
-                if framed.count >= 2 * sampleLimit {
-                    framed = stride(from: 0, to: framed.count, by: 2).map { framed[$0] }
-                    sampleStride *= 2
-                }
+    exportStats = try Exporter.forEachRecord(in: URL(fileURLWithPath: arguments[1])) { record in
+        let hour = UInt8(calendar.component(.hour, from: record.date))
+        let rr = record.rrIntervals
+        var hasher = Hasher()
+        hasher.combine(record.bytes)
+        records.append(Record(
+            unix: record.unix, heartRate: record.heartRate, version: record.version, hour: hour,
+            length: UInt16(clamping: record.bytes.count), rrCount: UInt8(clamping: rr.count),
+            rrFirst: rr.first, rrLast: rr.last,
+            contact: record.bytes.count > contactOffset + 4 ? record.bytes[contactOffset] : nil,
+            hash: hasher.finalize()))
+        if (records.count - 1) % sampleStride == 0 {
+            framed.append(Framed(heartRate: record.heartRate, hour: hour, bytes: record.bytes))
+            if framed.count >= 2 * sampleLimit {
+                framed = stride(from: 0, to: framed.count, by: 2).map { framed[$0] }
+                sampleStride *= 2
             }
-
-            allIntervals.append(contentsOf: rr)
-            guard record.heartRate > 0 else { continue }
-            let valid = rr.filter { $0 >= 300 && $0 <= 2000 }
-            guard !valid.isEmpty else {
-                heartWithoutRR += 1
-                continue
-            }
-            heartWithRR += 1
-            let mean = Double(valid.reduce(0) { $0 + Int($1) }) / Double(valid.count)
-            differences.append(abs(60000 / mean - Double(record.heartRate)))
-            sums.append(Double(rr.reduce(0) { $0 + Int($1) }))
         }
+
+        allIntervals.append(contentsOf: rr)
+        guard record.heartRate > 0 else { return }
+        let valid = rr.filter { $0 >= 300 && $0 <= 2000 }
+        guard !valid.isEmpty else {
+            heartWithoutRR += 1
+            return
+        }
+        heartWithRR += 1
+        let mean = Double(valid.reduce(0) { $0 + Int($1) }) / Double(valid.count)
+        differences.append(abs(60000 / mean - Double(record.heartRate)))
+        sums.append(Double(rr.reduce(0) { $0 + Int($1) }))
     }
 } catch {
     print("Export lässt sich nicht lesen: \(error)")
     exit(1)
 }
-let frameStats = reader.finish()
+let frameStats = exportStats.frames
 records.sort { $0.unix < $1.unix }
 
 // MARK: - Hilfen
@@ -151,7 +147,7 @@ print("# Feld-Check der Rohdaten")
 print("Zeitzone: \(calendar.timeZone.identifier). Nacht = 0 bis 5 Uhr, Tag = 10 bis 20 Uhr, jeweils mit Puls > 0.")
 print("")
 print("## 1. Überblick")
-print("Pakete im Export: \(notifications)")
+print("Pakete im Export: \(exportStats.notifications)")
 print("Frames: \(frameStats.frames), CRC-Fehler: \(frameStats.crcErrors), verworfene Bytes: \(frameStats.droppedBytes)")
 print("Datensätze (Typ 47): \(records.count)")
 guard !records.isEmpty else {

@@ -95,6 +95,23 @@ struct ExporterTests {
         }
     }
 
+    @Test("Datensätze aus einem Export, je Sitzung zusammengesetzt, ein halber Frame am Ende fällt weg")
+    func readRecords() async throws {
+        let store = try SQLiteStore(path: temporaryURL(".sqlite").path)
+        let first = DeriveTests.notifications(unix: Array(1_000..<1_010)) { _ in 60 }.dropLast()
+        let second = DeriveTests.notifications(unix: Array(2_000..<2_005), heartRate: { _ in 61 }, session: "s2")
+        try await store.append(Array(first) + second)
+        let url = temporaryURL(".ndjson.gz")
+        defer { try? FileManager.default.removeItem(at: url) }
+        _ = try await Exporter.write(store: store, to: url, appVersion: "0.8.0")
+        var unix: [UInt32] = []
+        let stats = try Exporter.forEachRecord(in: url) { unix.append($0.unix) }
+        #expect(unix == Array(1_000..<1_009) + Array(2_000..<2_005))
+        #expect(stats.notifications == first.count + second.count)
+        #expect(stats.frames.frames == 14)
+        #expect(stats.frames.droppedBytes > 0)
+    }
+
     @Test("Eine kaputte Zeile im Export fällt beim Lesen auf")
     func readBrokenLine() throws {
         let url = temporaryURL(".ndjson.gz")
