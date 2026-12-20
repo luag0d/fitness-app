@@ -53,6 +53,7 @@ Deployments löst ausschließlich der Mensch aus, siehe [docs/deployment-checkli
 
 - [docs/fahrplan.md](docs/fahrplan.md): wie es weitergeht, Etappen bis 1.0.0 und was wovon abhängt
 - [docs/etappe-1-grundlage-und-oberflaeche.md](docs/etappe-1-grundlage-und-oberflaeche.md): Plan für Etappe 1, Grundlage aufräumen und Oberfläche „Höhenluft“ (0.7.0)
+- [docs/etappe-2-tragezeit-und-schlaf.md](docs/etappe-2-tragezeit-und-schlaf.md): Plan für Etappe 2, Tragezeit und Schlaf (0.8.0)
 - [docs/protokoll.md](docs/protokoll.md): Bluetooth-Protokoll des WHOOP 4.0, soweit bekannt
 - [docs/phase-1-verbindungstest.md](docs/phase-1-verbindungstest.md): Testanleitung und Ergebnis des Verbindungstests mit der früheren Web-App
 - [docs/schritt-3-sync-vordergrund.md](docs/schritt-3-sync-vordergrund.md): Sync im Vordergrund mit der nativen App, Testanleitung, Vorlage und Ergebnis

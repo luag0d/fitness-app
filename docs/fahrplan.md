@@ -44,6 +44,8 @@ Der Plan, mit der neuen Oberfläche „Höhenluft“, steht in [etappe-1-grundla
 
 ## Etappe 2: Tragezeit und Schlaf (0.8.0)
 
+Der Plan steht in [etappe-2-tragezeit-und-schlaf.md](etappe-2-tragezeit-und-schlaf.md).
+
 Braucht die Lage aus dem Feld-Check (bestätigt). Der Hautkontakt trägt nicht, die Tragezeit kommt aus den Lücken (Plan B unten).
 
 - Lage aus den Datensätzen lesen, ableiten wie den Puls je Sekunde (eigene Tabellen, neu berechenbar).
