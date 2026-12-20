@@ -31,6 +31,8 @@ Jede Etappe läuft gleich ab: Plan, Umsetzung in kleinen Commits, Tests in BandK
 
 ## Etappe 1: Grundlage aufräumen (0.7.0)
 
+Der Plan, mit der neuen Oberfläche „Höhenluft“, steht in [etappe-1-grundlage-und-oberflaeche.md](etappe-1-grundlage-und-oberflaeche.md).
+
 - **Schritt 3a:** die Web-App mit Tests, Pages-Workflow und Doku entfernen. Die native App kann alles, was die Web-App konnte. Ein letzter Export aus Bluefy entfällt: Die Daten dort sind nicht wichtig, und Bluefy ist gelöscht (Micha, 19.12.).
 - **Speicherplatz:** Die Originalpakete wachsen um rund 9 MB pro Tag, also gut 3 GB im Jahr. Sie liegen nur auf dem iPhone und sind von Backups ausgenommen, gesichert wird nur über den Export. Dazu gehören:
   - Größe in MB im Tab Armband der App statt der Zahl der Pakete.
