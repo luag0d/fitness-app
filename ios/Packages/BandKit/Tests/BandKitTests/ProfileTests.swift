@@ -90,8 +90,14 @@ struct ProfileTests {
     func coding() throws {
         var own = man
         own.maxHeartRateOverride = 190
+        own.sleepGoalHours = 6
+        own.weeklyActivityGoalMinutes = 50
         let data = try JSONEncoder().encode(own)
-        #expect(try JSONDecoder().decode(Profile.self, from: data) == own)
+        let decoded = try JSONDecoder().decode(Profile.self, from: data)
+        #expect(decoded == own)
+        // Own goals survive saving and the limits applied on every change.
+        #expect(decoded.clamped(year: 2026).sleepGoalHours == 6)
+        #expect(decoded.clamped(year: 2026).weeklyActivityGoalMinutes == 50)
 
         let old = try JSONDecoder().decode(Profile.self, from: Data(#"{"birthYear": 1980}"#.utf8))
         #expect(old.birthYear == 1980)

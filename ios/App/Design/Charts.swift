@@ -259,10 +259,11 @@ struct TrendChart: View {
         return .dateTime.day(.twoDigits).month(.twoDigits)
     }
 
-    /// Like the layout: the first and last label of a line sit inside the plot. The last label
-    /// of the hours (18:00) is not at the edge and stays centred.
+    /// Like the layout: with many values the first and last label of a line sit inside the plot.
+    /// A week has room around its seven points, so its labels stay centred under them. The
+    /// last label of the hours (18:00) is not at the edge and stays centred too.
     private func labelAnchor(index: Int, count: Int) -> UnitPoint {
-        guard mode == .line, count > 1 else { return .top }
+        guard mode == .line, count > 1, points.count > 7 else { return .top }
         if index == 0 { return .topLeading }
         if index == count - 1, axis != .hours { return .topTrailing }
         return .top

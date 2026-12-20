@@ -28,8 +28,9 @@ enum DisplayFormat {
         date.formatted(date: .numeric, time: .shortened)
     }
 
+    /// "07:39", with two-digit hours like the axis of the charts and the layout.
     static func time(_ date: Date) -> String {
-        date.formatted(date: .omitted, time: .shortened)
+        date.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
     }
 
     /// "7 h 12 min", "46 min".
