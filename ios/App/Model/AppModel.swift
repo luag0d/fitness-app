@@ -151,6 +151,8 @@ final class AppModel {
     @ObservationIgnored private var scanTimeout: Task<Void, Never>?
     @ObservationIgnored private var evaluationTask: Task<Void, Never>?
     @ObservationIgnored private var evaluateAgain = false
+    /// "Daten und Export" was left while the export ran: delete the file once it is done.
+    @ObservationIgnored private var discardAfterExport = false
 
     init() {
         do {
@@ -280,6 +282,7 @@ final class AppModel {
         guard let store else { return }
         if case .running = export { return }
         export = .running(notifications: 0)
+        discardAfterExport = false
         Task {
             do {
                 let directory = Self.exportDirectory
@@ -295,14 +298,22 @@ final class AppModel {
                 try FileManager.default.setAttributes(protection, ofItemAtPath: url.path)
                 let check = try await Task.detached(priority: .userInitiated) { try Exporter.verify(url) }.value
                 self.export = .ready(result, check)
-                if check.matches(result) {
+                // Left before it was done, the file could not be shared, so it does not count.
+                if check.matches(result), !self.discardAfterExport {
                     let now = Date()
                     self.lastExportAt = now
                     ExportDefaults.lastExportAt = now
                 }
                 self.appendLog("Export: \(result.notifications) Pakete, \(result.sessions) Sitzungen, Kontrolle \(check.matches(result) ? "vollständig" : "UNVOLLSTÄNDIG")")
             } catch {
-                self.export = .failed("Export fehlgeschlagen: \(error)")
+                // While the iPhone is locked the finished file cannot be opened again for the check.
+                self.export = .failed(UIApplication.shared.isProtectedDataAvailable
+                    ? "Export fehlgeschlagen: \(error)"
+                    : "Export unterbrochen, weil das iPhone gesperrt war. Entsperren und neu exportieren.")
+            }
+            if self.discardAfterExport {
+                self.discardAfterExport = false
+                self.discardExport()
             }
         }
     }
@@ -313,11 +324,19 @@ final class AppModel {
         FileManager.default.temporaryDirectory.appendingPathComponent("Export", isDirectory: true)
     }
 
-    /// Deletes the export file and forgets it; not while an export is being written.
+    /// Deletes the export file and forgets it. A running export is deleted once it is done.
     func discardExport() {
-        if case .running = export { return }
+        if case .running = export {
+            discardAfterExport = true
+            return
+        }
         try? FileManager.default.removeItem(at: Self.exportDirectory)
         export = .none
+    }
+
+    /// "Daten und Export" is shown again: a running export stays for sharing.
+    func keepExport() {
+        discardAfterExport = false
     }
 
     /// Copies the measurement report (JSON) of the current or most recent session.

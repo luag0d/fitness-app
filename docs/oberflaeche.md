@@ -182,7 +182,7 @@ Die Seite nennt keine Schwellen für Effizienz oder Regelmäßigkeit.
 **Daten und Export** (Unterseite im Blatt Armband):
 
 - Speicher: „Gespeichert“ mit der Größe der Datenbank in MB, Zahl der Pakete, letzter Export, Speicherort und Format „NDJSON · gzip“.
-- Export: Knopf „Exportieren“, danach „Neu exportieren“. Während des Exports zählt die App die Pakete mit. Danach folgen „Datei teilen“ mit der Größe der Datei und die Kontrolle, „vollständig“ oder „UNVOLLSTÄNDIG“. Die Datei liegt nur lesbar, solange das iPhone entsperrt oder die Datei geöffnet ist. Beim Verlassen der Unterseite und beim Start der App löscht die App sie, danach steht dort wieder „Exportieren“.
+- Export: Knopf „Exportieren“, danach „Neu exportieren“. Während des Exports zählt die App die Pakete mit. Danach folgen „Datei teilen“ mit der Größe der Datei und die Kontrolle, „vollständig“ oder „UNVOLLSTÄNDIG“. Die Datei liegt nur lesbar, solange das iPhone entsperrt oder die Datei geöffnet ist. Beim Verlassen der Unterseite und beim Start der App löscht die App sie, danach steht dort wieder „Exportieren“. Verlässt man die Unterseite während des Exports, löscht die App die Datei, sobald er fertig ist. Er zählt dann nicht als letzter Export. Wird das iPhone gesperrt, bevor die Kontrolle die Datei wieder öffnen kann, steht dort „Export unterbrochen, weil das iPhone gesperrt war“.
 - „Messprotokoll kopieren“ kopiert den Bericht der letzten Verbindung, nur auf diesem iPhone (nicht über Universal Clipboard) und für 10 Minuten.
 - Ein Hinweis sagt, dass der Export die einzige Sicherung ist.
 

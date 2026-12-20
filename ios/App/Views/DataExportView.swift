@@ -36,6 +36,7 @@ struct DataExportView: View {
             Note("Die Daten liegen nur auf diesem iPhone und sind von iCloud-Backups ausgenommen. Der Export ist die einzige Sicherung: über „Datei teilen“ mit „In Dateien sichern“ ablegen. „Letzter Export“ zählt ab dem Erstellen, gesichert ist er erst in Dateien. Verlässt du diese Seite, löscht die App die Exportdatei vom iPhone. „Messprotokoll kopieren“ kopiert den Bericht der letzten Verbindung, nur auf diesem iPhone und für 10 Minuten.")
             PageFooter()
         }
+        .onAppear { model.keepExport() }
         .onDisappear { model.discardExport() }
     }
 
