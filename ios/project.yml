@@ -36,6 +36,9 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: de.fitnesstracker.app
         TARGETED_DEVICE_FAMILY: "1"
+        # App-Icon aus App/Assets.xcassets, ein Bild mit 1024 × 1024 Pixeln. Die kleineren
+        # Größen erzeugt Xcode beim Build.
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     info:
       path: App/Info.plist
       properties:

@@ -67,6 +67,10 @@ Der Seitenrand ist 23 pt (`Theme.gutter`).
 
 `Topic` ist die einzige Quelle für Themenfarben. Ältere Werte in Diagrammen haben die Themenfarbe mit 54 % Deckkraft (`Topic.muted`), der neueste die volle Farbe.
 
+## App-Icon
+
+`ios/App/Assets.xcassets/AppIcon.appiconset/AppIcon.png`, 1024 × 1024 Pixel, PNG ohne Transparenz in sRGB. Eine Pulslinie als Bergkamm in Papier, dahinter ein Hang in Graublau und eine Sonne in Glut, auf dem Grund in Tinte. Vorlage von Micha (20.12.2026). Die kleineren Größen und die abgerundeten Ecken erzeugt iOS, in `ios/project.yml` steht dafür `ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon`. Eigene Fassungen für den dunklen und den getönten Home-Bildschirm gibt es nicht. Wie iOS das Icon dort zeigt, ist noch auf dem iPhone zu prüfen.
+
 ## Bausteine
 
 Alle unter `ios/App/Design/`.
@@ -242,6 +246,7 @@ Den Code in `ios/App/` kann lokal niemand kompilieren, er wird erst im Build in 
 11. Ein Sync während des Nacharbeitens läuft ohne Abbruch durch.
 12. Uhrzeit des Armbands: Im Messprotokoll antwortet SET_CLOCK im Handshake, und beim nächsten Verbinden zeigt die HELLO-Antwort eine gültige Uhr. Danach kommen wieder Datensätze ([protokoll.md](protokoll.md#uhrzeit-des-armbands)).
 13. VoiceOver und große Schrift stichprobenartig: Kopfzeile, Tab-Leiste, ein Diagramm mit Wischen nach oben und unten, das Blatt „Profil und Ziele“. Titel in Serifenschrift wachsen mit.
+14. App-Icon: auf dem Home-Bildschirm, in der Suche und in den Einstellungen das Bild mit Bergkamm und Sonne, nicht das leere Standard-Icon.
 
 ## Offen
 
