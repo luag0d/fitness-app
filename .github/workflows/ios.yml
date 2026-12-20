@@ -1,7 +1,7 @@
 # Build der iOS-App als unsignierte .ipa. Startet nur von Hand
 # (Actions → "iOS" → Run workflow → Branch wählen), nie automatisch.
-# Signiert und installiert wird auf dem iPhone mit SideStore, siehe
-# docs/ios-installation.md.
+# Signiert und installiert wird mit iloader am PC, siehe docs/ios-installation.md.
+# Actions sind auf Commit-SHAs gepinnt, weil sich Tags umhängen lassen.
 name: iOS
 
 on:
@@ -23,7 +23,9 @@ jobs:
       XCODEGEN_VERSION: 2.49.0
       XCODEGEN_SHA256: ae5598b33a19ad1e23e775d6648f97375c3529c970905f489358a21055b65e53
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Xcode wählen
         run: |
@@ -72,7 +74,7 @@ jobs:
           zip -q -r -y "$GITHUB_WORKSPACE/FitnessTracker.ipa" Payload
           ls -l "$GITHUB_WORKSPACE/FitnessTracker.ipa"
 
-      - uses: actions/upload-artifact@v7.0.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: FitnessTracker-${{ github.run_number }}
           path: FitnessTracker.ipa

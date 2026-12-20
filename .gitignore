@@ -17,6 +17,16 @@ whoop-export-*
 fitness-export-*
 exports/
 captures/
+*.ndjson
+*.ndjson.gz
+*.sqlite
+*.sqlite-*
+# Notizen für den Schlaf-Check
+*.csv
+
+# Secrets
+.env
+.env.*
 
 # Lokale Claude-Einstellungen
 .claude/settings.local.json
