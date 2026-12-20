@@ -190,7 +190,10 @@ struct PageHeader: View {
         case .ready:
             guard let percent = model.report?.connection.batteryPercent else { return "Verbunden" }
             return "\(Int(percent.rounded())) %"
-        case .connecting, .preparing:
+        case .connecting:
+            // With automatic sync the app waits here until the band is in range.
+            return model.autoSync ? "Offline" : "Verbindet"
+        case .preparing:
             return "Verbindet"
         case .idle, .scanning:
             return "Offline"
