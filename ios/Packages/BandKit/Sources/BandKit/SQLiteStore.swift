@@ -10,7 +10,8 @@
 // Derived tables can be dropped and rebuilt from the notifications at any time.
 //
 // WAL with synchronous=FULL: once `append` returns, the batch survives a crash or
-// power loss. Only then may a block be acknowledged.
+// power loss. Only then may a block be acknowledged. On Apple platforms only fullfsync
+// also flushes the cache of the storage; without it a power loss could still lose the batch.
 
 import Foundation
 #if canImport(SQLite3)
@@ -67,9 +68,14 @@ public actor SQLiteStore: RawStore {
             throw SQLiteError(code: status, message: message)
         }
         db = handle
+        // A file system without WAL would silently keep the old journal.
+        guard try Self.text(handle, "PRAGMA journal_mode = WAL") == "wal" else {
+            throw SQLiteError(code: SQLITE_ERROR, message: "journal_mode WAL not available")
+        }
         try Self.execute(handle, """
-            PRAGMA journal_mode = WAL;
             PRAGMA synchronous = FULL;
+            PRAGMA fullfsync = ON;
+            PRAGMA checkpoint_fullfsync = ON;
             CREATE TABLE IF NOT EXISTS notifications (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 session_id TEXT NOT NULL,
@@ -408,6 +414,28 @@ public actor SQLiteStore: RawStore {
             sqlite3_free(message)
             throw SQLiteError(code: status, message: text)
         }
+    }
+
+    /// First column of the first row as text; nil without a row or for NULL.
+    private static func text(_ db: OpaquePointer, _ sql: String) throws -> String? {
+        var statement: OpaquePointer?
+        let status = sqlite3_prepare_v2(db, sql, -1, &statement, nil)
+        guard status == SQLITE_OK, let statement else {
+            throw SQLiteError(code: status, message: String(cString: sqlite3_errmsg(db)))
+        }
+        defer { sqlite3_finalize(statement) }
+        let step = sqlite3_step(statement)
+        if step == SQLITE_DONE { return nil }
+        guard step == SQLITE_ROW else {
+            throw SQLiteError(code: step, message: String(cString: sqlite3_errmsg(db)))
+        }
+        return sqlite3_column_text(statement, 0).map { String(cString: $0) }
+    }
+
+    /// Current value of a pragma of this connection, for the tests. Only fixed names, never
+    /// input from outside.
+    func setting(_ pragma: String) throws -> String? {
+        try Self.text(db, "PRAGMA \(pragma)")
     }
 
     private func error(_ status: Int32) -> SQLiteError {

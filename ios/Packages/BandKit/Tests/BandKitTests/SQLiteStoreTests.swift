@@ -33,6 +33,15 @@ struct SQLiteStoreTests {
         #expect(rows.map(\.id) == Array(1...11))
     }
 
+    @Test("WAL ist an, Commits leeren auch den Cache des Speichers")
+    func durableSettings() async throws {
+        let store = try SQLiteStore(path: temporaryDatabase())
+        #expect(try await store.setting("journal_mode") == "wal")
+        #expect(try await store.setting("synchronous") == "2")
+        #expect(try await store.setting("fullfsync") == "1")
+        #expect(try await store.setting("checkpoint_fullfsync") == "1")
+    }
+
     @Test("Lesen in Stücken setzt nach der letzten ID fort")
     func pagedRead() async throws {
         let store = try SQLiteStore(path: temporaryDatabase())
