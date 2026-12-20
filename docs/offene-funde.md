@@ -6,7 +6,6 @@ Funde aus Reviews und Prüfungen, die nicht sofort behoben wurden. Ist ein Fund 
 
 **Gefunden:** 20.12.2026 im Security-Check vor dem ersten Release. Keiner der Funde ist hoch. Alle ändern die App und kommen deshalb erst nach dem Release, damit 0.7.0 genau der auf dem iPhone geprüfte Build bleibt.
 
-- **Einlesen von Exporten:** Ohne Grenze für die Zeilenlänge wächst der Aufwand bei einer Zeile ohne Umbruch quadratisch: 32 MB brauchen 5 s (`Exporter.swift`). Betroffen sind nur die Werkzeuge am PC und die Kontrolle der eigenen, gerade erzeugten Datei. Vorschlag: nur im neu gelesenen Teil nach dem Umbruch suchen, Zeilen über 1 MB als Fehler werten und beim ersten Fehler abbrechen.
 
 ## Security-Check vor 0.7.0: Werkzeuge
 

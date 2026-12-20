@@ -131,6 +131,47 @@ struct ExporterTests {
         #expect(read == 1)
     }
 
+    @Test("Eine lange Zeile über viele Stücke wird richtig gelesen")
+    func longLineAcrossChunks() throws {
+        let url = temporaryURL(".ndjson.gz")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let writer = try GzipFileWriter(url: url)
+        // A session line of 300 KB spans several 64-KB chunks of the decompressed stream.
+        let filler = String(repeating: "x", count: 300_000)
+        try writer.write(Array("""
+            {"kind":"session","report":"\(filler)"}
+            {"kind":"notification","id":1,"sessionId":"s","char":"data","receivedAt":1000,"block":null,"bytes":"qg=="}
+
+            """.utf8))
+        try writer.finish()
+        var read: [StoredNotification] = []
+        try Exporter.forEachNotification(in: url) { read.append($0) }
+        #expect(read.map(\.id) == [1])
+        #expect(try Exporter.verify(url).session == 1)
+    }
+
+    @Test("Eine Zeile über der Grenze bricht das Lesen ab")
+    func lineTooLong() throws {
+        let url = temporaryURL(".ndjson.gz")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let writer = try GzipFileWriter(url: url)
+        try writer.write([UInt8](repeating: 0x61, count: Exporter.maxLineLength + 1))
+        try writer.finish()
+        #expect(throws: ExportReadError.lineTooLong) { try Exporter.verify(url) }
+        #expect(throws: ExportReadError.lineTooLong) { try Exporter.forEachNotification(in: url) { _ in } }
+    }
+
+    @Test("Der erste Fehler beendet das Lesen, spätere Zeilen werden nicht mehr gelesen")
+    func firstErrorStops() throws {
+        let url = temporaryURL(".ndjson.gz")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let writer = try GzipFileWriter(url: url)
+        try writer.write(Array("kein json\n".utf8))
+        try writer.write([UInt8](repeating: 0x61, count: Exporter.maxLineLength + 1))
+        try writer.finish()
+        #expect(throws: ExportReadError.invalidLine) { try Exporter.forEachNotification(in: url) { _ in } }
+    }
+
     @Test("Export enthält Kopf, Sitzungen und alle Pakete unverändert")
     func fullExport() async throws {
         let (store, notifications) = try await filledStore()

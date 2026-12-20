@@ -122,12 +122,9 @@ public enum Exporter {
     /// Header and session lines are skipped. A line that is no JSON object, or a
     /// notification line with missing or wrong fields, throws.
     public static func forEachNotification(in url: URL, _ body: (StoredNotification) throws -> Void) throws {
-        var failure: Error?
         try forEachLine(in: url) { line in
-            guard failure == nil else { return }
             guard let object = try? JSONSerialization.jsonObject(with: Data(line)) as? [String: Any] else {
-                failure = ExportReadError.invalidLine
-                return
+                throw ExportReadError.invalidLine
             }
             guard object["kind"] as? String == "notification" else { return }
             guard let id = (object["id"] as? NSNumber)?.int64Value,
@@ -136,16 +133,14 @@ public enum Exporter {
                   let receivedAt = (object["receivedAt"] as? NSNumber)?.doubleValue,
                   let base64 = object["bytes"] as? String,
                   let bytes = Data(base64Encoded: base64) else {
-                failure = ExportReadError.invalidNotification
-                return
+                throw ExportReadError.invalidNotification
             }
             let notification = RawNotification(
                 sessionID: sessionID, characteristic: characteristic,
                 receivedAt: Date(timeIntervalSince1970: receivedAt / 1000),
                 block: (object["block"] as? NSNumber)?.intValue, bytes: [UInt8](bytes))
-            do { try body(StoredNotification(id: id, notification: notification)) } catch { failure = error }
+            try body(StoredNotification(id: id, notification: notification))
         }
-        if let failure { throw failure }
     }
 
     /// Reads the historical records of an export in file order with a `RecordReader`, as the
@@ -162,19 +157,29 @@ public enum Exporter {
         return ExportRecordStats(notifications: notifications, frames: reader.finish())
     }
 
+    /// Longest line accepted when reading. A notification line has a few hundred bytes, a
+    /// session line of this app well under 1 MB; older exports get room to spare.
+    static let maxLineLength = 4 * 1024 * 1024
+
     /// Splits the decompressed file into lines without the newline; empty lines are skipped.
-    private static func forEachLine(in url: URL, _ body: (ArraySlice<UInt8>) -> Void) throws {
+    /// Only the newly read part is searched for a newline, so a long line costs linear time.
+    /// A line over `maxLineLength` throws, and the first error of `body` ends the reading.
+    private static func forEachLine(in url: URL, _ body: (ArraySlice<UInt8>) throws -> Void) throws {
         var rest: [UInt8] = []
         try Gzip.forEachChunk(of: url) { chunk in
+            var searchFrom = rest.count
             rest += chunk
-            var start = rest.startIndex
-            while let newline = rest[start...].firstIndex(of: 0x0A) {
-                if newline > start { body(rest[start..<newline]) }
+            var start = 0
+            while let newline = rest[searchFrom...].firstIndex(of: 0x0A) {
+                guard newline - start <= maxLineLength else { throw ExportReadError.lineTooLong }
+                if newline > start { try body(rest[start..<newline]) }
                 start = newline + 1
+                searchFrom = start
             }
             rest.removeSubrange(..<start)
+            guard rest.count <= maxLineLength else { throw ExportReadError.lineTooLong }
         }
-        if !rest.isEmpty { body(rest[...]) }
+        if !rest.isEmpty { try body(rest[...]) }
     }
 }
 
@@ -188,6 +193,8 @@ public struct ExportRecordStats: Equatable, Sendable {
 public enum ExportReadError: Error, Equatable, Sendable {
     case invalidLine
     case invalidNotification
+    /// A line longer than `Exporter.maxLineLength`.
+    case lineTooLong
 }
 
 extension Exporter {
