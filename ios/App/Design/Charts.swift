@@ -188,8 +188,12 @@ struct TrendChart: View {
     /// its bounds and middle.
     private func ticks(for values: [Double]) -> [Double] {
         if let scale {
-            let middle = (scale.lowerBound + scale.upperBound) / 2
-            return [scale.lowerBound, middle, scale.upperBound]
+            // A value outside the fixed scale widens it in steps of a fifth of the scale, so
+            // no line or bar is drawn past the plot.
+            let step = (scale.upperBound - scale.lowerBound) / 5
+            let low = min(scale.lowerBound, ((values.min() ?? scale.lowerBound) / step).rounded(.down) * step)
+            let high = max(scale.upperBound, ((values.max() ?? scale.upperBound) / step).rounded(.up) * step)
+            return [low, (low + high) / 2, high]
         }
         var all = values
         if let normalRange { all += [normalRange.lowerBound, normalRange.upperBound] }
@@ -234,16 +238,18 @@ struct TrendChart: View {
         return first...max(end, first.addingTimeInterval(1))
     }
 
-    /// Labels in the middle of the day or hour: every value up to 7, otherwise five spread
-    /// over the period.
+    /// Days: labels in the middle of the day, every day up to 7, otherwise five spread over
+    /// the period. Hours: labels at the full hour, every hour up to 7, otherwise every sixth.
     private var axisDates: [Date] {
         let count = points.count
         guard count > 0 else { return [] }
+        if axis == .hours {
+            return stride(from: 0, to: count, by: count <= 7 ? 1 : 6).map { points[$0].date }
+        }
         let indices = count <= 7
             ? Array(0..<count)
             : Array(Set((0..<5).map { Int((Double(count - 1) * Double($0) / 4).rounded()) })).sorted()
-        let half: TimeInterval = axis == .hours ? 30 * 60 : 12 * 60 * 60
-        return indices.map { points[$0].date.addingTimeInterval(half) }
+        return indices.map { points[$0].date.addingTimeInterval(12 * 60 * 60) }
     }
 
     /// Weekdays for a week, otherwise the date; times for hours.
@@ -253,11 +259,12 @@ struct TrendChart: View {
         return .dateTime.day(.twoDigits).month(.twoDigits)
     }
 
-    /// Like the layout: the first and last label of a line sit inside the plot.
+    /// Like the layout: the first and last label of a line sit inside the plot. The last label
+    /// of the hours (18:00) is not at the edge and stays centred.
     private func labelAnchor(index: Int, count: Int) -> UnitPoint {
         guard mode == .line, count > 1 else { return .top }
         if index == 0 { return .topLeading }
-        if index == count - 1 { return .topTrailing }
+        if index == count - 1, axis != .hours { return .topTrailing }
         return .top
     }
 
