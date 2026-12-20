@@ -1,6 +1,6 @@
 # Berechnungsgrundlagen
 
-Stand 19.12.2026. Dieses Dokument hält fest, welche Werte die App aus den Daten des WHOOP 4.0 berechnet, auf welcher wissenschaftlichen Grundlage das geschieht und wie die Werte dargestellt werden. Es ist das Ergebnis einer Literaturrecherche, noch nicht von eigenem Code. Gerechnet wird erst, wenn echte Tagesdaten vom eigenen Armband vorliegen.
+Stand 20.12.2026. Dieses Dokument hält fest, welche Werte die App aus den Daten des WHOOP 4.0 berechnet, auf welcher wissenschaftlichen Grundlage das geschieht und wie die Werte dargestellt werden. Es ist das Ergebnis einer Literaturrecherche, noch nicht von eigenem Code. Gerechnet wird erst, wenn echte Tagesdaten vom eigenen Armband vorliegen.
 
 Alle Werte sind eigene Näherungen und keine medizinischen Messwerte. Die App erkennt keine Rhythmusstörungen und stellt keine Diagnosen.
 
@@ -710,21 +710,21 @@ Umgesetzt in `ios/Packages/BandKit/Sources/BandKit/Profile.swift` (`Profile`, `P
 
 ## 9. Prüfstatus der Quellen
 
-Die Recherche vom 07.12.2026 hat jede Angabe einer von vier Stufen zugeordnet. Gesperrte Seiten (PubMed Central, Nature, MDPI) wurden über die offene Schnittstelle von Europe PMC gelesen.
+Die Recherche vom 07.12.2026 hat jede Angabe einer von vier Stufen zugeordnet. Gesperrte Seiten (PubMed Central, Nature, MDPI) wurden über die offene Schnittstelle von Europe PMC gelesen. Der Gegencheck vom 20.12.2026 hat die Stufen nachgeführt und neue Quellen ergänzt (Abschnitt 9.8).
 
 ### 9.1 Im Volltext gelesen
 
-- **Messung:** Miller 2022, Bellenger 2021 mit Korrektur, Dial 2025, Moghaddam 2025, Van Oost 2025, Peltola 2012, Shaffer & Ginsberg 2017, Shaffer 2020, Munoz 2015, Billman 2013, Herzig 2017, Voss 2015, Quer 2020, Miller 2020 (Atemfrequenz), Costa 2019, Mishica 2022
-- **Schlaf:** van Hees 2015, van Hees 2018, Patterson 2023, Perez-Pozuelo 2022, Phillips 2017, Lunsford-Avery 2018, Windred 2024, Ohayon 2017, Watson 2015, Miller 2021, Schyvens 2025, Walch 2019, Birrer 2024, Ohayon 2004
-- **Belastung:** WHO 2020 (Bull), Ekelund 2019, Warner 2025, Clemente 2025, Shaw 2020, Kasiak 2023, Gabbett 2016, Shcherbina 2017, Phillips 2025 (nicht begutachtet)
-- **Erholung:** Buchheit 2014, Nuuttila 2022 (Trainingsstudie), Manresa-Rocamora 2021, Carrasco-Poyatos 2020, Alavi 2022, Pietilä 2018, Leota 2025, Faust 2020, de Jager 2026, Natarajan 2021, Charlton 2016
-- **Aktivierung:** Presby 2023, Martinez 2022, Rosenbach 2025, van de Ven 2024, Kim 2018, Castaldo 2015, Verkuil 2016, Brown 2020, Teisala 2014
+- **Messung:** Miller 2022, Bellenger 2021 mit Korrektur, Dial 2025, Moghaddam 2025, Van Oost 2025, Peltola 2012, Shaffer & Ginsberg 2017, Shaffer 2020, Munoz 2015, Billman 2013, Herzig 2017, Voss 2015, Quer 2020, Miller 2020 (Atemfrequenz), Costa 2019, Mishica 2022, Morelli 2019
+- **Schlaf:** van Hees 2015, van Hees 2018, Patterson 2023, Perez-Pozuelo 2022, Phillips 2017, Lunsford-Avery 2018, Windred 2024, Ohayon 2017, Watson 2015, Miller 2021, Schyvens 2025, Walch 2019, Birrer 2024, Ohayon 2004, Sansom 2023, Lee 2025, Hirshkowitz 2015, Kitamura 2016, Huang 2020, Cribb 2023, Fischer 2021, Radha 2019
+- **Belastung:** WHO 2020 (Bull), Ekelund 2019, Warner 2025, Clemente 2025, Shaw 2020, Kasiak 2023, Gabbett 2016, Shcherbina 2017, Tanaka 2001, Garber 2011, Peters 2021, Arem 2015, Hellard 2006, Schumann 2025 (INTERLIVE), Fridolfsson 2023, Speed 2023, Matsuura 2019, Phillips 2025 (nicht begutachtet)
+- **Erholung:** Buchheit 2014, Nuuttila 2022 (Trainingsstudie), Nuuttila 2022 (Wiederholbarkeit), Vesterinen 2016, Mishra 2020, Manresa-Rocamora 2021, Carrasco-Poyatos 2020, Alavi 2022, Pietilä 2018, Leota 2025, Faust 2020, de Jager 2026, Natarajan 2021, Charlton 2016
+- **Aktivierung:** Presby 2023, Martinez 2022, Rosenbach 2025, van de Ven 2024, Kim 2018, Castaldo 2015, Verkuil 2016, Brown 2020, Teisala 2014, Tutunji 2023
 
 **Stichprobe:** Zwölf Kernangaben wurden zusätzlich direkt in den heruntergeladenen Volltexten nachgeschlagen und stimmen, darunter die Schritte des Schlaffenster-Verfahrens, die Regel für den Ruhepuls, die Grenze von ± 0,5 Standardabweichungen und die TRIMP-Konstanten.
 
 ### 9.2 Nur als Zusammenfassung (Abstract) gelesen
 
-Miller 2020 (Schlaf), Berryhill 2020, Lee 2025, Hirshkowitz 2015, Yin 2017, Van Dongen 2003, Kitamura 2016, Huang 2020, Cribb 2023, Fischer 2021, Boulos 2019, Beattie 2017, Fonseca 2017 und 2020, Radha 2019, Tanaka 2001, Nes 2013, Boudet 2002, Peters 2021, Swain & Leutholtz 1997, Arem 2015, Stamatakis 2022, Wallace 2014, García-Ramos 2015, Manzi 2009, Lucia 2003, Stagno 2007, Impellizzeri 2020, Wang 2020, Foster 1998, Hellard 2006, Keytel 2005, Mifflin 1990, Cole 1999, Plews 2014, Nuuttila 2022 (Wiederholbarkeit), Düking 2021, Mishra 2020, Doherty 2025, Schäfer & Vagedes 2013, Menghini 2019, Lipponen & Tarvainen 2019, Vaessen 2021, Siepe 2025, Pieper 2007 und 2010, Schwerdtfeger & Gerteis 2014, Tutunji 2023, Stanley 2013, Waaler 1991, Myrtek 1999, Hall 2004, Brosschot 2007.
+Miller 2020 (Schlaf), Berryhill 2020, Yin 2017, Van Dongen 2003, Boulos 2019, Beattie 2017, Fonseca 2017 und 2020, Nes 2013, Boudet 2002, Swain & Leutholtz 1997, Ferri Marini 2021, Gulati 2010, Stamatakis 2022, Wallace 2014, García-Ramos 2015, Manzi 2009, Lucia 2003, Stagno 2007, Impellizzeri 2020, Wang 2020, Foster 1998, Keytel 2005, Mifflin 1990, Cole 1999, Javaloyes 2019, Düking 2021, Doherty 2025, Schäfer & Vagedes 2013, Menghini 2019, Lipponen & Tarvainen 2019, Vaessen 2021, Siepe 2025, Pieper 2007 und 2010, Schwerdtfeger & Gerteis 2014, Stanley 2013, Waaler 1991, Myrtek 1999, Hall 2004, Brosschot 2007.
 
 ### 9.3 Aus zweiter Hand
 
@@ -732,22 +732,22 @@ Diese Angaben stammen nicht aus der Originalarbeit, sondern aus einer anderen Ar
 
 | Angabe | Original | gelesen in |
 |---|---|---|
-| TRIMP-Formel und Konstanten für Männer und Frauen | Banister 1991 (Buchkapitel) | Shaw 2020 |
-| Zonengrenzen in Prozent der Herzfrequenzreserve | Garber 2011 (ACSM) | Cantelon & Giles 2021 |
+| TRIMP-Formel und Konstanten für Männer und Frauen | Banister 1991 (Buchkapitel). Ob die Vorfaktoren 0,64 und 0,86 dort stehen, ist offen, die Zweitquellen ordnen sie verschiedenen Arbeiten von Banister zu | Shaw 2020 |
 | „2 Minuten moderat zählen wie 1 Minute intensiv“ | US-Leitlinie 2018 | Seite der CDC |
 | Koeffizienten der Kalorienformel | Keytel 2005 | Chiu 2022 und Poulianiti 2019, übereinstimmend |
-| Normalbereich ± 0,5 Standardabweichungen | Plews 2012 | Carrasco-Poyatos 2020, Manresa-Rocamora 2021, Nuuttila 2022 |
-| Konstanten der Artefakt-Erkennung (5,2 / 91 / 11) | Lipponen & Tarvainen 2019 | frei verfügbare Beschreibungen des Verfahrens |
+| Kleinste lohnende Veränderung als 0,5 × Variationskoeffizient | Plews 2012 | Dissertation von Plews (AUT 2013), Kapitel 3 |
+| Zusammenhang des 7-Tage-Mittels mit der Leistung, Mindestzahl der Messungen | Plews 2014 | Dissertation von Plews, Kapitel 5 |
+| Normalbereich ± 0,5 Standardabweichungen über 4 Wochen | Javaloyes 2019 | Manresa-Rocamora 2021 (Tabelle 2) |
+| Konstanten der Artefakt-Erkennung (5,2 / 91 / 11) | Lipponen & Tarvainen 2019 | Kubios HRV User's Guide 3.5, Code von NeuroKit2 und systole |
 | Schlafdauer „nicht empfohlen“ unter 6 und über 10 Stunden | Hirshkowitz 2015 | Mitteilung der National Sleep Foundation |
 | Punktwerte nach Edwards, Gewichte nach Stagno | Edwards 1993, Stagno 2007 | Shaw 2020, Miguel 2021 |
 | Mittelwert und Spanne der RMSSD in Studien | Nunan 2010 | Shaffer & Ginsberg 2017 |
 
 ### 9.4 Nicht geklärt
 
-- Ob das Schlaffenster-Verfahren mit einer Lagemessung pro Sekunde funktioniert. Alle Studien nutzten 50 bis 100 Messungen pro Sekunde.
-- Ob die Standardabweichung im Normalbereich der HRV über einzelne Nächte oder über die 7-Tage-Mittel zu rechnen ist.
-- Der Schätzfehler der Maximalpuls-Formel in der Originalarbeit von Tanaka. Die 9 bis 10 Schläge/min stammen aus der Nachprüfung von Kasiak 2023.
-- Eine Prüfung des WHOOP 4.0 gegen ein klinisches EKG wurde nicht gefunden.
+- Ob das Schlaffenster-Verfahren mit einer Lagemessung pro Sekunde funktioniert. Alle Studien nutzten 30 bis 100 Messungen pro Sekunde.
+- Ob der Wert der Kalorienformel nach Keytel den Ruheumsatz schon enthält (Abschnitt 8.2).
+- Eine Prüfung von Puls und HRV des WHOOP 4.0 im Schlaf gegen ein klinisches EKG wurde nicht gefunden. Den Puls am Tag prüfte Van Oost 2025 gegen ein EKG.
 - Eine geprüfte Schwelle für „erhöhte Aktivierung“ am Tag wurde nicht gefunden.
 - Ein geprüftes Verfahren für Schlafbedarf oder Schlafschuld aus Armbanddaten wurde nicht gefunden.
 - Ein geprüftes Verfahren mit festen Regeln für Schlafphasen wurde nicht gefunden.
@@ -755,9 +755,9 @@ Diese Angaben stammen nicht aus der Originalarbeit, sondern aus einer anderen Ar
 ### 9.5 Mögliche Interessenkonflikte
 
 - Presby 2023 wurde von Angestellten von WHOOP verfasst. Berryhill 2020 und Leota 2025 entstanden mit WHOOP.
-- Miller 2020 bis 2022 und Bellenger 2021 stammen aus einem Labor, das von WHOOP gefördert wird.
+- Miller 2020 bis 2022 und Bellenger 2021 stammen aus einem Labor, das von WHOOP gefördert wird. Miller 2020 (Atemfrequenz) haben zudem drei Angestellte von WHOOP mitverfasst, zwei davon Anteilseigner, und die Daten stammen aus dem System von WHOOP.
 - Lipponen und Tarvainen sind Gründer von Kubios.
-- Phillips 2025 stammt von Google und ist nicht begutachtet.
+- Phillips 2025 stammt von Google und ist nicht begutachtet. Speed 2023 stammt ebenfalls von Google.
 
 ### 9.6 Übertragbarkeit
 
@@ -770,10 +770,10 @@ Diese Angaben stammen nicht aus der Originalarbeit, sondern aus einer anderen Ar
 | Thema | vorher | jetzt |
 |---|---|---|
 | Genauigkeit von Puls und HRV | Bellenger 2021 zugeschrieben | stammt aus Miller 2022 (WHOOP 3.0, 53 Personen). Für das 4.0 gibt es Dial 2025 gegen Brustgurt |
-| Schlaffenster nach van Hees 2018 | „Einschlafzeit im Mittel 31 bis 35 min daneben“ | das ist der mittlere Fehler. Die mittlere Abweichung liegt bei 0 bis −20 min |
+| Schlaffenster nach van Hees 2018 | „Einschlafzeit im Mittel 31 bis 35 min daneben“ | das ist der mittlere absolute Fehler. Die mittlere Abweichung liegt bei 0 bis −20 min |
 | Miller 2021 | Zeitschrift Sensors | Zeitschrift Biosensors, 6 Personen |
 | Schlafeffizienz zu hoch | eigene Überschlagsrechnung, etwa 4 Punkte | gemessen: 4,1 Punkte (Schyvens 2025), 4,7 Punkte (Lee 2025) |
-| Regelmäßigkeit und Sterblichkeit | 20 bis 48 % niedrigeres Risiko | 20 bis 30 % nach Bereinigung, 28 bis 48 % ohne |
+| Regelmäßigkeit und Sterblichkeit | 20 bis 48 % niedrigeres Risiko | 20 bis 30 % voll bereinigt, 28 bis 48 % nur nach Alter, Geschlecht und Herkunft bereinigt |
 | Tiefschlaf und Alter | −3 Prozentpunkte pro Jahrzehnt, REM −2 | Tiefschlaf etwa −2. Die 3 % betreffen die Schlafeffizienz. Boulos 2019 findet keinen gesicherten Effekt |
 | Normalbereich der HRV | „kein belegter Schwellenwert gefunden“ | Mittelwert ± 0,5 Standardabweichungen über 28 Tage |
 | Ruhepuls der Nacht | niedrigster 5-Minuten-Wert | Mittelwert der Nacht, dazu die Regel +3 / +4 Schläge/min |
@@ -783,11 +783,51 @@ Diese Angaben stammen nicht aus der Originalarbeit, sondern aus einer anderen Ar
 | van de Ven 2024 | Alltagsstudie | Laborstudie |
 | Presby 2023 | Angestellte von WHOOP als Teilnehmer | 1.778 Nutzer, Angestellte als Autoren |
 | Aktivierung | Puls und HRV gewichtet | der Puls trägt den Wert, HRV nur ergänzend |
-| Ausblenden nach Training | 3 Stunden | 3,5 Stunden, Rest des Tages markiert |
-| Maximalpuls für Frauen | offen | dieselbe Formel. Die abweichende Formel von Gulati stammt aus klinischen Tests |
-| Ruhepuls für die Zonen | nicht festgelegt | Ruhepuls im Wachen, weil der Schlafwert die Zonen zu früh beginnen lässt |
+| Ausblenden nach Training | 3 Stunden | 3,5 Stunden, Rest des Tages markiert. Untersucht sind nur mittlere und harte Läufe (Abschnitt 7.3) |
+| Maximalpuls für Frauen | offen | dieselbe Formel. Gulati 2010 leitete aus Belastungstests an 5.437 beschwerdefreien Frauen 206 − 0,88 × Alter ab und empfiehlt eigene Werte für Frauen. Ob die Ausbelastung gesichert war, ist ohne Volltext offen. Die App bleibt bei Tanaka, das ist eine eigene Festlegung |
+| Ruhepuls für die Zonen | nicht festgelegt | Ruhepuls im Wachen, eine eigene Festlegung. Welcher Wert der richtige Bezug ist, ist strittig (Abschnitt 5.1) |
 | Kalorien | Stufe eingeschränkt | Stufe schwach, Formel nach Keytel nur bei Belastung |
 | Manzi 2009 | Link führte zu einer anderen Arbeit | berichtigt |
+
+### 9.8 Gegencheck vom 20.12.2026
+
+Jede Aussage dieses Dokuments, die sich auf eine Quelle stützt, wurde noch einmal an der Quelle geprüft, wo möglich im Volltext. Das waren 525 Aussagen. Ergebnis vor den Korrekturen:
+
+| Urteil | Anzahl |
+|---|---|
+| bestätigt | 343 |
+| ungenau: Zahl stimmt, aber Gruppe, Messbedingung oder Kenngröße fehlt oder ist falsch benannt | 151 |
+| abweichend: die Quelle sagt etwas anderes | 10 |
+| nicht belegt: steht nicht in der genannten Quelle | 9 |
+| nicht prüfbar: Quelle nicht zugänglich | 12 |
+
+Die Funde sind in die Abschnitte 2 bis 9 eingearbeitet. Wo die App bewusst von einer Quelle abweicht, steht das als eigene Festlegung dabei. Was eine Entscheidung braucht, steht in [offene-funde.md](offene-funde.md).
+
+**Wichtigste Korrekturen:**
+
+| Thema | vorher | jetzt |
+|---|---|---|
+| Prüfungen des WHOOP (2.1) | geprüft wurden genau die Intervalle, die auch die App verwendet | geprüft wurden Werte der WHOOP-App oder vom Hersteller gelieferte Intervalle. Die Intervalle per Bluetooth und die eigene Rechnung hat keine Studie geprüft |
+| Artefakte (3.1) | Verfahren nach Lipponen & Tarvainen, Grenze von 5 % aus Dial 2025 | die App entfernt auffällige Intervalle, Lipponen korrigiert sie. Die Grenze von 5 % je Fenster ist eine eigene Festlegung |
+| Schlaffenster (4.2) | belegt | eingeschränkt, nur an Geräten mit 30 bis 100 Messungen pro Sekunde geprüft. Fehlende Schritte des Verfahrens ergänzt |
+| Regelmäßigkeit (4.6) | SRI über alle Paare des Zeitraums | SRI über gültige Paare. Die Stufen nach Huang 2020 sind Auswertungsgruppen, die mittleren Stufen waren nicht signifikant |
+| Maximalpuls (5.1) | eigene Höchstwerte ersetzen die Formel | nur, wenn sie höher liegen. Grenzen der Regel ergänzt |
+| Nachtwerte (6.1) | belegt | eingeschränkt, die eigene Rechnung auf Daten des WHOOP 4.0 ist ungeprüft |
+| Normalbereich der HRV (6.2) | Grenze aus Plews 2012 | Plews 2012 rechnet 0,5 × Variationskoeffizient. Die Form ± 0,5 Standardabweichungen über 4 Wochen stammt aus Vesterinen 2016 und Javaloyes 2019 |
+| NightSignal (6.3) | Hinweis ab einer Nacht über +3 | Hinweis erst an zwei Nächten in Folge. Geprüft ist nur die Stufe Auffällig, und nur an Covid |
+| Ausblenden nach Training (7.3) | beim Puls Mindestwerte | beim Puls kein Mindestwert, nach mittleren Läufen bis 4,5 Stunden. Nur Läufe untersucht |
+| Verkuil 2016, Brown 2020 (7.3) | rechnen den Puls heraus | rechnen die HRV heraus, den Puls nur Myrtek |
+| Hitze (7.4) | hebt den Puls (Alavi 2022) | steht nicht in der Quelle, gestrichen |
+| Atemfrequenz (8.1) | höchster Ausschlag je Fenster, Median der Nacht | Spektren der Nacht mitteln, Hintergrund abziehen, Rauschschwelle 2,5, gültig 10 bis 26 Atemzüge/min |
+| Kalorien (8.2) | „mittlere Fehler“, Grundumsatz, Keytel enthält ihn | Median des Fehlers, Ruheumsatz. Ob Keytel ihn enthält, ist offen |
+| Fehler der Formel von Tanaka (9.4) | nicht geklärt | Tanaka 2001 nennt selbst etwa 10 Schläge/min |
+
+**Grenzen des Gegenchecks:**
+
+- Bezahlschranken wurden nicht umgangen. Die Quellen in Abschnitt 9.2 sind weiter nur als Zusammenfassung gelesen.
+- Plews 2012 und 2014 wurden in der Fassung der Dissertation von Plews gelesen, nicht als Zeitschriftenartikel.
+- Ohayon 2017 liegt nur als PDF ohne Textebene vor. Die Angaben daraus beruhen auf zwei übereinstimmenden Lesungen, nicht auf einer Textsuche.
+- Nicht prüfbar blieben unter anderem die Vorfaktoren der TRIMP-Formel im Buchkapitel Banister 1991, ob Keytel den Ruheumsatz enthält, Myrtek 1999 im Volltext und die Wiederholbarkeit der Puls-Erholung (Abschnitt 8.3).
 
 ## 10. Quellen
 
@@ -807,6 +847,7 @@ Die Links führen über die DOI zur Seite des Verlags. Viele Arbeiten sind dort 
 - Shaffer & Ginsberg 2017: [Übersicht über HRV-Maße und Normwerte](https://doi.org/10.3389/fpubh.2017.00258)
 - Shaffer et al. 2020: [sehr kurze HRV-Messungen, kritische Übersicht](https://doi.org/10.3389/fnins.2020.594880)
 - Munoz et al. 2015, PLoS One: [RMSSD aus kurzen Aufzeichnungen](https://doi.org/10.1371/journal.pone.0138921)
+- Morelli et al. 2019, Sensors: [fehlende RR-Intervalle auffüllen oder belassen](https://doi.org/10.3390/s19143163)
 - Billman 2013: [warum LF/HF das Nervensystem nicht abbildet](https://doi.org/10.3389/fphys.2013.00026)
 - Herzig et al. 2017: [Wiederholbarkeit der HRV im Schlaf](https://doi.org/10.3389/fphys.2017.01100)
 - Quer et al. 2020, PLoS One: [Ruhepuls bei 92.457 Erwachsenen](https://doi.org/10.1371/journal.pone.0227709)
@@ -822,6 +863,7 @@ Die Links führen über die DOI zur Seite des Verlags. Viele Arbeiten sind dort 
 - van Hees et al. 2018, Scientific Reports: [Schlaffenster ohne Schlaftagebuch](https://doi.org/10.1038/s41598-018-31266-z)
 - Patterson et al. 2023: [Nachprüfung von Schlafverfahren, 40 Jahre Aktigrafie](https://doi.org/10.1038/s41746-023-00802-1)
 - Perez-Pozuelo et al. 2022, Scientific Reports: [Schlaffenster aus dem Puls](https://doi.org/10.1038/s41598-022-11792-7)
+- Sansom et al. 2023, Sleep Advances: [GGIR gegen Schlaflabor in der Bevölkerung](https://doi.org/10.1093/sleepadvances/zpad028)
 - Miller et al. 2020, Journal of Sports Sciences: [WHOOP gegen Schlaflabor](https://doi.org/10.1080/02640414.2020.1797448)
 - Miller et al. 2021, Biosensors: [WHOOP automatisch und manuell](https://doi.org/10.3390/bios11060185)
 - Schyvens et al. 2025, Sleep Advances: [sechs Armbänder, darunter WHOOP 4.0](https://doi.org/10.1093/sleepadvances/zpaf021)
@@ -864,6 +906,12 @@ Die Links führen über die DOI zur Seite des Verlags. Viele Arbeiten sind dort 
 - Nes et al. 2013: [Maximalpuls bei 3.320 Gesunden](https://doi.org/10.1111/j.1600-0838.2012.01445.x)
 - Kasiak et al. 2023, Journal of Clinical Medicine: [Nachprüfung der Maximalpuls-Formeln](https://europepmc.org/article/PMC/PMC10146295)
 - Boudet et al. 2002: [Maximalpuls in Labor, Feld und Wettkampf](https://doi.org/10.1055/s-2002-29081)
+- Gulati et al. 2010, Circulation: [Maximalpuls von Frauen im Belastungstest](https://doi.org/10.1161/CIRCULATIONAHA.110.939249)
+- Schumann et al. 2025, Sports Medicine: [INTERLIVE, Puls aus dem Alltag zur Messung der Aktivität](https://doi.org/10.1007/s40279-024-02159-1)
+- Ferri Marini et al. 2021, MSSE: [Herzfrequenzreserve und Sauerstoffreserve sind nicht gleichwertig](https://doi.org/10.1249/MSS.0000000000002434)
+- Fridolfsson et al. 2023, BMC Public Health: [absolute gegen relative Intensität](https://doi.org/10.1186/s12889-023-17281-4)
+- Speed et al. 2023, PLOS Digital Health: [Ruhepuls im Tagesverlauf](https://doi.org/10.1371/journal.pdig.0000236)
+- Matsuura et al. 2019, BMC Sports Science, Medicine and Rehabilitation: [Ruhepuls im Schlaf für die Herzfrequenzreserve](https://doi.org/10.1186/s13102-019-0140-x)
 - Bull et al. 2020, BJSM: [Bewegungsempfehlungen der WHO](https://doi.org/10.1136/bjsports-2020-102955)
 - Arem et al. 2015, JAMA Internal Medicine: [Bewegung und Sterblichkeit](https://doi.org/10.1001/jamainternmed.2015.0533)
 - Ekelund et al. 2019, BMJ: [gemessene Bewegung und Sterblichkeit](https://doi.org/10.1136/bmj.l4570)
@@ -878,12 +926,15 @@ Die Links führen über die DOI zur Seite des Verlags. Viele Arbeiten sind dort 
 ### Erholung
 
 - Plews et al. 2012: [HRV bei Ausdauersportlern, Normalbereich](https://doi.org/10.1007/s00421-012-2354-4)
-- Plews et al. 2014: Mindestzahl an Messungen pro Woche, nur als Zusammenfassung gelesen
+- Plews et al. 2014: Mindestzahl an Messungen pro Woche, gelesen in der Dissertation
+- Plews 2013, Dissertation AUT: [HRV in der Trainingssteuerung, Kapitel 3 = Plews 2012, Kapitel 5 = Plews 2014](https://openrepository.aut.ac.nz/server/api/core/bitstreams/eae7e5f1-dd40-4941-95c7-37ac7691a9bd/content)
 - Buchheit 2014: [Trainingszustand über Pulsmaße beurteilen](https://doi.org/10.3389/fphys.2014.00073)
 - Nuuttila et al. 2022, IJSPP: [Wiederholbarkeit von Nachtpuls und Nacht-HRV](https://doi.org/10.1123/ijspp.2022-0145)
 - Nuuttila et al. 2022, MSSE: [Training nach nächtlicher HRV vom Handgelenk](https://doi.org/10.1249/mss.0000000000002968)
 - Carrasco-Poyatos et al. 2020: [Studienprotokoll mit der Regel ± 0,5 Standardabweichungen](https://doi.org/10.3390/ijerph17155465)
 - Manresa-Rocamora et al. 2021: [Metaanalyse zu HRV-gesteuertem Training](https://doi.org/10.3390/ijerph181910299)
+- Vesterinen et al. 2016, MSSE: [Ausdauertraining nach HRV steuern](https://doi.org/10.1249/MSS.0000000000000910)
+- Javaloyes et al. 2019, IJSPP: [Training nach HRV im Radsport](https://doi.org/10.1123/ijspp.2018-0122)
 - Düking et al. 2021: [zweite Metaanalyse](https://doi.org/10.1016/j.jsams.2021.04.012)
 - Alavi et al. 2022, Nature Medicine: [Ruhepuls-Regel „NightSignal“](https://doi.org/10.1038/s41591-021-01593-2)
 - Mishra et al. 2020, Nature Biomedical Engineering: [Infekte vor den Symptomen erkennen](https://doi.org/10.1038/s41551-020-00640-6)
@@ -920,7 +971,7 @@ Die Links führen über die DOI zur Seite des Verlags. Viele Arbeiten sind dort 
 - Natarajan et al. 2021: [Atemfrequenz im Schlaf aus dem Pulssignal](https://doi.org/10.1038/s41746-021-00493-6)
 - Charlton et al. 2016: [Vergleich von Verfahren zur Atemfrequenz](https://doi.org/10.1088/0967-3334/37/4/610)
 - Keytel et al. 2005: [Kalorien aus dem Puls](https://doi.org/10.1080/02640410470001730089)
-- Mifflin et al. 1990: [Grundumsatz](https://doi.org/10.1093/ajcn/51.2.241)
+- Mifflin et al. 1990: [Ruheumsatz](https://doi.org/10.1093/ajcn/51.2.241)
 - Shcherbina et al. 2017: [Genauigkeit von Armbändern bei Puls und Kalorien](https://doi.org/10.3390/jpm7020003)
 - Cole et al. 1999, NEJM: [Puls-Erholung nach Belastung](https://doi.org/10.1056/NEJM199910283411804)
 
