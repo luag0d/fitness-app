@@ -1,6 +1,6 @@
 # Fahrplan
 
-**Stand:** 20.12.2026, Release 0.7.0 auf `release/0.7.0` vorbereitet, Etappe 2 in Arbeit.
+**Stand:** 20.12.2026, Release 0.7.0 erschienen (Tag `v0.7.0` auf `main`), Etappe 2 in Arbeit.
 
 Die Grundlage steht: Sync im Vorder- und Hintergrund (Schritte 3 und 4), Oberfläche mit allen Bildschirmen (0.5.0) und mit „Puls heute“ der erste echte Wert (0.6.0). Alle übrigen Karten zeigen Beispielwerte. Fast jede weitere Auswertung braucht Felder, die am eigenen Armband bestätigt sein müssen. Deshalb ist der Feld-Check das Tor zu allem Weiteren. Seit dem 19.12. ist er ausgewertet: Lage und RR-Intervalle tragen, der Hautkontakt nicht. Die Tragezeit kommt stattdessen aus den Lücken ([feldcheck.md](feldcheck.md)).
 
@@ -33,7 +33,7 @@ Jede Etappe läuft gleich ab: Plan, Umsetzung in kleinen Commits, Tests in BandK
 
 Der Plan, mit der neuen Oberfläche „Höhenluft“, steht in [etappe-1-grundlage-und-oberflaeche.md](etappe-1-grundlage-und-oberflaeche.md).
 
-**Stand 20.12.:** umgesetzt sind das Entfernen der Web-App, die Oberfläche „Höhenluft“, die Größe der Datenbank und die Erinnerung an den Export. Der Build in GitHub Actions ist durchgelaufen, Micha hat auf dem iPhone geprüft. Das Release 0.7.0 ist vorbereitet, mit [CHANGELOG.md](../CHANGELOG.md) und Security-Check.
+**Stand 20.12.:** umgesetzt sind das Entfernen der Web-App, die Oberfläche „Höhenluft“, die Größe der Datenbank und die Erinnerung an den Export. Der Build in GitHub Actions ist durchgelaufen, Micha hat auf dem iPhone geprüft. Das Release 0.7.0 ist am 20.12. erschienen, mit [CHANGELOG.md](../CHANGELOG.md) und Security-Check.
 
 - **Schritt 3a:** erledigt am 20.12. Die Web-App ist mit Tests, Pages-Workflow und Doku entfernt, ihr Code liegt in der Git-Historie. Ein letzter Export aus Bluefy entfiel: Die Daten dort waren nicht wichtig, und Bluefy ist gelöscht (Micha, 19.12.). Die alte Seite auf GitHub Pages schaltet Micha in den Einstellungen des Repos ab.
 - **Speicherplatz:** Die Originalpakete wachsen um rund 9 MB pro Tag, also gut 3 GB im Jahr. Sie liegen nur auf dem iPhone und sind von Backups ausgenommen, gesichert wird nur über den Export. Dazu gehören:
