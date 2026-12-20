@@ -3,6 +3,7 @@ import BandKit
 import Foundation
 import Observation
 import UIKit
+import UniformTypeIdentifiers
 
 /// The band chosen once; its identifier is enough to reconnect without scanning.
 struct RememberedBand: Codable, Equatable {
@@ -310,7 +311,9 @@ final class AppModel {
                 self.appendLog("Noch kein Messprotokoll vorhanden")
                 return
             }
-            UIPasteboard.general.string = String(decoding: data, as: UTF8.self)
+            // Only on this iPhone, not via Universal Clipboard, and gone after ten minutes.
+            UIPasteboard.general.setItems([[UTType.utf8PlainText.identifier: String(decoding: data, as: UTF8.self)]],
+                                          options: [.localOnly: true, .expirationDate: Date().addingTimeInterval(10 * 60)])
             self.reportCopied = true
             try? await Task.sleep(for: .seconds(2))
             self.reportCopied = false

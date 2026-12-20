@@ -183,7 +183,7 @@ Die Seite nennt keine Schwellen für Effizienz oder Regelmäßigkeit.
 
 - Speicher: „Gespeichert“ mit der Größe der Datenbank in MB, Zahl der Pakete, letzter Export, Speicherort und Format „NDJSON · gzip“.
 - Export: Knopf „Exportieren“, danach „Neu exportieren“. Während des Exports zählt die App die Pakete mit. Danach folgen „Datei teilen“ mit der Größe der Datei und die Kontrolle, „vollständig“ oder „UNVOLLSTÄNDIG“.
-- „Messprotokoll kopieren“ kopiert den Bericht der letzten Verbindung.
+- „Messprotokoll kopieren“ kopiert den Bericht der letzten Verbindung, nur auf diesem iPhone (nicht über Universal Clipboard) und für 10 Minuten.
 - Ein Hinweis sagt, dass der Export die einzige Sicherung ist.
 
 **Diagnose** (Unterseite im Blatt Armband): Verbindung mit Bluetooth, Status und Akku. Probe und Voll-Download von Hand, der Voll-Download mit Rückfrage. Während eines Downloads ein Knopf zum Abbrechen. Details des letzten Downloads, gespeicherte Pakete, Messprotokoll mit den letzten 60 Protokollzeilen, dazu Version, Build und Commit.
