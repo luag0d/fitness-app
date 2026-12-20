@@ -67,7 +67,6 @@ Der Seitenrand ist 23 pt (`Theme.gutter`).
 | Belastung (`strain`) | Glut | `bolt.fill` |
 | Bewegung (`movement`) | Glut | `figure.walk` |
 | Puls und Ruhepuls (`pulse`) | Glut | `heart.fill` |
-| Hinweis (`notice`) | Bernstein | `exclamationmark.circle` |
 
 `Topic` ist die einzige Quelle für Themenfarben. Ältere Werte in Diagrammen haben die Themenfarbe mit 54 % Deckkraft (`Topic.muted`), der neueste die volle Farbe.
 
@@ -83,7 +82,7 @@ Alle unter `ios/App/Design/`.
 | `CoverLead` | `Page.swift` | kleine Zeile in Großbuchstaben mit Pfeil, darunter der Titel. Mit Aktion ist alles ein Knopf |
 | `PageHeader` | `Page.swift` | Kopfzeile: Datum, Hinweis auf Beispielwerte, Knöpfe Armband und Profil |
 | `PageFooter` | `Page.swift` | letzte Zeile, sonst „Eigene Näherungen, kein Medizinprodukt.“ |
-| `SheetHeader` | `Page.swift` | Titel eines Blatts in Serifenschrift mit Schließen-Knopf |
+| `SheetHeader` | `Page.swift` | Titel eines Blatts in Serifenschrift mit Schließen-Knopf. Auf einer Unterseite im Blatt nur der Titel, zurück geht es über die Leiste |
 | `sheetStyle()` | `Page.swift` | helles Blatt: Palette `sheet`, helles Farbschema, eigener Grund, sichtbarer Griff |
 | `Block` | `Blocks.swift` | Abschnitt mit Haarlinie oben, ohne Karte. Mit Aktion ist der ganze Abschnitt ein Knopf |
 | `Hairline` | `Blocks.swift` | Linie von 1 pt in der Linienfarbe der Palette |
@@ -91,7 +90,7 @@ Alle unter `ios/App/Design/`.
 | `Note`, `SectionTitle` | `Blocks.swift` | Erklärung unter Wert oder Diagramm, kleine Überschrift in Großbuchstaben über einer Liste |
 | `TopicTag` | `Blocks.swift` | Symbol in Themenfarbe und Titel, die Überschrift eines Abschnitts |
 | `HeroStats`, `HeroStat` | `Blocks.swift` | drei Werte nebeneinander mit Trennlinien unter dem Titelbild, jeder optional mit Sprung |
-| `Track` | `Blocks.swift` | Balken zum Wert, optional mit Markierung, etwa beim eigenen Schnitt |
+| `Track` | `Blocks.swift` | Balken zum Wert, optional mit Markierung, etwa beim eigenen Schnitt. VoiceOver liest den Anteil in Prozent oder einen eigenen Text, bei der Belastung Wert und Schnitt |
 | `MetricRow`, `Sparkline` | `Blocks.swift` | Zeile einer Kennzahl auf Analyse mit kleiner Kurve, die Kurve ohne Achsen |
 | `PressableButtonStyle` | `Controls.swift` | Knopf ohne eigene Optik (`.pressable`), dimmt beim Drücken |
 | `PrimaryButtonStyle` | `Controls.swift` | breiter Knopf, mit `prominent: false` die leise Variante |
@@ -100,7 +99,7 @@ Alle unter `ios/App/Design/`.
 | `SegmentedTabs` | `Controls.swift` | Reiter mit Unterstrich, für den Zeitraum auf Analyse |
 | `SegmentedControl` | `Controls.swift` | Segmente in einem Rahmen, für das Geschlecht im Profil |
 | `NumberField` | `Controls.swift` | Zahleneingabe in einer Zeile. Jeder gültige Wert gilt schon beim Tippen |
-| `TrendChart` | `Charts.swift` | Werte über Stunden oder Tage als Linie, optional mit Fläche, oder als Balken (Swift Charts). Gestrichelte Hilfslinien mit Werten rechts, Lücken bleiben Lücken. Optional Normalbereich als Band und Ziel als gestrichelte Linie. Antippen oder Ziehen zeigt Datum und Wert oder „Keine Daten“ (`chartXSelection`) |
+| `TrendChart` | `Charts.swift` | Werte über Stunden oder Tage als Linie, optional mit Fläche, oder als Balken (Swift Charts). Gestrichelte Hilfslinien mit Werten rechts, Lücken bleiben Lücken. Optional Normalbereich als Band und Ziel als gestrichelte Linie. Antippen oder Ziehen zeigt Datum und Wert oder „Keine Daten“ (`chartXSelection`). Tage tragen die Beschriftung in der Tagesmitte, Stunden zur vollen Stunde (00:00, 06:00, 12:00, 18:00). Eine feste Skala wie 40 bis 140 beim Puls wächst in Fünfteln mit, wenn ein Wert darüber oder darunter liegt |
 | `RangeBar` | `Charts.swift` | Wert als Knopf auf dem eigenen Normalbereich |
 | `SleepTimeline` | `Charts.swift` | Nacht als Streifen: Schlaf unten in Himmel, wach oben in Bernstein |
 | `SleepWindowChart` | `Charts.swift` | Schlaffenster mehrerer Nächte von 22 bis 10 Uhr, die letzte Nacht in voller Farbe |
@@ -188,7 +187,7 @@ Die Seite nennt keine Schwellen für Effizienz oder Regelmäßigkeit.
 
 **Diagnose** (Unterseite im Blatt Armband): Verbindung mit Bluetooth, Status und Akku. Probe und Voll-Download von Hand, der Voll-Download mit Rückfrage. Während eines Downloads ein Knopf zum Abbrechen. Details des letzten Downloads, gespeicherte Pakete, Messprotokoll mit den letzten 60 Protokollzeilen, dazu Version, Build und Commit.
 
-**Blatt Profil und Ziele:** Es öffnet über den Knopf Profil in der Kopfzeile und über das Schlafziel auf Nacht. Im Blatt Armband ist es eine Unterseite.
+**Blatt Profil und Ziele:** Es öffnet über den Knopf Profil in der Kopfzeile und über das Schlafziel auf Nacht. Im Blatt Armband ist es eine Unterseite, dort ohne ✕, zurück geht es über die Leiste.
 
 - Ziele: Schlafziel, Bewegung pro Woche, Schalter „Maximalpuls selbst festlegen“ und dann der eigene Maximalpuls.
 - Über dich: Geschlecht (weiblich, männlich, keine Angabe), Geburtsjahr mit dem Alter daneben, Größe, Gewicht.
@@ -196,7 +195,7 @@ Die Seite nennt keine Schwellen für Effizienz oder Regelmäßigkeit.
 - Jede Änderung wird sofort gespeichert, schon beim Tippen. Die Tastatur hat eine Leiste mit „Fertig“. Dafür liegt das Blatt in einem `NavigationStack` mit ausgeblendeter Navigationsleiste.
 - Formeln und Grenzen stehen in [berechnungsgrundlagen.md](berechnungsgrundlagen.md), Abschnitt 8.5, der Ruheumsatz in Abschnitt 8.2.
 
-**Statusleiste:** Hinter der Statusleiste liegt ein fester Streifen in der Farbe des oberen Bildrands, auf Analyse im Grund der Seite. Die Seite scrollt nicht unter die Uhr. Auf Tag ist der obere Rand hell, dort ist die Statusleiste dunkel. Auf den anderen Seiten ist sie hell. `RootView` setzt dafür `preferredColorScheme`. Ob iOS das so umsetzt, ist auf dem iPhone zu prüfen.
+**Statusleiste:** Hinter der Statusleiste liegt ein fester Streifen in der Farbe des oberen Bildrands, auf Analyse im Grund der Seite. Die Seite scrollt nicht unter die Uhr. Auf Tag ist der obere Rand hell, dort ist die Statusleiste dunkel. Auf den anderen Seiten ist sie hell. `RootView` setzt dafür `preferredColorScheme`. Die Blätter setzen über `sheetStyle()` selbst `.light`, damit Leiste, Tastatur und Rückfragen im hellen Blatt hell sind. Ob iOS beides so umsetzt, ist auf dem iPhone zu prüfen.
 
 **Puls heute** steht auf Übersicht als Zeile und auf Tag als Abschnitt. Beide zeigen den letzten Minutenwert mit „jetzt“ oder „um HH:MM Uhr“. „jetzt“ steht, solange der letzte Minutenwert höchstens 15 Minuten alt ist. Übersicht zeigt dazu das Mittel je Stunde von 0 Uhr bis jetzt als kleine Kurve. Tag zeigt das Mittel je Stunde als Diagramm über den ganzen Tag von 40 bis 140 /min und darunter Tief, Mittel und Hoch des Tages. Gibt es heute noch keinen Minutenwert, steht dort „Noch keine Pulswerte heute“. Arbeitet die App gerade gespeicherte Daten durch, steht dort stattdessen „Pulswerte werden berechnet“. Die Rechnung steht in [berechnungsgrundlagen.md](berechnungsgrundlagen.md), Abschnitt 3.5.
 
@@ -215,7 +214,7 @@ Die Auswertung rechnet nicht bei jedem Öffnen alle Originalpakete neu durch. `A
 
 Die Datenbank ist von Backups ausgenommen. Der Export ist deshalb die einzige Sicherung, und die App zeigt, wann der letzte vollständige Export war.
 
-- **Datum:** Nach einem Export mit vollständiger Kontrolle merkt sich die App Datum und Uhrzeit in `UserDefaults` (`ExportDefaults.lastExportAt` in `AppModel.swift`). Ein unvollständiger oder fehlgeschlagener Export zählt nicht.
+- **Datum:** Nach einem Export mit vollständiger Kontrolle merkt sich die App Datum und Uhrzeit in `UserDefaults` (`ExportDefaults.lastExportAt` in `AppModel.swift`). Ein unvollständiger oder fehlgeschlagener Export zählt nicht. Das Datum gilt ab dem Erstellen der Datei, nicht ab dem Sichern in Dateien. Der Hinweis unter den Knöpfen sagt das.
 - **Anzeige:** Unter „Daten und Export“ zeigt die Zeile „Letzter Export“ Datum und Uhrzeit oder „Noch kein Export“.
 - **Fällig:** `ExportReminder.isDue` in BandKit. Ein Export ist fällig, wenn es noch keinen gab, wenn der letzte 7 Tage oder älter ist oder wenn sein Datum in der Zukunft liegt, etwa nach einer verstellten Uhr. `AppModel.exportDue` verlangt zusätzlich gespeicherte Pakete. Ohne Daten gibt es keine Warnung.
 - **Warnung:** Ist ein Export fällig, steht „Letzter Export“ rot im Akzent des Blatts, darunter „Export empfohlen“. Die Zeile „Daten und Export“ im Blatt Armband zeigt dann ebenfalls rot „Export empfohlen“.
@@ -251,7 +250,7 @@ Den Code in `ios/App/` kann lokal niemand kompilieren, er wird erst im Build in 
 
 - Echte Auswertungen für Schlaf, HRV, Ruhepuls, Belastung, Bewegung und Aktivierung. Sie ersetzen die Beispielwerte Abschnitt für Abschnitt. Welche Felder der Datensätze tragen, steht in [feldcheck.md](feldcheck.md), die Reihenfolge in [fahrplan.md](fahrplan.md).
 - Erst auf dem iPhone prüfbar:
-  - Statusleiste: ob `preferredColorScheme` in `RootView` sie auf Tag dunkel und sonst hell macht.
+  - Statusleiste: ob `preferredColorScheme` in `RootView` sie auf Tag dunkel und sonst hell macht. Blätter: ob Tastatur und Rückfragen hell sind und die Seite dahinter ihr Farbschema behält.
   - WebP: ob `UIImage(contentsOfFile:)` die Titelbilder lädt. Fehlt ein Bild, bleibt nur die Farbe des oberen Rands.
   - Schrift: ob iOS `IowanOldStyle-Roman` findet und große Schrift sauber umbricht. Ohne die Schrift nimmt SwiftUI still die Systemschrift.
   - Ziehen im Diagramm: ob `chartXSelection` in der `ScrollView` mit dem Scrollen der Seite kollidiert.

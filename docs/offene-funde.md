@@ -227,3 +227,19 @@ Vorschlag: Mit der echten Auswertung das 7-Nächte-Mittel gegen den Normalbereic
 Abschnitt 4.5 sagt, die App zeige neben dem Schlafziel den Richtwert für das Alter (7 bis 9 Stunden von 18 bis 64 Jahren, 7 bis 8 ab 65). Abschnitt 8.5 sagt, Schlaf nutze die Profilangaben nicht, und keine Seite zeigt einen solchen Richtwert. Die Doku widerspricht sich hier selbst.
 
 Vorschlag: Erst entscheiden, ob der Richtwert erscheinen soll. Dann 4.5 oder 8.5 angleichen und den Richtwert gegebenenfalls beim Schlafziel zeigen.
+
+## Letzter Export zählt ab dem Erstellen
+
+**Gefunden:** 20.12.2026 beim Review der Oberfläche „Höhenluft“.
+
+`AppModel.createExport` setzt `lastExportAt`, sobald die Datei vollständig erstellt und kontrolliert ist. Bricht Micha danach „Datei teilen“ ab, liegt die Datei nur im temporären Ordner und wird beim nächsten Export gelöscht. Die rote Erinnerung ist trotzdem für 7 Tage weg. Bis dahin sagt ein Satz unter den Knöpfen, dass der Export erst in Dateien gesichert ist.
+
+Vorschlag: Das Datum erst setzen, wenn der Teilen-Dialog mit einer Aktion abschließt (`UIActivityViewController.completionWithItemsHandler`). Dafür muss `ShareLink` einem eigenen Dialog weichen.
+
+## Kurve von Puls heute auf Übersicht ohne Fläche
+
+**Gefunden:** 20.12.2026 beim Abgleich mit der Vorlage „Höhenluft“.
+
+Die Vorlage zeigt unter der kleinen Kurve von Puls heute eine Fläche. `Sparkline` in `Charts.swift` zeichnet nur die Linie.
+
+Vorschlag: `Sparkline` eine optionale Fläche geben, wenn die Kurve auf dem iPhone zu dünn wirkt.
