@@ -53,9 +53,7 @@ struct BandView: View {
         case .export:
             DataExportView(model: model)
         case .profile:
-            SettingsView(store: profileStore, onDone: {
-                if !path.isEmpty { path.removeLast() }
-            })
+            SettingsView(store: profileStore, onDone: nil)
         case .diagnostics:
             DiagnosticsView(model: model)
         }

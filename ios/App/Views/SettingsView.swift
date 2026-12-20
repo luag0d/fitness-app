@@ -7,7 +7,8 @@ import UIKit
 /// docs/berechnungsgrundlagen.md, section "Profilangaben".
 struct SettingsView: View {
     let store: ProfileStore
-    let onDone: () -> Void
+    /// Closes the sheet; nil when pushed inside the band sheet, which has a back button.
+    let onDone: (() -> Void)?
 
     @Environment(\.palette) private var palette
 
@@ -15,9 +16,9 @@ struct SettingsView: View {
         let profile = store.profile
         let year = ProfileStore.currentYear
         PageScroll {
-            SheetHeader(title: "Profil und Ziele", onClose: {
+            SheetHeader(title: "Profil und Ziele", onClose: onDone == nil ? nil : {
                 hideKeyboard()
-                onDone()
+                onDone?()
             })
             goals(profile, year: year)
             about(profile, year: year)

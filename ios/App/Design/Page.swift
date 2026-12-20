@@ -217,10 +217,11 @@ struct PageFooter: View {
     }
 }
 
-/// Title row of a sheet: serif title and close button.
+/// Title row of a sheet: serif title and close button. Without `onClose` only the title,
+/// for a page pushed inside a sheet, which has the back button of the bar instead.
 struct SheetHeader: View {
     let title: String
-    let onClose: () -> Void
+    let onClose: (() -> Void)?
 
     var body: some View {
         HStack(alignment: .center, spacing: 8) {
@@ -228,14 +229,17 @@ struct SheetHeader: View {
                 .serif(30, relativeTo: .title)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 8)
-            Button(action: onClose) {
-                Image(systemName: "xmark")
-                    .font(.system(size: 17, weight: .medium))
-                    .frame(width: 44, height: 44)
+            if let onClose {
+                Button(action: onClose) {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 17, weight: .medium))
+                        .frame(width: 44, height: 44)
+                }
+                .buttonStyle(.pressable)
+                .accessibilityLabel("Schließen")
             }
-            .buttonStyle(.pressable)
-            .accessibilityLabel("Schließen")
         }
+        .frame(minHeight: 44)
         .padding(.top, 14)
     }
 }
@@ -246,6 +250,9 @@ extension View {
     func sheetStyle() -> some View {
         environment(\.palette, .sheet)
             .environment(\.colorScheme, .light)
+            // UIKit parts of the sheet (bar of pushed pages, keyboard, confirmation dialogs)
+            // follow the presentation, not the environment.
+            .preferredColorScheme(.light)
             .tint(Palette.sheet.accent)
             .presentationBackground(Palette.sheet.background)
             .presentationDragIndicator(.visible)
