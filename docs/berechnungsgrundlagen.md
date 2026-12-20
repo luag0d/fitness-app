@@ -347,7 +347,7 @@ Alle Berechnungen in diesem Abschnitt nutzen den Median des Pulses je Minute, ni
 Anteil = (Puls − Ruhepuls) ÷ (Maximalpuls − Ruhepuls)
 ```
 
-Der Anteil an der Herzfrequenzreserve entspricht dem Anteil an der Sauerstoffreserve, gemessen an 63 Personen mit Steigung 1,00 (Swain & Leutholtz 1997).
+Der Anteil an der Herzfrequenzreserve entspricht im Mittel annähernd dem Anteil an der Sauerstoffreserve: gemessen an 63 Personen mit Steigung 1,00 (Swain & Leutholtz 1997), ähnlich bei Warner 2025 (Abschnitt 5.2). An 737 inaktiven Erwachsenen war die Beziehung aber messbar verschieden, mit großer Streuung zwischen Personen (Ferri Marini 2021). Die Grenze zu moderat kann deshalb im Einzelfall um einige Prozentpunkte daneben liegen.
 
 **Zonen nach dem American College of Sports Medicine (Garber 2011):**
 
@@ -362,17 +362,21 @@ Der Anteil an der Herzfrequenzreserve entspricht dem Anteil an der Sauerstoffres
 **Maximalpuls:**
 
 - Startwert: 208 − 0,7 × Alter, für Frauen und Männer gleich (Tanaka 2001, Metaanalyse aus 351 Studien mit 18.712 Personen).
-- Der Fehler im Einzelfall liegt bei etwa 10 Schlägen/min. Eine Nachprüfung an 4.045 Laufbandtests ergibt 9,2 Schläge/min für Tanaka, 9,7 für die Formel von Nes (211 − 0,64 × Alter) und 9,8 für 220 − Alter (Kasiak 2023). Keine Formel ist im Einzelfall deutlich besser.
-- **Eigene Höchstwerte ersetzen die Formel.** Im Feld gemessene Höchstwerte unterscheiden sich im Mittel nicht von Laborwerten (Boudet 2002, 16 Personen), schwanken bei derselben Person aber um etwa 6 Schläge/min. Der Median mehrerer Höchstwerte ist stabiler als ein einzelner.
+- Der Fehler im Einzelfall liegt bei etwa 10 Schlägen/min. Eine Nachprüfung an 4.043 Laufbandtests von Ausdauersportlern (im Mittel 34 Jahre, zu 84 % Männer) ergibt einen RMSE von 9,2 Schlägen/min für Tanaka, 9,7 für die Formel von Nes (211 − 0,64 × Alter) und 9,8 für 220 − Alter (Kasiak 2023). Keine Formel ist im Einzelfall deutlich besser.
+- **Eigene Höchstwerte ersetzen die Formel, wenn sie höher liegen.** Bei Ausbelastung im Feldtest und im Wettkampf unterscheiden sich die Höchstwerte im Mittel nicht von Laborwerten (Boudet 2002, 16 ausdauertrainierte Männer mit Brustgurt). Über Höchstwerte aus dem Alltag ohne Ausbelastung und vom Handgelenk sagt die Arbeit nichts. Bei derselben Person schwanken die Höchstwerte um etwa 6 Schläge/min. Der Median mehrerer Höchstwerte ist stabiler als ein einzelner.
 - **Regel in der App (eigene Festlegung):** Es gilt der höhere Wert aus Formel und eigenem Höchstwert. Ein eigener Höchstwert zählt nur als Minutenmedian und erst, wenn er mehrfach erreicht wurde. Einzelne Sekundenspitzen zählen nie, weil die Messung am Handgelenk Ausreißer erzeugt.
+- **Grenzen dieser Regel:** Ein veröffentlichtes Verfahren, den Maximalpuls aus Alltagsdaten eines Armbands zu schätzen, wurde nicht gefunden. Empfohlen ist ein Belastungstest mit EKG oder geprüftem Brustgurt, sonst eine Formel (Schumann 2025).
+  - Die Filter fangen einzelne Spitzen ab, aber keine Fehler, die über Minuten anhalten und sich bei gleicher Bewegung wiederholen. Bei Burpees lag der Puls des WHOOP 4.0 am Handgelenk im Mittel 11 Schläge/min zu hoch, einzelne Werte bis 54 Schläge/min (Moghaddam 2025). Weil die Regel den höheren Wert nimmt, wirken nur Fehler nach oben, und zwar dauerhaft.
+  - Liegt der echte Maximalpuls unter der Formel, und das betrifft bei einer Streuung von etwa 10 Schlägen/min ungefähr jeden Zweiten, beginnt die moderate Zone zu spät: je Schlag zu viel um 0,4 Schläge. Beheben lässt sich das nur mit einem gemessenen Wert, der von Hand eingetragen wird (Abschnitt 8.5).
 
 **Ruhepuls:**
 
-- Die Methode nach Karvonen legt nicht fest, welcher Ruhepuls gemeint ist. Liegend und sitzend gemessene Werte führen zu spürbar verschiedenen Zonen (Peters 2021).
-- Der Puls im Schlaf liegt unter dem Ruhepuls im Wachen. Jeder Schlag weniger senkt die Grenze zur moderaten Zone um 0,6 Schläge. Liegt der Schlafwert 8 Schläge/min tiefer, beginnt die moderate Zone etwa 5 Schläge/min zu früh.
-- **Eigene Festlegung:** Für die Zonen gilt der Ruhepuls im Wachen, berechnet als Median der bewegungslosen Wachfenster der letzten 28 Tage (Abschnitt 7.3). Bis genug Tage vorliegen, gilt der Ruhepuls der Nacht, mit Hinweis.
+- Welcher Ruhepuls in die Formel gehört, ist nicht einheitlich festgelegt. Die Belege zur Messung des Ruhepulses nennt die Übersicht INTERLIVE unzureichend (Schumann 2025). Liegend und sitzend gemessene Werte führen zu spürbar verschiedenen Zonen (Peters 2021).
+- Der Puls im Schlaf liegt unter dem Ruhepuls im Wachen, je nach Studie und Messweise um etwa 4 bis über 20 Schläge/min (Speed 2023, Matsuura 2019). Jeder Schlag weniger senkt die Grenze zur moderaten Zone um 0,6 Schläge. Liegt der Schlafwert 8 Schläge/min tiefer, beginnt die moderate Zone etwa 5 Schläge/min früher.
+- Welcher Wert der richtige Bezug ist, ist strittig. In einer kleinen Prüfung gegen die Sauerstoffreserve passte die Reserve mit dem Puls im Schlaf am besten (Matsuura 2019, 12 Personen). INTERLIVE empfiehlt den Puls der Nacht, als niedrigstes gleitendes 2-Stunden-Mittel im Schlaf, und den Ruhepuls im Wachen nur, wenn keine Nachtdaten vorliegen (Schumann 2025). Die Prüfung von Warner 2025 lief dagegen mit dem Ruhepuls der Uhr, nicht mit einem Nachtwert, und traf die Schwelle.
+- **Eigene Festlegung:** Für die Zonen gilt der Ruhepuls im Wachen, berechnet als Median der bewegungslosen Wachfenster der letzten 28 Tage (Abschnitt 7.3). Bis genug Tage vorliegen, gilt der Ruhepuls der Nacht, mit Hinweis. INTERLIVE verlangt für Vergleiche über die Zeit durchgehend dasselbe Verfahren. Der Wechsel vom Nacht- zum Wachwert verschiebt die Zonengrenzen und damit Minuten und TRIMP.
 
-### 5.2 Bewegung pro Woche (belegt)
+### 5.2 Bewegung pro Woche (Richtwert belegt, Zählung eingeschränkt)
 
 Die WHO empfiehlt Erwachsenen pro Woche mindestens 150 bis 300 Minuten moderate oder mindestens 75 bis 150 Minuten intensive Ausdauerbewegung oder eine gleichwertige Mischung, dazu Krafttraining an mindestens zwei Tagen. Jede Dauer zählt, eine Mindestlänge je Einheit gibt es nicht mehr (WHO 2020).
 
@@ -391,7 +395,10 @@ Die WHO empfiehlt Erwachsenen pro Woche mindestens 150 bis 300 Minuten moderate 
 - Eine Minute zählt nur, wenn sich das Armband bewegt hat. Sonst würde ein erhöhter Puls durch Hitze oder Aufregung als Bewegung gezählt. Eigene Festlegung, angelehnt an Phillips 2025.
 - Krafttraining kann das Armband nicht bewerten.
 
-**Grenze dieser Zählweise:** Die Bevölkerungsstudien messen die Intensität absolut, also unabhängig von der Fitness. Die App misst sie relativ zur eigenen Herzfrequenzreserve. Das Zählen ab 40 % ist gegen Atemgasmessung geprüft und trifft die Schwelle gut (Warner 2025, 74 Personen). Bei fitten Menschen zählt es aber weniger Minuten als die absolute Definition, bei untrainierten mehr. Die App nennt den Wert deshalb „Minuten nach eigener Intensität“.
+**Grenze dieser Zählweise:** WHO und US-Leitlinie definieren moderat auf zwei Wegen: absolut mit 3 bis unter 6 MET und relativ zur eigenen Leistungsfähigkeit mit 5 bis 6 auf einer Skala von 0 bis 10. 40 bis 59 % der Herzfrequenzreserve ist die Übertragung nach dem ACSM. Die Studien zur Wirkung messen dagegen meist absolut oder per Selbstauskunft.
+
+- **Prüfung:** Das Zählen ab 40 % ist gegen Atemgasmessung geprüft (Warner 2025, 74 gesunde Erwachsene). Als die Uhr moderat meldete, lagen die Personen im Mittel bei 43 % der Sauerstoffreserve (40 bis 44 %), am oberen Rand des vorab festgelegten Bereichs von 37 bis 43 %. Die Schwelle setzt also eher etwas spät ein. Geprüft wurde im Labor beim Gehen auf dem Laufband in Stufen von 5 Minuten, mit einer Apple Watch. Die Zählung im Alltag, der Minutenmedian, das WHOOP und die Grenze von 60 % sind ungeprüft.
+- **Vergleich mit einer festen Grenze:** Gegenüber 3 MET zählt die App bei den meisten Erwachsenen weniger Minuten, mehr nur bei sehr geringer Fitness. Bei Warner lag 3 MET beim Gehen im Mittel bei 25 % der Herzfrequenzreserve. In einer Kohorte mit 4.234 Personen von 55 bis 64 Jahren lag die feste Grenze für 95 % zu niedrig (Fridolfsson 2023, Bewegungssensor). Die App nennt den Wert deshalb „Minuten nach eigener Intensität“.
 
 ### 5.3 Tagesbelastung als TRIMP (eingeschränkt)
 
@@ -406,10 +413,12 @@ Frauen:  A = 0,86   B = 1,67
 
 Das Gewicht steigt exponentiell mit der Intensität. Die Konstanten bilden den Anstieg des Blutlaktats bei stufenweise gesteigerter Belastung nach.
 
+Die Exponenten B stimmen in allen gefundenen Fassungen überein, der Vorfaktor A nicht: In der Literatur stehen 0,64 und 0,86 wie oben, 0,64 für alle oder gar kein Vorfaktor. Die App folgt Shaw 2020. A ändert nur die absolute Höhe, das Verhältnis zwischen Frauen und Männern und das Mittel ohne Angabe des Geschlechts, nicht den Vergleich mit dem eigenen Schnitt.
+
 **Was dafür spricht:**
 
-- TRIMP hängt mit Ausdauer-Anpassungen deutlich besser zusammen als das subjektive Belastungsempfinden: r = 0,63 gegenüber 0,06 für die Veränderung der maximalen Sauerstoffaufnahme (Clemente 2025, Metaanalyse, 40 Studien, 726 Teamsportler). Die Autoren stufen die Sicherheit der Aussage als sehr niedrig ein.
-- Von den pulsbasierten Verfahren sind ohne Labor nur zwei berechenbar: Banister und die Zonenpunkte nach Edwards. Banister hat keine Sprünge an Zonengrenzen.
+- TRIMP hängt mit Ausdauer-Anpassungen deutlich besser zusammen als das subjektive Belastungsempfinden: r = 0,63 gegenüber 0,06 für die Veränderung der maximalen Sauerstoffaufnahme (Clemente 2025, Metaanalyse). Der Wert gilt für alle pulsbasierten TRIMP-Varianten zusammen, aus 6 Studien mit 102 Teamsportlern. Einen eigenen Wert für Banister nennt die Arbeit nicht. Die Autoren stufen die Sicherheit der Aussage als sehr niedrig ein.
+- Von den pulsbasierten Verfahren sind ohne Labor Banister, die Zonenpunkte nach Edwards und Stagno berechenbar. Banister hat keine Sprünge an Zonengrenzen.
 
 | Alternative | Warum nicht |
 |---|---|
@@ -423,12 +432,12 @@ Das Gewicht steigt exponentiell mit der Intensität. Die Konstanten bilden den A
 - Mäßige Wiederholgenauigkeit: Bei identischen Einheiten schwankt TRIMP um 15,6 %, der Puls selbst nur um 3,9 % (Wallace 2014, 10 Freizeitsportler).
 - Die Konstanten gelten für alle gleich und stammen aus einer allgemeinen Laktatkurve.
 - Krafttraining und kurze Intervalle werden unterschätzt, weil der Puls die Last dort schlecht abbildet.
-- Alle Studien zur Aussagekraft stammen aus dem Leistungssport.
+- Die Studien zur Aussagekraft stammen fast alle aus dem Sport, überwiegend aus Leistungs- und Teamsport, einzelne mit Freizeitsportlern (Manzi 2009, Wallace 2014). Belege für die Allgemeinbevölkerung fehlen weitgehend.
 
 **Abweichungen vom Original (eigene Festlegungen):**
 
-- Das Original rechnet mit dem mittleren Puls einer Trainingseinheit. Die App summiert pro Minute. Das ist veröffentlichte Praxis und ergibt etwa 9 % höhere Werte, weil der Mittelwert wechselnde Intensität unterschätzt (García-Ramos 2015).
-- Die App rechnet über den ganzen Tag statt je Einheit. Gezählt werden nur Minuten ab 40 % der Herzfrequenzreserve und mit Bewegung. Sonst ergäbe der Ruhepuls über 24 Stunden mehr TRIMP als eine Trainingseinheit. Eine begutachtete Schwelle dafür gibt es nicht. Die einzige gefundene Beschreibung einer Ganztags-Variante setzt sie bei 30 % an (Phillips 2025, nicht begutachtet).
+- Das Original rechnet mit dem mittleren Puls einer Trainingseinheit. Die App summiert pro Minute. Bei 17 Leistungsschwimmern lag die Summe über Teilstücke (je 50 m und Pause) im Mittel etwa 9 % über dem Wert aus dem mittleren Puls, bei höherer Intensität mehr, weil der Mittelwert wechselnde Intensität unterschätzt (García-Ramos 2015). Auf eine Minutensumme über den Tag lässt sich die Zahl nicht übertragen.
+- Die App rechnet über den ganzen Tag statt je Einheit. Gezählt werden nur Minuten ab 40 % der Herzfrequenzreserve und mit Bewegung. Sonst machten die vielen Minuten knapp über dem Ruhepuls einen großen Teil der Tagessumme aus. Für solche Pulswerte außerhalb von Trainingseinheiten war Banisters Formel nicht gedacht (Phillips 2025). Eine begutachtete Schwelle dafür gibt es nicht. Die einzige gefundene Beschreibung einer Ganztags-Variante zählt ab 30 %, gewichtet 30 bis 40 % vermindert und erst ab 40 % voll (Phillips 2025, nicht begutachtet). Die App lässt den leichten Bereich ganz weg.
 - Der Wert ist damit ein eigener Index und nicht mit TRIMP-Werten aus der Literatur vergleichbar.
 - Für den Tageswert gibt es keinen wissenschaftlichen Zielwert. Angezeigt wird er im Vergleich mit dem eigenen Schnitt der letzten Wochen.
 
@@ -438,14 +447,14 @@ Das Gewicht steigt exponentiell mit der Intensität. Die Konstanten bilden den A
 |---|---|
 | Verhältnis von akuter zu chronischer Last mit „optimalem Bereich“ 0,8 bis 1,3 (Gabbett 2016) | aus Cricket, Rugby und Australian Football abgeleitet. Spätere Prüfungen finden keine Belege für den Nutzen und raten davon ab (Impellizzeri 2020, Wang 2020) |
 | Monotonie und „Strain“ nach Foster 1998 | an 25 Personen entwickelt, nur individuelle Schwellen |
-| Fitness- und Form-Kurven nach Banister | die Parameter lassen sich nicht stabil schätzen (Hellard 2006) |
+| Fitness- und Form-Kurven nach Banister | die Parameter lassen sich nur sehr ungenau schätzen und hängen stark voneinander ab, zur Steuerung taugen sie nicht (Hellard 2006) |
 | Nachbau von WHOOP Strain | siehe 5.5 |
 
 Stattdessen zeigt die App die Summe der Belastung über 7 und über 28 Tage als einfachen Verlauf, ohne Verhältniszahl und ohne Bewertung.
 
 ### 5.5 WHOOP Strain
 
-WHOOP berechnet eine Zahl von 0 bis 21 aus der Zeit in den Pulszonen, inzwischen ergänzt um eine geschätzte Muskellast, und nennt die Formel nur „nichtlinear“. Eine veröffentlichte Formel oder unabhängige Prüfung wurde nicht gefunden. In einer kleinen Studie hängt der Wert nur schwach mit dem Belastungsempfinden zusammen (Frey 2026, 11 Personen, r = 0,29). Die App bildet die Skala nicht nach.
+WHOOP beschreibt Strain als Zahl von 0 bis 21, angelehnt an die Borg-Skala und nicht linear. Nach Frey 2026 fasst sie kardiovaskuläre, muskuläre und kognitive Last zusammen. Eine veröffentlichte Formel oder unabhängige Prüfung wurde nicht gefunden. In einer kleinen Studie hängt der Wert nur schwach mit dem Belastungsempfinden zusammen (Frey 2026, 11 Personen, r = 0,29). Die App bildet die Skala nicht nach.
 
 ## 6. Erholung
 
