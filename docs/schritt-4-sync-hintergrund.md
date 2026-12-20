@@ -37,7 +37,7 @@ Bis Version 0.4.0 galten im Hintergrund 30 Minuten, ab 0.4.1 sind es 15. Ein ges
 ## Vorbereitung
 
 - Version 0.4.1 oder neuer aus GitHub Actions mit iloader installieren, siehe [ios-installation.md](ios-installation.md). Die Daten bleiben erhalten.
-- Armband tragen, Bluefy geschlossen lassen.
+- Armband tragen.
 
 ## Ablauf
 
@@ -132,4 +132,4 @@ Der **Reichweitentest ist bewusst zurückgestellt** und wird bei Bedarf nachgeho
 ## Danach
 
 - Oberfläche nach den Mockups: als Gerüst gebaut in Version 0.5.0, siehe [oberflaeche.md](oberflaeche.md)
-- Schritt 3a: letzter Export aus Bluefy, danach die Web-App entfernen
+- Schritt 3a: erledigt in Version 0.7.0, siehe [fahrplan.md](fahrplan.md)

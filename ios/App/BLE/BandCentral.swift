@@ -256,7 +256,7 @@ final class BandCentral: NSObject, BandTransport, @unchecked Sendable {
         }
         nextWriteID += 1
         let write = PendingWrite(id: nextWriteID, data: data, continuation: continuation)
-        // Like the web app: confirmed write if asked for or if the band offers nothing else.
+        // Confirmed write if asked for or if the band offers nothing else.
         let confirmed = withResponse || !characteristic.properties.contains(.writeWithoutResponse)
         if confirmed {
             confirmedWrites.append(write)

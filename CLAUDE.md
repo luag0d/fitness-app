@@ -1,6 +1,6 @@
 # CLAUDE.md – Fitness Tracker
 
-Eigene App für das Armband WHOOP 4.0, ohne Abo und ohne Cloud: Sie lädt die Daten per Bluetooth aufs iPhone, speichert sie dort und wertet sie aus. Für den eigenen Gebrauch, als native iOS-App. Übergangsweise gibt es noch eine Web-App für Bluefy.
+Eigene App für das Armband WHOOP 4.0, ohne Abo und ohne Cloud: Sie lädt die Daten per Bluetooth aufs iPhone, speichert sie dort und wertet sie aus. Für den eigenen Gebrauch, als native iOS-App.
 
 ## Tech-Stack
 
@@ -9,33 +9,27 @@ Eigene App für das Armband WHOOP 4.0, ohne Abo und ohne Cloud: Sie lädt die Da
 - Build: GitHub Actions auf macOS (`.github/workflows/ios.yml`), unsignierte `.ipa`, Workflow startet nur von Hand. Installiert wird per iloader (PC, Kabel) mit kostenloser Apple-ID, SideStore erst wieder nach einem offiziellen Fix, siehe `docs/ios-installation.md`.
 - **Logik gehört in das Paket `ios/Packages/BandKit`** (Protokoll, Sync-Ablauf, Speicherformat, Auswertungen). Es nutzt keine Apple-Frameworks außer Foundation und muss unter Linux bauen. Getestet wird lokal in Docker (offizielles Image `swift:6.3.3-noble` plus SQLite-Header, `scripts/swift.Dockerfile`) und in CI.
 - Die App-Schicht in `ios/App/` (SwiftUI, Core Bluetooth) bleibt dünn. Sie lässt sich nur in CI kompilieren, weil es lokal kein iOS-SDK gibt.
-- Speicher der iOS-App: SQLite über die System-Bibliothek (WAL, `synchronous=FULL`), von Backups ausgenommen. Export als NDJSON mit gzip (zlib), Format `fitness-app-export`, Zeilen wie im Export der Web-App.
+- Speicher der iOS-App: SQLite über die System-Bibliothek (WAL, `synchronous=FULL`), von Backups ausgenommen. Export als NDJSON mit gzip (zlib), Format `fitness-app-export` (Version 1): je Zeile ein JSON-Objekt, zuerst `header`, dann `session` je Sitzung, dann `notification` je Originalpaket. Ältere Exporte mit dem Formatnamen `whoop-app-export` haben dieselben `notification`-Zeilen und bleiben lesbar.
 - Hardware: WHOOP 4.0, Protokoll siehe `docs/protokoll.md`.
-- Tests: Swift Testing für BandKit, `node:test` (Node ab 22) für die Web-App.
-- **Übergangsweise** die Web-App unter `app/`. Sie wird entfernt, sobald der Sync der nativen App im Vordergrund läuft und ein letzter Export aus Bluefy gesichert ist.
-  - **Vanilla JavaScript** (ES-Module, JSDoc), HTML und CSS. **Kein Build-Schritt, keine Laufzeit-Abhängigkeiten.**
-  - Zielbrowser: **Bluefy auf dem iPhone** (Web Bluetooth). Safari kann kein Web Bluetooth.
-  - Speicher: IndexedDB im Browser. Export als NDJSON, gzip über das native `CompressionStream`.
-  - Hosting: GitHub Pages, veröffentlicht wird nur `app/`. Workflow startet nur von Hand.
+- Tests: Swift Testing für BandKit.
 
 ## Befehle
 
-- Starten: iOS-App nur auf dem iPhone nach dem Build in CI. Web-App lokal: `python3 -m http.server 8000 --directory app`
+- Starten: iOS-App nur auf dem iPhone nach dem Build in CI.
 - Tests BandKit: `scripts/swift-test.sh` (einzeln: `scripts/swift-test.sh --filter <Test oder Suite>`)
-- Tests Web-App: `npm test` (einzeln: `node --test tests/<datei>.test.js`)
 - Lint / Typecheck: kein eigener Linter. Die Typprüfung für BandKit macht `scripts/swift-test.sh`, für `ios/App/` nur der Build in CI.
 - Build: GitHub Actions, Workflow „iOS“, startet nur von Hand und nur durch den Menschen.
 - Feld-Check der Rohdaten: `scripts/feldcheck.sh <export.ndjson.gz>`, Exportdatei außerhalb des Repos.
 
 ## Architektur-Leitplanken
 
-- **Alle Daten bleiben auf dem Gerät.** Kein Server, keine Cloud, keine Analytics, keine externen Skripte oder Fonts. Die Content-Security-Policy in `app/index.html` erzwingt das, sie wird nicht gelockert. In der iOS-App gibt es keine Netzwerk-APIs (`URLSession`, `Network` und Ähnliches).
-- **Befehle ans Armband nur über die Whitelist**: in Swift das `enum Command` in `ios/Packages/BandKit/Sources/BandKit/Commands.swift`, in der Web-App `app/js/protocol/commands.js`. Reboot, Firmware, Ship Mode, Force Trim und ähnliche Befehle werden nie aufgenommen.
-- **Erst speichern, dann quittieren:** Ein Block wird erst quittiert, wenn seine Originalpakete committet sind (iOS-App: SQLite, Web-App: IndexedDB).
+- **Alle Daten bleiben auf dem Gerät.** Kein Server, keine Cloud, keine Analytics, keine externen Skripte oder Fonts. In der iOS-App gibt es keine Netzwerk-APIs (`URLSession`, `Network` und Ähnliches).
+- **Befehle ans Armband nur über die Whitelist**: das `enum Command` in `ios/Packages/BandKit/Sources/BandKit/Commands.swift`. Reboot, Firmware, Ship Mode, Force Trim und ähnliche Befehle werden nie aufgenommen.
+- **Erst speichern, dann quittieren:** Ein Block wird erst quittiert, wenn seine Originalpakete in SQLite committet sind.
 - Der Handshake läuft genau einmal pro Verbindung.
 - Originalpakete werden unverändert gespeichert, damit sich Auswertungen später neu berechnen lassen.
 - Protokollwissen aus fremden Projekten nur als Wissen übernehmen, nie deren Code (wearable hat keine Lizenz).
-- Protokoll-Logik (`ios/Packages/BandKit`, in der Web-App `app/js/protocol/`) bleibt frei von Plattform-APIs und wird mit Tests abgedeckt.
+- Protokoll-Logik (`ios/Packages/BandKit`) bleibt frei von Plattform-APIs und wird mit Tests abgedeckt.
 - Werte sind eigene Näherungen, keine medizinischen Messwerte. Keine Erkennung von Rhythmusstörungen.
 
 Begründungen und Abläufe: [docs/protokoll.md](docs/protokoll.md) (Bluetooth-Protokoll), [docs/berechnungsgrundlagen.md](docs/berechnungsgrundlagen.md) (Auswertungen und Quellen), [docs/oberflaeche.md](docs/oberflaeche.md) (Oberfläche und abgeleitete Daten).

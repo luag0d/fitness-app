@@ -1,10 +1,10 @@
 // Export of all local data as one gzip-compressed NDJSON file.
 //
-// Line format (one JSON object per line), compatible with the web app's export:
+// Line format (one JSON object per line):
 //   {"kind":"header","format":"fitness-app-export","version":1,"appVersion":…,"createdAt":…}
 //   {"kind":"session", …SessionReport…}
 //   {"kind":"notification","id":…,"sessionId":…,"char":"data","receivedAt":<ms>,"block":…,"bytes":"<base64>"}
-// Exports of the web app carry the format name "whoop-app-export" with the same
+// Earlier exports carry the format name "whoop-app-export" with the same
 // notification lines; an import reads both.
 
 import Foundation
