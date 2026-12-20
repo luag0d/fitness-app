@@ -552,7 +552,7 @@ Die App zeigt diese Liste als mögliche Ursachen, wenn die Stufe „Unter Normal
 
 | Studie | Ergebnis |
 |---|---|
-| Martinez 2022, 657 Personen, 14.695 Befragungen über 8 Wochen, Garmin-Armband | Die HRV-Maße erklären im Schnitt 1 % der Schwankung des berichteten Stresses, im besten Zeitfenster (8 bis 18 Uhr) 2,2 %. RMSSD gehört nicht zu den Maßen mit Zusammenhang |
+| Martinez 2022, 657 Personen, 14.695 Befragungen über 8 Wochen, Garmin-Armband | Die HRV-Maße erklären im Schnitt 1 % der Schwankung des berichteten Stresses, im besten Zeitfenster (8 bis 18 Uhr) 2,2 %. RMSSD wurde vorab aussortiert, weil es sich mit anderen Maßen überschneidet. Über seinen Zusammenhang mit Stress sagt die Arbeit deshalb nichts. Auch der mittlere Schlagabstand sagte den Stress nicht vorher |
 | Vaessen 2021, Übersicht über 36 Alltagsstudien mit 135 Auswertungen | Nur 35 % der Auswertungen zeigen einen Zusammenhang in der erwarteten Richtung |
 | Siepe 2025, 781 Personen, Garmin, 3 Monate | Gemessener und berichteter Stress decken sich bei den meisten Personen nicht |
 | Rosenbach 2025, 60 Personen im Labor, Garmin-Stress-Score | Der Score folgt vor allem dem Puls (r 0,74 bis 0,85). Mit dem momentan berichteten Stress hängt allein der Puls nachweisbar zusammen, weder der Score noch ein HRV-Maß |
@@ -574,17 +574,17 @@ Die App nennt den Wert deshalb „Aktivierung in Ruhe“.
 - Mit dem momentan berichteten Stress hängt in Rosenbach 2025 nur der Puls zusammen.
 - In Presby 2023 reagiert während der Belastung der Puls, die HRV erst danach.
 
-**Folge:** Die Aktivierung wird aus dem Puls berechnet. RMSSD wird in denselben Fenstern mitgeführt, wenn mindestens 2 Minuten lückenlose Intervalle vorliegen, und nur ergänzend gezeigt. 2 Minuten reichen für RMSSD aus (Munoz 2015, 3.387 Personen: Übereinstimmung mit 5 Minuten r = 0,99).
+**Folge:** Die Aktivierung wird aus dem Puls berechnet. RMSSD wird in denselben Fenstern mitgeführt, wenn mindestens 2 Minuten lückenlose Intervalle vorliegen, und nur ergänzend gezeigt. Für RMSSD in Ruhe im Liegen reichten 2 Minuten (Munoz 2015, 3.387 Personen, r = 0,99 zum Wert aus 4 bis 5 Minuten derselben Aufzeichnung, siehe Abschnitt 3.2). Für bewegungslose Fenster am Tag, im Sitzen oder Stehen und am Handgelenk ist das nicht geprüft.
 
 ### 7.3 Berechnung
 
 Angelehnt an Presby 2023, das einzige gefundene veröffentlichte Verfahren für Tageswerte am Handgelenk:
 
-1. **Fenster:** 5 Minuten, alle 30 Sekunden weitergeschoben, nur ohne Bewegung und mit durchgehendem Hautkontakt (Abschnitt 3.3).
-2. **Wert je Fenster:** mittlerer Puls.
+1. **Fenster:** 5 Minuten, alle 30 Sekunden weitergeschoben, nur ohne Bewegung und nur, wenn das Armband durchgehend getragen wurde, die Daten also keine Lücke haben (Abschnitt 3.3).
+2. **Wert je Fenster:** mittlerer Puls aus den Sekundenwerten der Firmware. Das ist eine eigene Festlegung: Presby nennt für den Puls je Fenster keine Formel und rechnet ihn aus den Schlagabständen des optischen Sensors.
 3. **Baseline:** eigener Median für dieselbe Stunde des Tages über 28 Tage. Puls und HRV folgen einem Tagesrhythmus: Nach dem Aufwachen steigt der Puls etwa 2,5 Stunden lang und bleibt dann rund 10 Stunden nahezu gleich.
-4. **Abweichung:** Puls des Fensters minus Baseline, in Schlägen pro Minute, zusammengefasst in Abschnitte von 30 Minuten.
-5. **Nach dem Training ausblenden:** Nach einem mittleren oder harten Lauf bleibt der Ruhepuls mindestens 3 bis 3,5 Stunden erhöht und die HRV mindestens 4,5 bis 5 Stunden gesenkt. Die Studie hat nur 5 Stunden beobachtet, es sind also Mindestwerte. Die App blendet 3,5 Stunden aus. Nach harten Einheiten erholt sich die HRV erst nach 24 bis 48 Stunden vollständig (Stanley 2013), der Rest des Tages wird deshalb markiert.
+4. **Abweichung:** Puls des Fensters minus Baseline, in Schlägen pro Minute, zusammengefasst in Abschnitte von 30 Minuten. Presby bezieht jede Abweichung zusätzlich auf die 30 Minuten vor dem Ereignis. Die App kennt keinen Ereigniszeitpunkt und misst nur den Abstand zur Baseline. Dauern und Größen aus Presby gelten für den doppelten Vergleich und lassen sich nur ungefähr übertragen.
+5. **Nach dem Training ausblenden:** Nach einem harten Lauf war der Ruhepuls bis 3,5 Stunden deutlich erhöht, nach einem mittleren bis 4,5 Stunden. Danach lag er noch um 1 bis 2 Schläge/min höher, aber nicht mehr signifikant. Nach leichten Läufen war er nicht erhöht. Die HRV blieb nach mittleren und harten Läufen mindestens 4,5 bis 5 Stunden gesenkt. Weil die Studie nur 5 Stunden beobachtet hat, ist das bei der HRV ein Mindestwert. Untersucht wurden nur Läufe, eingeteilt nach der Zeit in Pulszonen mit einem nicht veröffentlichten Verfahren von WHOOP. Die App blendet 3,5 Stunden aus. Das deckt mittlere Läufe nicht ganz ab, und wann ein Training als mittel oder hart gilt, muss die App selbst festlegen. Die vollständige Erholung des Herzens nach Ausdauertraining dauert bei leichter Belastung bis 24 Stunden, an der Schwelle 24 bis 48 Stunden und nach hochintensiver Belastung mindestens 48 Stunden (Stanley 2013, Übersicht). Der Rest des Tages wird deshalb markiert. Nach hochintensiven Einheiten kann auch der Folgetag betroffen sein.
 
 **Voraussetzungen:**
 
@@ -595,18 +595,18 @@ Angelehnt an Presby 2023, das einzige gefundene veröffentlichte Verfahren für 
 - Die Grenzen für „erhöht“ und „stark erhöht“. Eine geprüfte Schwelle in Schlägen pro Minute gibt es für Tageswerte nicht. Vorgesehen ist die Lage in der eigenen Verteilung für diese Stunde. Die Grenzen werden an echten Daten bestimmt.
 - Eine Abweichung zählt erst, wenn sie mindestens 7,5 Minuten anhält. Die Dauer ist an Verkuil 2016 angelehnt.
 
-**Bewusst nicht umgesetzt:** Verfahren, die den durch Bewegung erklärbaren Puls herausrechnen („zusätzliche Herzfrequenz“ nach Myrtek, Verkuil 2016, Brown 2020). Sie brauchen die Bewegungsstärke mit mindestens 30 Messungen pro Sekunde und teils eine Eichung je Person, und sie sind nur an kleinen Gruppen geprüft.
+**Bewusst nicht umgesetzt:** Verfahren, die den durch Bewegung erklärbaren Anteil herausrechnen. Myrtek tut das beim Puls („zusätzliche Herzfrequenz“), Verkuil 2016 und Brown 2020 übertragen die Idee auf die HRV. Sie brauchen eine fortlaufende Bewegungsstärke: Verkuil nutzte einen Beschleunigungssensor an der Brust mit 64 Messungen pro Sekunde, gemittelt je 30 Sekunden. Eine Mindestrate nennen die Arbeiten nicht. Dass die Lage des Armbands mit etwa einem Wert pro Sekunde dafür nicht reicht, ist eine eigene Einschätzung. Dazu kommt teils eine Eichung je Person, und die Verfahren sind nur an kleinen Gruppen geprüft.
 
 ### 7.4 Was den Wert außer Stress hebt
 
 | Einfluss | Größenordnung | Quelle |
 |---|---|---|
-| Training | Puls mindestens 3,5 h erhöht, HRV 24 bis 48 h gesenkt | Presby 2023, Stanley 2013 |
+| Training | Puls nach harten Läufen bis 3,5 h, nach mittleren bis 4,5 h erhöht, nach leichten nicht. Vollständige Erholung des Herzens je nach Intensität bis 24 h, 24 bis 48 h oder mindestens 48 h | Presby 2023 (nur Läufe), Stanley 2013 |
 | Alkohol | in den ersten 3 Stunden Schlaf Puls +1,4 / +4,0 / +8,7 Schläge/min und RMSSD −2,0 / −5,7 / −12,9 ms bei wenig / mittel / viel Alkohol | Pietilä 2018, 4.098 Personen |
 | Mahlzeiten | Herzleistung 30 bis 60 min nach dem Essen am höchsten, nach kleinen Mahlzeiten nach 2 h wieder normal | Waaler 1991, nur 4 Personen |
-| Mittagspause | Puls ohne Bewegung zwischen 12 und 13 Uhr erhöht | Myrtek 1999 |
-| Hitze, Infekt, Reisen | heben den Puls ebenfalls | Alavi 2022 |
-| Haltung | Die Körperhaltung verändert den Puls messbar. Bewegungslos heißt nicht ruhend, auch Stehen und Sprechen zählen dazu | van de Ven 2024 |
+| Mittagspause | zwischen 12 und 13 Uhr lag der Puls stärker über dem durch Bewegung erklärbaren Maß, bei etwas weniger Bewegung. Die Mittagspause als Ursache ist nur vermutet | Myrtek 1999, 86 Beschäftigte |
+| Infekt, Impfung, Reisen, Höhenwechsel, Schlafmangel | heben den Puls ebenfalls | Alavi 2022 |
+| Haltung | Liegen, Sitzen und Stehen verändern den Puls messbar, und nach Belastung bleibt er auch ohne messbare Bewegung erhöht. Bewegungslos heißt also nicht ruhend | van de Ven 2024 |
 
 Die App kann diese Ursachen nicht unterscheiden. Sie zeigt die Liste als Hinweis am Wert.
 
@@ -623,41 +623,50 @@ Ruhepuls und HRV im Schlaf sind der tragfähigere Hinweis auf anhaltende Belastu
 
 ## 8. Weitere Werte
 
-### 8.1 Atemfrequenz im Schlaf (belegt)
+### 8.1 Atemfrequenz im Schlaf (eingeschränkt)
 
 Der Herzschlag wird beim Einatmen schneller und beim Ausatmen langsamer. Aus dieser Schwankung lässt sich die Atemfrequenz ablesen.
 
 **Verfahren (Natarajan 2021, für Fitbit veröffentlicht):**
 
-1. Die RR-Intervalle in ruhigen 5-Minuten-Fenstern im Schlaf auf 512 gleichmäßige Stützstellen umrechnen und den Mittelwert abziehen.
-2. Das Frequenzspektrum bilden (Hann-Fenster, Fourier-Transformation).
-3. Den höchsten Ausschlag zwischen 0,137 und 0,5 Hz suchen, das entspricht 8 bis 30 Atemzügen pro Minute. Fenster ohne klaren Ausschlag verwerfen.
-4. Nachtwert: Median über alle gültigen Fenster.
+1. Die RR-Intervalle im Schlaf in 5-Minuten-Blöcke ohne Überlappung teilen und bereinigen (Bewegung, fehlende Schläge). Bei Bewegung lässt sich das Verfahren nicht anwenden.
+2. Jeden Block auf 512 gleichmäßige Stützstellen umrechnen, den Mittelwert abziehen und das Leistungsspektrum bilden (Hann-Fenster, Fourier-Transformation).
+3. Die Spektren aller Blöcke der Nacht mitteln. Alle weiteren Schritte laufen einmal auf dem gemittelten Spektrum, nicht je Block.
+4. Den Hintergrund abziehen: Der Logarithmus der Leistung wird unterhalb einer unteren Grenze f1 und oberhalb einer oberen Grenze f2 je durch eine Gerade beschrieben, dazwischen durch einen glatten kubischen Übergang. Der Rest nach dem Abzug wird mit einem Medianfilter der Breite 3 geglättet und mit einem kubischen Spline auf die ursprüngliche Auflösung gebracht.
+5. Am höchsten Gipfel des Rests die Frequenzen links und rechts suchen, an denen er auf das 0,6065-Fache der Gipfelhöhe fällt. Ihre Mitte ist die Atemfrequenz, die halbe Breite ihre Streuung σ.
+6. f1 und f2 auf Atemfrequenz ± 3σ setzen und die Schritte 4 und 5 wiederholen, bis sich die Atemfrequenz um weniger als 1 % ändert, höchstens 5-mal. Start ist f1 = 0,1367 Hz und f2 = 0,333 Hz, ausgewertet wird bis 0,5 Hz (8,2 bis 30 Atemzüge/min).
+7. Der Nachtwert gilt nur, wenn er zwischen 10 und 26 Atemzügen/min liegt und sich der Gipfel klar vom Rauschen abhebt: Gipfelhöhe minus Mittel des Rests zwischen 1/300 und 0,1367 Hz, geteilt durch dessen Standardabweichung, mindestens 2,5. Unter 10 droht eine Verwechslung mit langsamen Blutdruckwellen, über 26 ist das Spektrum zu schwach.
+
+Natarajan erhält so einen Wert mit Streuung je Nacht. Ein Median über Werte einzelner Fenster kommt im geprüften Verfahren nicht vor.
+
+**Schlafphasen:** Für die Verteilung in der Bevölkerung nahm Natarajan den Tiefschlaf, wenn er die Schwelle von 2,5 erreichte, sonst den Leichtschlaf, und ließ den REM-Schlaf weg. Dort ist die Atemfrequenz höher. Die Prüfung gegen den Atemsensor lief über alle Schlafphasen. Die App erkennt keine Schlafphasen (Abschnitt 4.7) und wertet den ganzen Schlaf aus. Das entspricht der Prüfung, nicht aber der Verteilung unter „Einordnung“.
 
 **Genauigkeit:**
 
-- Fitbit gegen Atemsensor an der Nase: mittlerer Fehler 0,46 Atemzüge/min (28 Personen).
-- WHOOP gegen Schlaflabor: Abweichung im Mittel 1,8 %, Streuung 6,7 % (Berryhill 2020, 32 Personen, von WHOOP mitverfasst).
+- Fitbit gegen Atemsensor an der Nase: mittlerer absoluter Fehler 0,46 Atemzüge/min (52 Messungen an 28 Personen, über alle Schlafphasen).
+- WHOOP gegen Schlaflabor: Abweichung im Mittel 1,8 %, Streuung 6,7 % (Berryhill 2020, 32 Personen, von WHOOP mitverfasst). Geprüft wurde der eigene, nicht veröffentlichte Algorithmus von WHOOP. Das Verfahren von Natarajan ist nur an Fitbit geprüft, mit den Daten des Armbands noch nicht.
 - Auf einzelnen kurzen Fenstern im Wachen ist das Verfahren ungenau (±5 Atemzüge/min, Charlton 2016). Erst die Mittelung über die Nacht macht es brauchbar.
 
 **Einordnung:**
 
-- 90 % der Nachtwerte liegen zwischen 11,8 und 19,2 Atemzügen/min, der Mittelwert bei 15,4 (Natarajan 2021).
-- Bei derselben Person schwankt der Wert nur um etwa 0,5 Atemzüge/min. Ein Anstieg ist deshalb ein empfindliches Zeichen, zum Beispiel für einen Infekt.
-- Baseline: Median der Nächte von vor 21 bis vor 7 Tagen (Miller 2020). Die jüngsten Nächte bleiben außen vor, damit ein beginnender Infekt die Baseline nicht verschiebt.
+- Bei 10.000 Fitbit-Nutzern von 20 bis 69 Jahren lagen 90 % der Nachtwerte zwischen 11,8 und 19,2 Atemzügen/min, der Mittelwert bei 15,4 mit einer Standardabweichung von 2,35 (Natarajan 2021). Die Werte stammen aus Tief- oder Leichtschlaf ohne REM. Ein Wert über den ganzen Schlaf kann etwas höher liegen.
+- Bei derselben Person schwankte der Wert von WHOOP von Nacht zu Nacht nur um etwa 0,5 Atemzüge/min (Miller 2020). Ein Anstieg kann deshalb ein nützlicher Hinweis sein, zum Beispiel auf einen Infekt der Atemwege. Ein Modell aus der Atemfrequenz erkannte in der Prüfung 37 % der Tage mit Covid und stufte 95 % der gesunden Tage richtig ein. Ob der Wert nach Natarajan ebenso wenig schwankt, ist nicht geprüft.
+- Baseline: Median der Nächte von vor 21 bis vor 7 Tagen (Miller 2020). Die jüngsten Nächte bleiben außen vor, damit ein beginnender Infekt die Baseline nicht verschiebt. Miller wertete nur Tage aus, vor denen alle 21 Nächte einen Wert hatten. Fehlen Nächte, ist der Median eine eigene Abwandlung. Eine Mindestzahl gültiger Nächte ist noch festzulegen.
 
 ### 8.2 Kalorien (schwach)
 
-Kein Armband misst den Energieverbrauch genau. In einer Prüfung von sieben Geräten blieb keins unter 20 % Fehler, die mittleren Fehler lagen zwischen 27 und 93 % (Shcherbina 2017, 60 Personen). Die App zeigt deshalb nur einen gerundeten Wert mit dem Hinweis „etwa ±20 bis 30 %“.
+Kein Armband misst den Energieverbrauch genau. In einer Prüfung von sieben Geräten blieb keins unter 20 % Fehler. Der Median des Fehlers lag je Gerät zwischen 27 und 93 %, je Tätigkeit über alle Geräte bei 31 bis 52 %, im Sitzen am höchsten (Shcherbina 2017, 60 Personen). Geprüft wurden die Werte der Hersteller, nicht die Formeln unten. Die App zeigt deshalb nur einen gerundeten Wert mit dem Hinweis, dass der Fehler oft 30 % und mehr beträgt.
 
-**Grundumsatz (Mifflin 1990, 498 Personen):**
+**Ruheumsatz (Mifflin 1990, 498 gesunde Erwachsene von 19 bis 78 Jahren, normal- und übergewichtig):**
+
+Mifflin schätzt den Ruheumsatz, gemessen in Ruhe mit indirekter Kalorimetrie, nicht den Grundumsatz im strengen Sinn. Für ruhige Minuten am Tag ist das die passendere Größe. Die Einstellungen nennen den Wert bisher „Grundumsatz“.
 
 ```
 Männer:  10 × Gewicht(kg) + 6,25 × Größe(cm) − 5 × Alter + 5     kcal pro Tag
 Frauen:  10 × Gewicht(kg) + 6,25 × Größe(cm) − 5 × Alter − 161   kcal pro Tag
 ```
 
-**Verbrauch bei Belastung (Keytel 2005, 115 Personen von 18 bis 45 Jahren):**
+**Verbrauch bei Belastung (Keytel 2005, 115 regelmäßig trainierende Personen von 18 bis 45 Jahren und 47 bis 120 kg, auf Laufband oder Fahrradergometer):**
 
 ```
 Männer:  −55,0969 + 0,6309 × Puls + 0,1988 × Gewicht(kg) + 0,2017 × Alter   kJ pro Minute
@@ -665,12 +674,13 @@ Frauen:  −20,4022 + 0,4472 × Puls − 0,1263 × Gewicht(kg) + 0,074 × Alter 
 ```
 
 - Geteilt durch 4,184 ergibt das kcal.
-- Die Formel erklärt 73 % der Streuung und wurde nur bei gleichmäßiger Belastung von 57 bis 90 % des Maximalpulses bestimmt. **In Ruhe ist sie falsch:** Bei Puls 50 ergibt sie für einen 80 kg schweren 40-Jährigen etwa null.
-- Die App verwendet sie deshalb nur für Minuten ab der moderaten Zone und den Grundumsatz für alle übrigen. Der Wert nach Keytel enthält den Grundumsatz bereits, er wird nicht addiert.
+- Die Formel erklärt 73 % der Streuung und wurde nur bei gleichmäßiger Belastung von 57 bis 90 % des Maximalpulses bestimmt. Mit der VO2max als weiterer Größe war sie genauer, diesen Wert hat die App nicht. **In Ruhe ist sie falsch:** Bei Puls 50 ergibt sie für einen 80 kg schweren 40-Jährigen etwa null.
+- Die App verwendet sie deshalb nur für Minuten ab der moderaten Zone und den Ruheumsatz für alle übrigen. Die moderate Zone beginnt je nach Ruhepuls bei etwa 55 bis 65 % des Maximalpulses, das passt ungefähr zur Untergrenze der Studie. Über 90 % des Maximalpulses und bei wechselnder Belastung ist die Formel nicht geprüft. Ob die App dort begrenzt, ist noch festzulegen.
+- Ob der Wert nach Keytel den Ruheumsatz schon enthält, ist nicht geklärt. Der Abstract nennt ihn Verbrauch durch körperliche Aktivität, der Volltext ist gesperrt. Arbeiten, die die Formel anwenden, behandeln ihn teils als Gesamtverbrauch, teils addieren sie den Ruheumsatz. Die App addiert nicht. Das ist eine eigene Festlegung und vor der Umsetzung zu klären.
 
 ### 8.3 Puls-Erholung nach Belastung (schwach, nur als eigener Verlauf)
 
-Als Risikomarker gilt ein Abfall von höchstens 12 Schlägen in der ersten Minute nach einem Belastungstest (Cole 1999, 2.428 Patienten). Der Grenzwert hängt vom Testablauf ab und lässt sich nicht auf den Alltag übertragen. Außerhalb eines genormten Tests ist der Wert nur mäßig wiederholbar. Die App zeigt ihn frühestens später und nur als eigenen Verlauf nach vergleichbaren Einheiten, ohne Bewertung.
+Als Risikomarker gilt ein Abfall von höchstens 12 Schlägen in der ersten Minute nach einem Belastungstest (Cole 1999, 2.428 Patienten). Der Grenzwert hängt vom Testablauf ab und lässt sich nicht auf den Alltag übertragen. Dass der Wert außerhalb eines genormten Tests nur mäßig wiederholbar ist, ist eine eigene Einschätzung, eine Quelle dazu wurde nicht gefunden. Die App zeigt ihn frühestens später und nur als eigenen Verlauf nach vergleichbaren Einheiten, ohne Bewertung.
 
 ### 8.4 SpO2 und Hauttemperatur
 
@@ -682,16 +692,18 @@ Die Einstellungen fragen Geschlecht, Geburtsjahr, Größe und Gewicht ab. Erholu
 
 | Angabe | Geht ein in | Formel |
 |---|---|---|
-| Alter | Maximalpuls, damit Zonen, Bewegungsminuten und Belastung | Tanaka: 208 − 0,7 × Alter (5.1) |
-| Geschlecht | Gewichtung der Belastung, Grundumsatz | Banister (5.3), Mifflin (8.2) |
-| Größe, Gewicht | Grundumsatz, später Verbrauch bei Belastung | Mifflin, Keytel (8.2) |
+| Alter | Maximalpuls, damit Zonen, Bewegungsminuten und Belastung. Ruheumsatz, später Verbrauch bei Belastung | Tanaka: 208 − 0,7 × Alter (5.1), Mifflin, Keytel (8.2) |
+| Geschlecht | Gewichtung der Belastung, Ruheumsatz, später Verbrauch bei Belastung | Banister (5.3), Mifflin, Keytel (8.2) |
+| Größe | Ruheumsatz | Mifflin (8.2) |
+| Gewicht | Ruheumsatz, später Verbrauch bei Belastung | Mifflin, Keytel (8.2) |
 
-- **Geburtsjahr statt Alter:** Das Alter ist Kalenderjahr minus Geburtsjahr und vor dem Geburtstag ein Jahr zu hoch. Das verschiebt den Maximalpuls um 0,7 Schläge/min und den Grundumsatz um 5 kcal, beides weit unter dem Fehler der Formeln.
-- **Keine Angabe beim Geschlecht:** Es gilt das Mittel der Ergebnisse für Frauen und Männer. Beim Grundumsatz ist das ein Summand von −78 kcal, bei der Belastung das Mittel der beiden Gewichte nach Banister.
-- **Fehlende Angaben:** Ein Wert, der eine fehlende Angabe braucht, wird nicht berechnet. Die App setzt keine Ersatzwerte ein.
+- **Geburtsjahr statt Alter:** Das Alter ist Kalenderjahr minus Geburtsjahr und vor dem Geburtstag ein Jahr zu hoch. Das verschiebt den Maximalpuls um 0,7 Schläge/min und den Ruheumsatz um 5 kcal, beides weit unter dem Fehler der Formeln.
+- **Keine Angabe beim Geschlecht:** Es gilt das Mittel der Ergebnisse für Frauen und Männer. Beim Ruheumsatz ist das ein Summand von −78 kcal, bei der Belastung das Mittel der beiden Gewichte nach Banister.
+- **Fehlende Angaben:** Ein Wert, der eine fehlende Angabe braucht, wird nicht berechnet. Die App setzt keine Ersatzwerte ein, mit zwei Ausnahmen: dem Startwert 180 für den eigenen Maximalpuls ohne Geburtsjahr und dem Ruhepuls 60 für die angezeigte Grenze der moderaten Bewegung (beide unten).
 - **Eigener Maximalpuls:** Ein von Hand eingetragener Wert ersetzt die Formel ganz, etwa aus einem Belastungstest. Er geht auch der Regel aus Abschnitt 5.1 vor, nach der sonst der höhere Wert aus Formel und gemessenem Höchstwert gilt. Beim Einschalten beginnt das Feld mit dem Wert aus dem Alter, ohne Geburtsjahr mit 180, dem Wert für 40 Jahre.
-- **Ruhepuls in den Einstellungen:** Für die angezeigte Grenze der moderaten Bewegung nimmt die App 60 Schläge/min an, bis sie den Ruhepuls selbst misst. Danach gilt die Regel aus Abschnitt 5.1.
+- **Ruhepuls in den Einstellungen:** Für die angezeigte Grenze der moderaten Bewegung nimmt die App 60 Schläge/min an, bis sie den Ruhepuls selbst misst. Danach gilt die Regel aus Abschnitt 5.1. Die 60 sind eine eigene Festlegung ohne Quelle. Im Wachen liegt der Ruhepuls meist höher: Peters 2021 maß sitzend im Mittel 67 bis 77 und liegend 61 bis 69 Schläge/min. Die angezeigte Grenze liegt dann eher zu tief, jeder Schlag Abweichung verschiebt sie um 0,6.
 - **Grenzen der Eingabe:** Alter 10 bis 100 Jahre, Größe 100 bis 230 cm, Gewicht 30 bis 250 kg, Schlafziel 5 bis 12 Stunden in halben Stunden, Bewegung pro Woche 30 bis 600 Minuten in Zehnerschritten, eigener Maximalpuls 120 bis 230 Schläge/min. Voreingestellt sind 8 Stunden Schlaf (Abschnitt 4.5) und 150 Minuten Bewegung (Abschnitt 5.2).
+- **Alter und Studien:** Die Eingabe reicht weiter als die Studien hinter den Formeln. Tanaka 2001 nahm nur gesunde Erwachsene ohne Herz-Kreislauf-Erkrankung, Nichtraucher ohne Medikamente, der Laborteil reichte von 18 bis 81 Jahren. Mifflin deckt 19 bis 78 Jahre ab, Keytel 18 bis 45. Unter 18 Jahren und über etwa 80 Jahren rechnet die App über den Bereich der Studien hinaus.
 - **Speicherort:** `profil.json` im Ordner „Daten“ neben der Datenbank, nur auf dem iPhone und von Backups ausgenommen. Ein unbekannter Wert beim Geschlecht, etwa aus einer neueren Version, wird als „keine Angabe“ gelesen.
 
 Umgesetzt in `ios/Packages/BandKit/Sources/BandKit/Profile.swift` (`Profile`, `ProfileEstimates`), getestet in `ProfileTests.swift`.
