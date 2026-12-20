@@ -11,7 +11,7 @@
 - **Titelbilder:** Übersicht, Tag und Nacht beginnen mit einem Landschaftsbild, darin Kopfzeile und Titel. Das Bild geht oben in die Farbe hinter der Statusleiste und unten in den Grund der Seite über. Analyse hat kein Titelbild.
 - **Flache Abschnitte:** keine Karten. Abschnitte sind durch eine Haarlinie oben getrennt, Listen durch Haarlinien zwischen den Zeilen.
 - **Flache Tab-Leiste:** am unteren Rand im Grund der Seite, mit Haarlinie oben. Jeder Tab zeigt Symbol und Namen, der aktive steht im Akzent der Seite.
-- **Helle Blätter:** Armband, Profil, Erholung und Belastung öffnen als helle Blätter mit sichtbarem Griff und Schließen-Knopf.
+- **Dunkle Blätter:** Armband, Profil, Erholung und Belastung öffnen als dunkle Blätter mit sichtbarem Griff und Schließen-Knopf. Die Vorlage zeigt sie hell; dunkel sind sie auf Wunsch von Micha (20.12.2026).
 - **Werte mit Bezug:** Werte stehen mit Einheit und Bezug: eigenes Ziel, eigener Normalbereich oder eigener Schnitt. Keine Prozentwerte für Erholung (siehe [berechnungsgrundlagen.md](berechnungsgrundlagen.md), Abschnitt 6.6). Die Belastung hat keine Obergrenze, sie ist ein eigener Index.
 - **Fußzeile:** Jede Seite endet mit „Eigene Näherungen, kein Medizinprodukt.“ Das Blatt Armband endet mit „Kein Server, keine Cloud. Alles bleibt auf dem Gerät.“, das Profil mit „Deine Angaben bleiben auf diesem iPhone.“
 - **Beispielwerte sind markiert:** Die Kopfzeile trägt auf Übersicht und Tag „Beispielwerte außer Puls“, auf Nacht und Analyse „Beispielwerte“, jeweils mit einem Punkt davor. Die Blätter Erholung und Belastung tragen den Hinweis „Beispielwerte“ unter dem Titel. Der Hinweis ändert sich oder verschwindet, sobald die Seite echte Werte zeigt.
@@ -36,10 +36,7 @@ Definiert in `ios/App/Design/Theme.swift`. Jede Farbe ist fest, nichts hängt am
 | Gold (`gold`) | `#ffb674` | Symbole und Balken in der Zusammenfassung auf Übersicht |
 | Beschriftung (`caption`) | `#c3d1d8` | Beschriftungen in der Zusammenfassung und über den Werten unter dem Titelbild |
 | Nachtgrund (`nightGround`) | `#081621` | Grund von Nacht |
-| Blatt (`sheetGround`, `sheetText`, `sheetMuted`) | `#f7f3eb`, `#102330`, `#596773` | Grund, Text und Grau der Blätter |
-| Blattlinie (`sheetRule`) | `#163343` mit 15 % | Haarlinien der Blätter |
-| Blattakzent (`sheetAccent`) | `#c13918` | Akzent der Blätter, Warnungen wie „Export empfohlen“ |
-| Listenakzent (`sheetCardAccent`) | `#215b74` | Akzent in Listen der Blätter, etwa „Datei teilen“ |
+| Blatt (`sheetGround`) | `#142833` | Grund der Blätter, etwas heller als Tinte, damit sich das Blatt von der abgedunkelten Seite dahinter abhebt |
 | Beispielpunkt (`sampleMark`, `sampleMarkOverview`) | `#e3491c`, auf Übersicht `#ff9862` | Punkt vor dem Hinweis auf Beispielwerte |
 | Trennlinie der Kopfzeile (`headerDivider`) | `#718491` mit 27 % | Linie zwischen den Knöpfen Armband und Profil |
 | Schalter an (`switchOn`) | `#1d6e5f` | eingeschalteter Schalter |
@@ -54,7 +51,7 @@ Der Seitenrand ist 23 pt (`Theme.gutter`).
 | `day` | Tinte | Papier | Glut | `#e3491c` |
 | `night` | Nachtgrund | Papier | Himmel | `#e3491c` |
 | `analysis` | wie `day` | | | |
-| `sheet` | `#f7f3eb` | `#102330` | `#c13918`, in Listen `#215b74` | `#e3491c` |
+| `sheet` | `#142833` | Papier | Glut, in Listen Himmel | `#e3491c` |
 
 **Titelbilder** (`CoverArt`): `cover-uebersicht.webp`, `cover-tag.webp` und `cover-nacht.webp` in `ios/App/Resources/`. Jedes Bild hat eine Farbe für den oberen Rand (`#071b25`, `#f7efe3`, `#091521`) und geht unten in den Grund der Seite über. Die Höhe ist 65 % der Breite auf Übersicht und 76 % auf Tag und Nacht. Auf dem hellen Bild von Tag steht der Text in Tinte, sonst in Papier.
 
@@ -83,7 +80,7 @@ Alle unter `ios/App/Design/`.
 | `PageHeader` | `Page.swift` | Kopfzeile: Datum, Hinweis auf Beispielwerte, Knöpfe Armband und Profil |
 | `PageFooter` | `Page.swift` | letzte Zeile, sonst „Eigene Näherungen, kein Medizinprodukt.“ |
 | `SheetHeader` | `Page.swift` | Titel eines Blatts in Serifenschrift mit Schließen-Knopf. Auf einer Unterseite im Blatt nur der Titel, zurück geht es über die Leiste |
-| `sheetStyle()` | `Page.swift` | helles Blatt: Palette `sheet`, helles Farbschema, eigener Grund, sichtbarer Griff |
+| `sheetStyle()` | `Page.swift` | dunkles Blatt: Palette `sheet`, dunkles Farbschema, eigener Grund, sichtbarer Griff |
 | `Block` | `Blocks.swift` | Abschnitt mit Haarlinie oben, ohne Karte. Mit Aktion ist der ganze Abschnitt ein Knopf |
 | `Hairline` | `Blocks.swift` | Linie von 1 pt in der Linienfarbe der Palette |
 | `ValueText` | `Blocks.swift` | Zahl mit kleiner Einheit auf derselben Grundlinie |
@@ -250,7 +247,7 @@ Den Code in `ios/App/` kann lokal niemand kompilieren, er wird erst im Build in 
 
 - Echte Auswertungen für Schlaf, HRV, Ruhepuls, Belastung, Bewegung und Aktivierung. Sie ersetzen die Beispielwerte Abschnitt für Abschnitt. Welche Felder der Datensätze tragen, steht in [feldcheck.md](feldcheck.md), die Reihenfolge in [fahrplan.md](fahrplan.md).
 - Erst auf dem iPhone prüfbar:
-  - Statusleiste: ob `preferredColorScheme` in `RootView` sie auf Tag dunkel und sonst hell macht. Blätter: ob Tastatur und Rückfragen hell sind und die Seite dahinter ihr Farbschema behält.
+  - Statusleiste: ob `preferredColorScheme` in `RootView` sie auf Tag dunkel und sonst hell macht. Blätter: ob Tastatur und Rückfragen dunkel sind und die Seite dahinter ihr Farbschema behält. Eingabefelder im Profil gut lesbar, Grund des Blatts von der Seite dahinter zu unterscheiden.
   - WebP: ob `UIImage(contentsOfFile:)` die Titelbilder lädt. Fehlt ein Bild, bleibt nur die Farbe des oberen Rands.
   - Schrift: ob iOS `IowanOldStyle-Roman` findet und große Schrift sauber umbricht. Ohne die Schrift nimmt SwiftUI still die Systemschrift.
   - Ziehen im Diagramm: ob `chartXSelection` in der `ScrollView` mit dem Scrollen der Seite kollidiert.
