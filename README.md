@@ -51,6 +51,7 @@ Deployments löst ausschließlich der Mensch aus, siehe [docs/deployment-checkli
 
 ## Doku
 
+- [CHANGELOG.md](CHANGELOG.md): Änderungen je Version
 - [docs/fahrplan.md](docs/fahrplan.md): wie es weitergeht, Etappen bis 1.0.0 und was wovon abhängt
 - [docs/etappe-1-grundlage-und-oberflaeche.md](docs/etappe-1-grundlage-und-oberflaeche.md): Plan für Etappe 1, Grundlage aufräumen und Oberfläche „Höhenluft“ (0.7.0)
 - [docs/protokoll.md](docs/protokoll.md): Bluetooth-Protokoll des WHOOP 4.0, soweit bekannt
