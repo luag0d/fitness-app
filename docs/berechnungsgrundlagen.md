@@ -74,6 +74,7 @@ Die aus dem Pulssignal abgeleitete Variabilität stimmt in Ruhe ausreichend mit 
 
 - **Ladezeit:** Am Ladegerät zeichnet das Armband nichts auf, und der erste Datensatz danach hat Puls 0 (eigener Test).
 - **Abgelegt:** Auch abgelegt zeichnet das Armband nichts auf. Es entsteht eine Lücke, kein Abschnitt mit Puls 0 (Feld-Check).
+- **Tragezeit:** Getragen ist jede Sekunde mit einem Datensatz der Version 24 und gültiger Lage, auch mit Puls 0. Lücken bis 60 Sekunden gelten noch als getragen, gemessen vom Ende einer Sekunde bis zur nächsten. Eigene Festlegung, wird an eigenen Nächten geprüft. Code: `WearTime` in `SleepDetection.swift`, Ablage der Lage je Sekunde in `SQLiteStore` (Tabelle `motion_seconds`, in 1/10.000 g).
 - **Ohne gültige Uhrzeit:** keine Aufzeichnung, etwa nach leerem Akku, bis die App beim nächsten Verbinden die Uhr stellt. Das klappt seit dem 19.12. mit SET_CLOCK in 9 Bytes (Feld-Check, siehe [protokoll.md](protokoll.md#uhrzeit-des-armbands)).
 
 ## 3. Vorverarbeitung
@@ -180,6 +181,8 @@ Winkel = atan( a_z ÷ Wurzel(a_x² + a_y²) ) × 180 ÷ π
 - Der Winkel wird danach über je 5 Sekunden gemittelt.
 - Die Veröffentlichung von 2018 druckt die Formel im Text ohne Wurzel, in Abbildung 1 mit Wurzel. Maßgeblich ist die Fassung mit Wurzel wie 2015.
 - Vorher kalibrieren die Autoren die Rohdaten und erkennen Zeiten, in denen das Gerät nicht getragen wurde. Die Tragezeit kommt in der App aus den Lücken in den Daten (Abschnitt 2).
+- **Umsetzung in der App:** Je Achse der Median der vorhandenen Sekunden t − 2 bis t + 2, bei gerader Anzahl das Mittel der beiden mittleren Werte. Daraus der Winkel je Sekunde, dann das Mittel je 5-Sekunden-Epoche, ausgerichtet an Vielfachen von 5 Sekunden in Unix-Zeit. Epochen ohne Daten bleiben leer.
+- **Welche Achse senkrecht zur Haut steht, ist am Armband unbekannt.** Die App rechnet vorerst mit z. Der Schlaf-Check (`scripts/schlafcheck.sh`) vergleicht alle drei Achsen an eigenen Nächten.
 
 **Schritt 2: Schlaffenster (van Hees 2018)**
 
@@ -192,9 +195,19 @@ Winkel = atan( a_z ÷ Wurzel(a_x² + a_y²) ) × 180 ÷ π
 
 Den Faktor 15 haben die Autoren durch Sichtprüfung gefunden, nicht durch Optimierung.
 
+**Eigene Festlegungen in der App:**
+
+- Der gleitende Median über 5 Minuten reicht von 30 Epochen davor bis 29 danach und nimmt nur vorhandene Werte. Das Perzentil wird linear interpoliert.
+- Die Schwelle wird dreifach mitgeschrieben: roh, begrenzt auf 0,13 bis 0,50° und angewandt. Angewandt wird vorerst nur die Untergrenze 0,13°, damit eine Schwelle von 0 nicht jedes Fenster verhindert. Ohne Obergrenze wächst die Schwelle an einem durchweg unruhigen Tag mit, dann entsteht trotzdem ein Fenster. Ob das vorkommt, zeigt der Schlaf-Check.
+- Epochen ohne Daten sind nie ruhig und zählen nicht für die Schwelle. Lücken sind deshalb nie Schlaf.
+- Bei gleich langen Blöcken gilt der erste.
+- Endet das Fenster zwischen 11 und 12 Uhr, rechnet die App den Tag von 18 bis 18 Uhr neu, mit eigener Schwelle (Praxis von GGIR). Findet sich dort kein Fenster, bleibt das von 12 bis 12 Uhr.
+
 **Schritt 3: Schlaf und Wach im Fenster (van Hees 2015)**
 
 Als Schlaf gilt jeder Abschnitt von mindestens 5 Minuten, in dem sich der Winkel von einem 5-Sekunden-Wert zum nächsten nie um mehr als 5° ändert. Alles andere im Schlaffenster ist Wachzeit.
+
+In der App werden die Abschnitte über den ganzen Tag gesucht und dann auf das Fenster gekürzt. Aufwachphasen zählt sie nur zwischen zwei Schlafabschnitten, eine Lücke über 5 Minuten zählt mit. Die Wachzeit enthält Lücken. Eigene Festlegungen.
 
 **Gegenprobe über den Puls (Perez-Pozuelo 2022)**
 
@@ -205,7 +218,14 @@ Ein zweites Verfahren bestimmt das Schlaffenster nur aus dem Puls:
 - Glättung mit einem gleitenden Median über 5 Minuten, Blöcke ab 20 Minuten, Lücken bis 90 Minuten werden überbrückt. Blöcke mit mehr als 90 Minuten Wach in den 4 Stunden davor zählen nicht.
 - Die Ränder werden über die Streuung des Pulses nachgeschärft (gleitende Standardabweichung über 10 Minuten, Schwelle 6 Schläge/min). Gesucht wird von 240 Minuten vor bis 60 Minuten nach der vorläufigen Grenze. Beim Einschlafen gilt die letzte, beim Aufwachen die erste Epoche mit einer Streuung ab 6 Schlägen/min.
 
-Die App rechnet beide Fenster. Weichen sie stark voneinander ab, wird die Nacht als unsicher markiert und zur Korrektur angeboten. Die Grenze dafür ist eine eigene Festlegung. Ein Versatz ist zu erwarten: Im Labor lag das Puls-Fenster 29 bis 55 Minuten zu kurz, das Winkel-Fenster 44 Minuten zu lang (siehe Tabelle).
+Die App rechnet beide Fenster. Weicht Einschlafen oder Aufwachen um mehr als 60 Minuten ab, wird die Nacht als unsicher markiert. Die Grenze ist eine eigene Festlegung und wird an eigenen Nächten geprüft. Korrigieren lässt sich eine Nacht erst in einer späteren Version (Micha, 20.12.). Ein Versatz ist zu erwarten: Im Labor lag das Puls-Fenster 29 bis 55 Minuten zu kurz, das Winkel-Fenster 44 Minuten zu lang (siehe Tabelle).
+
+**Auslegungen der Gegenprobe in der App** (der Originaltext lag nicht vor, siehe [offene-funde.md](offene-funde.md)):
+
+- Der Median über 5 Minuten glättet den Puls vor dem Vergleich. Die Schwelle kommt aus den ungeglätteten Minutenwerten des Tages, linear interpoliert.
+- Ohne 12 Stunden Minutenwerte am Tag gibt es kein Fenster. Eigene Festlegung.
+- „Blöcke mit mehr als 90 Minuten Wach in den 4 Stunden davor“ wörtlich genommen fiele jede Nacht weg, weil der Abend davor wach ist. Die App begrenzt damit nur das Überbrücken: Ein Block schließt an das Fenster davor an, wenn in den 4 Stunden vor ihm, ab Beginn dieses Fensters gezählt, höchstens 90 Minuten Wach liegen.
+- Die Streuung über 10 Minuten liegt mittig um die Minute (5 davor, 4 danach) und braucht mindestens 5 Werte. Beim Aufwachen sucht die App gespiegelt von 60 Minuten vor bis 240 Minuten nach der vorläufigen Grenze. Kreuzen sich die nachgeschärften Ränder, bleibt das vorläufige Fenster.
 
 **Validierung gegen das Schlaflabor**
 
@@ -262,7 +282,7 @@ Zwischen „gut“ und „nicht gut“ liegt ein Bereich, für den sich das Grem
 
 **Übertragung auf die App:**
 
-- Die Schwellen der NSF 2017 beziehen sich auf Schlafdauer ÷ Zeit im Bett und auf eine genaue Erkennung von Wach. Die App teilt durch das kürzere Schlaffenster (Abschnitt 4.1), und das Armband erkennt Wach nur etwa zur Hälfte (Abschnitt 4.3). Ihre Effizienz liegt deshalb eher über dem Wert, den die NSF meint, und „gut ab 85 %“ wird zu leicht erreicht. Effizienz, Wachzeit und Aufwachphasen sind nur eine grobe Orientierung.
+- Die Schwellen der NSF 2017 beziehen sich auf Schlafdauer ÷ Zeit im Bett und auf eine genaue Erkennung von Wach. Die App teilt durch das kürzere Schlaffenster (Abschnitt 4.1), und das Armband erkennt Wach nur etwa zur Hälfte (Abschnitt 4.3). Ihre Effizienz liegt deshalb eher über dem Wert, den die NSF meint, und „gut ab 85 %“ wird zu leicht erreicht. Effizienz, Wachzeit und Aufwachphasen sind nur eine grobe Orientierung. Die App zeigt die Effizienz deshalb nur als Wert, ohne Einordnung (Micha, 20.12.).
 - Die Richtwerte zur Schlafdauer beruhen überwiegend auf selbst berichteter Dauer. Die Kohortenstudien dahinter trennen Zeit im Bett und Schlaf oft nicht (Hirshkowitz 2015). Gemessener Schlaf liegt im Mittel deutlich unter selbst berichtetem. Gemessene 6 bis 7 Stunden zeigt die App deshalb neutral und nicht als Mangel, obwohl die AASM regelmäßig weniger als 7 Stunden mit gesundheitlichen Folgen verbindet.
 
 **Was hinter der Schlafdauer steht:**
@@ -291,6 +311,7 @@ SRI = −100 + 200 × Anzahl der übereinstimmenden Paare ÷ Anzahl der gültige
 - 100 heißt jeden Tag gleich, 0 heißt zufällig.
 - Lunsford-Avery 2018 schreibt die Formel für lückenlose Aufzeichnungen mit dem festen Nenner M × (N − 1), dort mit Abschnitten von 30 Sekunden. Die App rechnet mit Minuten wie Phillips 2017.
 - Voraussetzung: mindestens 120 Stunden gültige Paare, also 5 Tage, gezählt nach Abzug der Zeiten ohne Daten (Windred 2024).
+- **In der App:** Eine Minute ist Schlaf, wenn sie in einem Schlafabschnitt liegt, Wach, wenn das Armband getragen wurde, sonst ungültig. Schlaf geht vor. Wachphasen unter 30 Minuten zwischen zwei Schlafabschnitten zählen als Schlaf, wie im Paket sleepreg. Kalendertage mit mehr als 6 Stunden ungültiger Zeit fallen ganz heraus, wie in GGIR. Paare liegen genau 24 Stunden auseinander, auch über die Zeitumstellung. Eigene Festlegungen.
 
 **Was dafür spricht:** In der UK Biobank (60.977 Personen mit Bewegungssensor, 7 Tage) sagt die Regelmäßigkeit die Sterblichkeit besser vorher als die Schlafdauer. Gegenüber dem unregelmäßigsten Fünftel haben die anderen ein um 20 bis 30 % niedrigeres Sterberisiko, wenn Alter, Geschlecht, Herkunft, Bewegung, soziale Lage, Rauchen, Schichtarbeit und Medikamente gegen Bluthochdruck oder Cholesterin herausgerechnet sind (Windred 2024). Nur nach Alter, Geschlecht und Herkunft bereinigt sind es 28 bis 48 %. Das ist ein Zusammenhang, kein Beweis für Ursache.
 
@@ -306,6 +327,8 @@ Standardabweichung der Einschlafzeit über 7 Tage, gemessen mit Bewegungssensor 
 | 31 bis 60 Minuten | 1,16-fach (0,64 bis 2,13), nicht gesichert |
 | 61 bis 90 Minuten | 1,52-fach (0,81 bis 2,88), nicht gesichert |
 | über 90 Minuten | 2,11-fach (1,13 bis 3,91) |
+
+**In der App:** Standardabweichung der Stichprobe (n − 1) über die letzten 7 Nächte, ab 5 Nächten. Die Uhrzeiten zählen in Minuten ab 12 Uhr mittags, damit 23:30 und 00:30 nebeneinander liegen. Die App zeigt den Wert im eigenen Verlauf, ohne die Stufen. Eigene Festlegungen.
 
 Die Grenzen in 30-Minuten-Schritten sind Auswertungsgruppen, keine geprüften Schwellen. Gesichert ist nur die Stufe über 90 Minuten, und auch sie nennen die Autoren eine vorläufige Zielgröße. Unter 45 Jahren gibt es keine Daten. Die App schätzt die Einschlafzeit ohne Tagebuch, mit einem mittleren absoluten Fehler um eine halbe Stunde (Abschnitt 4.2). Zufällige Fehler je Nacht erhöhen die gemessene Streuung, die Stufen sind deshalb nur näherungsweise übertragbar.
 

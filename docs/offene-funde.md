@@ -28,6 +28,8 @@ GGIR und die Laborprüfung von van Hees 2018 begrenzen die Schwelle für ruhige 
 
 Vorschlag: Die Schwelle ohne und mit Begrenzung mitschreiben und an eigenen Nächten zählen, wie oft die Grenzen greifen. Erst dann entscheiden. Bis dahin mindestens die Untergrenze 0,13° anwenden.
 
+**Stand 20.12.2026:** So umgesetzt. Die App schreibt die Schwelle roh, begrenzt und angewandt mit und wendet nur die Untergrenze an. Dabei fiel auf: Ohne Obergrenze wächst die Schwelle an einem durchweg unruhigen Tag mit, dann entsteht trotzdem ein Fenster. Der Schlaf-Check zählt, wie oft die Grenzen greifen.
+
 ## Lage des Armbands kalibrieren
 
 **Gefunden:** 20.12.2026 beim Gegencheck der Berechnungsgrundlagen.
@@ -36,37 +38,15 @@ Das Verfahren von van Hees setzt kalibrierte Beschleunigungsdaten voraus, GGIR k
 
 Vorschlag: Im Feld-Check prüfen, wie stark der Betrag der Lage in Ruhe zwischen Tagen und Tragepositionen schwankt. Schwankt er spürbar, eine Kalibrierung wie in GGIR vorsehen.
 
-## Schlaffenster, das zwischen 11 und 12 Uhr endet
+**Stand 20.12.2026:** Der Schlaf-Check gibt je Nacht Median und Streuung des Betrags in den Schlafabschnitten aus.
+
+## Beispielwert der Streuung der Einschlafzeit
 
 **Gefunden:** 20.12.2026 beim Gegencheck der Berechnungsgrundlagen.
 
-Die App sucht das Schlaffenster je Tag von 12 bis 12 Uhr. GGIR rechnet den Tag von 18 bis 18 Uhr neu, wenn das Fenster zwischen 11 und 12 Uhr endet. Das ist Praxis der Software und nicht eigens geprüft. Die beiden Fehlbilder aus der Dokumentation von GGIR stehen schon in 4.2 unter „Offene Punkte“.
+Entschieden am 20.12.2026: Die App zeigt die Streuung im eigenen Verlauf ohne die Stufen nach Huang, als Standardabweichung der Stichprobe über die letzten 7 Nächte (4.6, `SleepRegularity`). Offen ist nur noch der Beispielwert: `SampleData.onsetSpreadMinutes` nennt 34 min, die gezeigten Einschlafzeiten ergeben 37,5 bzw. 40,5 min.
 
-Vorschlag: Die Regel übernehmen. Als Auslöser für „unsicher“ vorerst die vorhandene Gegenprobe mit dem Puls nutzen, den Korrekturalgorithmus von GGIR nicht übernehmen.
-
-## Lücken beim Schlafrhythmus-Index (SRI)
-
-**Gefunden:** 20.12.2026 beim Gegencheck der Berechnungsgrundlagen.
-
-Die Doku rechnet den SRI jetzt über gültige Paare und verlangt mindestens 120 Stunden davon (4.6). Offen ist, wie Tage mit großen Lücken behandelt werden und ob kurze Wachphasen als Schlaf zählen.
-
-Vorschlag: Tage mit mehr als 6 Stunden Lücke auslassen wie GGIR. Festlegen, ob Wachphasen unter 30 Minuten wie im Paket sleepreg als Schlaf zählen.
-
-## Streuung der Einschlafzeit: Stufen oder Wirkung je Stunde
-
-**Gefunden:** 20.12.2026 beim Gegencheck der Berechnungsgrundlagen.
-
-Die Stufen nach Huang 2020 beruhen auf einer Studie mit 111 Ereignissen, die mittleren Stufen waren nicht signifikant (4.6). Als Wirkung je Stunde Streuung nennt schon Huang 2020 für die Einschlafzeit 1,18. Die verlängerte Auswertung von MESA (Lee 2026, 191 Ereignisse, 8,8 Jahre) findet 1,12 je Stunde, die UK Biobank für die Schlafdauer 1,13 bis 1,19 je Stunde (Huang 2025). Huang maß über 7 Tage. Über mehr Tage fällt die Standardabweichung im Mittel größer aus (Fischer 2021), ein Wert der App über einen längeren Zeitraum ist also nicht direkt mit den Stufen vergleichbar. Huang nennt nur „SD“, ob die Standardabweichung der Stichprobe oder der Gesamtheit gemeint ist, bleibt offen. Die Beispieldaten passen dazu nicht zusammen: `SampleData.swift:56` nennt 34 min, die gezeigten Einschlafzeiten ergeben 37,5 bzw. 40,5 min.
-
-Vorschlag: Die Streuung im eigenen Verlauf zeigen und die Stufen höchstens mit dem Vorbehalt aus 4.6. Den Zeitraum auf 7 Tage festlegen oder die Abweichung nennen. Eine Form der Standardabweichung festlegen und `onsetSpreadMinutes` in den Beispieldaten aus `sleepWindows` berechnen.
-
-## Schlafeffizienz gegen den Richtwert der NSF
-
-**Gefunden:** 20.12.2026 beim Gegencheck der Berechnungsgrundlagen.
-
-Der Richtwert von 85 % der National Sleep Foundation bezieht sich auf die Zeit im Bett (4.4). Die App rechnet im Schlaffenster, und beim WHOOP 4.0 lag die Effizienz im Mittel zusätzlich 4,1 Prozentpunkte zu hoch (Schyvens 2025). Ihr Wert liegt also eher über dem, was die Schwelle meint. Seit 0.7.0 zeigt die Oberfläche keine Schwelle mehr.
-
-Vorschlag: Bevor die echte Auswertung die Effizienz einordnet, entscheiden: den Richtwert 85 % mit dem Bezug auf die Bettzeit nennen oder eine höhere Schwelle für die App als eigene Festlegung begründen.
+Vorschlag: Fällt weg, sobald die Seite Nacht echte Werte zeigt (Etappe 2, Teil E).
 
 ## RR-Intervalle entfernen oder korrigieren
 
@@ -228,6 +208,8 @@ Abschnitt 4.5 sagt, die App zeige neben dem Schlafziel den Richtwert für das Al
 
 Vorschlag: Erst entscheiden, ob der Richtwert erscheinen soll. Dann 4.5 oder 8.5 angleichen und den Richtwert gegebenenfalls beim Schlafziel zeigen.
 
+**Entschieden am 20.12.2026 (Micha):** Der Richtwert steht neben dem Schlafziel. Umsetzung und Anpassung von 8.5 mit der Seite Nacht in Etappe 2, Teil E.
+
 ## Letzter Export zählt ab dem Erstellen
 
 **Gefunden:** 20.12.2026 beim Review der Oberfläche „Höhenluft“.
@@ -243,3 +225,19 @@ Vorschlag: Das Datum erst setzen, wenn der Teilen-Dialog mit einer Aktion abschl
 Die Vorlage zeigt unter der kleinen Kurve von Puls heute eine Fläche. `Sparkline` in `Charts.swift` zeichnet nur die Linie.
 
 Vorschlag: `Sparkline` eine optionale Fläche geben, wenn die Kurve auf dem iPhone zu dünn wirkt.
+
+## Gegenprobe über den Puls am Originaltext prüfen
+
+**Gefunden:** 20.12.2026 beim Umsetzen von Etappe 2.
+
+Perez-Pozuelo 2022 lag nicht im Volltext vor. Mehrere Schritte der Gegenprobe sind deshalb ausgelegt (berechnungsgrundlagen.md 4.2, „Auslegungen der Gegenprobe“): Median vor der Schwelle, Regel mit 90 Minuten Wach in 4 Stunden, Suchbereich beim Aufwachen, Lage des 10-Minuten-Fensters.
+
+Vorschlag: Am Originaltext prüfen, bevor die Grenze für „unsicher“ endgültig festgelegt wird. Bis dahin zeigt der Schlaf-Check die Abweichung beider Fenster von Michas Notizen.
+
+## Achse senkrecht zur Haut
+
+**Gefunden:** 20.12.2026 beim Umsetzen von Etappe 2.
+
+Der Armwinkel nach van Hees braucht die Achse senkrecht zur Haut. Welche der drei Achsen des Armbands das ist, ist unbekannt. Die App rechnet vorerst mit z.
+
+Vorschlag: Der Schlaf-Check rechnet jede Nacht mit allen drei Achsen. Die Achse mit der kleinsten Abweichung von den Notizen wird festgelegt.
