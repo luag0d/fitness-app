@@ -79,7 +79,8 @@ Begründungen und Abläufe: [docs/protokoll.md](docs/protokoll.md) (Bluetooth-Pr
 
 ## Git
 
-- Gitflow: Arbeit nur in Feature-Branches von `develop` aus, der Hauptbranch heißt `main`.
+- **Bis 1.0.0 direkt auf `develop`**, ohne Feature-Branches und Merges (Micha, 20.12.2026). Releases gehen weiter nach `main`.
+- Ab 1.0.0 Gitflow: Arbeit nur in Feature-Branches von `develop` aus, der Hauptbranch heißt `main`.
 - Branches: `feature/<slug>`, der Slug beschreibt den Kern der Änderung (Umlaute meiden, keine Leerzeichen). Nach dem Merge löschen, lokal und auf GitHub.
 - **Kleine Commits** auf Deutsch, Konvention `<Bereich>: <Änderung>`, z.B. `Rechnungen: Rundungsfehler beheben`.
 - Commit-Messages enthalten **keine KI-Attributierung** und keine KI-Selbstverweise: kein `Co-Authored-By:`, `Generated with ...` oder Ähnliches.
