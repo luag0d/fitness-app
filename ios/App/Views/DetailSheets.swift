@@ -48,7 +48,8 @@ struct StrainSheet: View {
                 .foregroundStyle(palette.accent)
                 .padding(.top, 14)
             Note(comparison)
-            Track(fraction: SampleData.strain / (2 * SampleData.strainAverage), mark: 0.5)
+            Track(fraction: SampleData.strain / (2 * SampleData.strainAverage), mark: 0.5,
+                  accessibilityText: "\(DisplayFormat.number(SampleData.strain)), dein Schnitt \(DisplayFormat.number(SampleData.strainAverage))")
                 .accessibilityLabel("Belastung, die Markierung in der Mitte ist dein Schnitt")
             Note("Eigener Index, nur mit dir selbst vergleichbar. Einen wissenschaftlichen Zielwert gibt es nicht.")
             Button("Belastung im Verlauf") { navigator.select(.strain) }

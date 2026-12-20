@@ -101,13 +101,11 @@ enum Topic {
     case movement
     /// Heart rate: pulse today and resting heart rate.
     case pulse
-    case notice
 
     var color: Color {
         switch self {
         case .recovery, .hrv, .sleep, .breathing: Theme.sky
         case .strain, .movement, .pulse: Theme.ember
-        case .notice: Theme.amber
         }
     }
 
@@ -124,7 +122,6 @@ enum Topic {
         case .strain: "bolt.fill"
         case .movement: "figure.walk"
         case .pulse: "heart.fill"
-        case .notice: "exclamationmark.circle"
         }
     }
 }

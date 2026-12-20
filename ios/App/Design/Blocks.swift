@@ -3,14 +3,13 @@ import SwiftUI
 /// Section of a page (.block): hairline on top, room above and below, no card. With an action
 /// the whole block is one button; then it must not hold other buttons.
 struct Block<Content: View>: View {
-    var spacing: CGFloat = 0
     /// Less room on top, for a first row with a 44 pt tool such as `ChartModeToggle`.
     var hasTool = false
     var action: (() -> Void)? = nil
     @ViewBuilder var content: Content
 
     var body: some View {
-        let block = VStack(alignment: .leading, spacing: spacing) {
+        let block = VStack(alignment: .leading, spacing: 0) {
             content
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -201,6 +200,9 @@ struct Track: View {
     var tint: Color? = nil
     /// Slimmer, rounded track of the summary on Übersicht (.summary .track).
     var rounded = false
+    /// Spoken value; nil reads the fill as percent. Needed where the track is not a share
+    /// of a goal, e.g. strain against twice the own average.
+    var accessibilityText: String? = nil
 
     @Environment(\.palette) private var palette
 
@@ -225,7 +227,7 @@ struct Track: View {
         .frame(height: rounded ? 4 : 5)
         .padding(.top, rounded ? 12 : 14)
         .accessibilityElement()
-        .accessibilityValue("\(Int((Self.clamped(fraction) * 100).rounded())) Prozent")
+        .accessibilityValue(accessibilityText ?? "\(Int((Self.clamped(fraction) * 100).rounded())) Prozent")
     }
 
     private static func clamped(_ value: Double) -> Double {

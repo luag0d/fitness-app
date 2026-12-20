@@ -79,7 +79,7 @@ struct DiagnosticsView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.bottom, 6)
         }
-        ListRow(label: "Gespeicherte Pakete", value: model.storedNotifications.map { "\($0)" } ?? "–", showsRule: false)
+        ListRow(label: "Gespeicherte Pakete", value: model.storedNotifications.map(DisplayFormat.count) ?? "–", showsRule: false)
     }
 
     @ViewBuilder private var report: some View {

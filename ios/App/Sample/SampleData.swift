@@ -1,12 +1,13 @@
 import Foundation
 
-/// Made-up values for Heute, Schlaf and Verlauf until the evaluation exists. Every screen
-/// that shows them carries a notice or a "Beispiel" mark. Nothing here is
-/// a measurement; the numbers only show what the screens will look like.
+/// Made-up values for Übersicht, Tag, Nacht, Analyse and the sheets Erholung and Belastung
+/// until the evaluation exists. Every page that shows them says so in its header, the sheets
+/// carry the notice "Beispielwerte". Nothing here is a measurement; the numbers only show
+/// what the pages will look like.
 enum SampleData {
     static var calendar: Calendar { Calendar.current }
 
-    // MARK: Heute
+    // MARK: Übersicht und Tag
 
     static let recoveryLabel = "Normal"
     static let sleepMinutes = 432
@@ -39,7 +40,7 @@ enum SampleData {
     /// Beats per minute above the usual value at that time of day, in the raised afternoon.
     static let activationAboveUsual = 6
 
-    // MARK: Schlaf
+    // MARK: Nacht
 
     static let bedtime = (hour: 23, minute: 41)
     static let sleepSegments = [
@@ -67,7 +68,7 @@ enum SampleData {
         }
     }
 
-    // MARK: Verlauf
+    // MARK: Analyse
 
     /// One value per day over the last `days` days, today last. Smooth waves plus a fixed
     /// pattern, so the charts look alike on every start. Values depend on the age of the day,

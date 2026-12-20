@@ -117,7 +117,8 @@ struct TodayView: View {
             }
             ValueText(value: DisplayFormat.number(SampleData.strain))
                 .padding(.top, 14)
-            Track(fraction: SampleData.strain / (2 * SampleData.strainAverage), mark: 0.5)
+            Track(fraction: SampleData.strain / (2 * SampleData.strainAverage), mark: 0.5,
+                  accessibilityText: "\(DisplayFormat.number(SampleData.strain)), dein Schnitt \(DisplayFormat.number(SampleData.strainAverage))")
         }
     }
 
