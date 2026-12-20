@@ -70,38 +70,43 @@ enum SampleData {
     // MARK: Verlauf
 
     /// One value per day over the last `days` days, today last. Smooth waves plus a fixed
-    /// pattern, so the charts look alike on every start.
-    static func series(days: Int, base: Double, amplitude: Double, phase: Double, now: Date,
-                       digits: Int = 0) -> [TrendPoint] {
+    /// pattern, so the charts look alike on every start. Values depend on the age of the day,
+    /// not on the period, so 7, 28 and 90 days agree; today is `latest`, the sample value the
+    /// other pages show.
+    static func series(days: Int, base: Double, amplitude: Double, phase: Double, latest: Double,
+                       now: Date, digits: Int = 0) -> [TrendPoint] {
         let today = calendar.startOfDay(for: now)
         let pattern: [Double] = [0.3, -0.5, 0.8, -0.2, 0.1, -0.9, 0.6, -0.4, 0.2, 0.7, -0.6, 0.0, 0.4]
         let scale = pow(10, Double(digits))
         return (0..<days).map { index in
-            let day = calendar.date(byAdding: .day, value: index - days + 1, to: today) ?? today
-            let x = Double(index) + phase
+            let age = days - 1 - index
+            let day = calendar.date(byAdding: .day, value: -age, to: today) ?? today
+            guard age > 0 else { return TrendPoint(date: day, value: latest) }
+            let x = phase - Double(age)
             let wave = sin(x / 4.5) * 0.6 + sin(x / 11) * 0.4
-            let value = base + amplitude * (wave + pattern[(index + Int(phase)) % pattern.count] * 0.5)
+            let value = base + amplitude * (wave + pattern[(age + Int(phase)) % pattern.count] * 0.5)
             return TrendPoint(date: day, value: (value * scale).rounded() / scale)
         }
     }
 
     static func hrvSeries(days: Int, now: Date) -> [TrendPoint] {
-        series(days: days, base: 48, amplitude: 6, phase: 3, now: now)
+        series(days: days, base: 48, amplitude: 6, phase: 3, latest: hrv, now: now)
     }
 
     static func restingSeries(days: Int, now: Date) -> [TrendPoint] {
-        series(days: days, base: 54, amplitude: 2, phase: 7, now: now)
+        series(days: days, base: 54, amplitude: 2, phase: 7, latest: restingHeartRate, now: now)
     }
 
     static func sleepHoursSeries(days: Int, now: Date) -> [TrendPoint] {
-        series(days: days, base: 7.3, amplitude: 0.6, phase: 1, now: now, digits: 1)
+        series(days: days, base: 7.3, amplitude: 0.6, phase: 1, latest: (Double(sleepMinutes) / 6).rounded() / 10,
+               now: now, digits: 1)
     }
 
     static func strainSeries(days: Int, now: Date) -> [TrendPoint] {
-        series(days: days, base: 50, amplitude: 18, phase: 5, now: now)
+        series(days: days, base: 50, amplitude: 18, phase: 5, latest: strain, now: now)
     }
 
     static func breathingSeries(days: Int, now: Date) -> [TrendPoint] {
-        series(days: days, base: 14.8, amplitude: 0.3, phase: 9, now: now, digits: 1)
+        series(days: days, base: 14.8, amplitude: 0.3, phase: 9, latest: respiratoryRate, now: now, digits: 1)
     }
 }
