@@ -185,22 +185,42 @@ struct SyncSessionTests {
         #expect(await store.count >= 2)
     }
 
-    @Test("Außerhalb eines Downloads höchstens 120 Pakete pro Minute, der Rest wird gezählt")
+    @Test("Außerhalb eines Downloads höchstens 120 Pakete je Fenster, im nächsten Fenster wieder")
     func limitOutsideDownload() async throws {
-        let (session, _, store) = makeSession(blocks: [])
+        var config = fastConfig
+        config.outsideDownloadWindow = .milliseconds(400)
+        let (session, _, store) = makeSession(blocks: [], config: config)
         try await session.prepare()
-        try await Task.sleep(for: .milliseconds(100))
+        try await Task.sleep(for: .milliseconds(500))
         try await session.flush()
-        let handshake = await store.count
+        let before = await store.count
         let event = Frame.build(type: PacketType.event.rawValue, seq: 0, cmd: 0, payload: [0x01])
         for _ in 0..<130 { session.receive(.event, event) }
-        try await Task.sleep(for: .milliseconds(200))
+        try await Task.sleep(for: .milliseconds(100))
         try await session.flush()
         let limit = SyncSession.outsideDownloadPerMinute
-        #expect(await store.count == limit)
+        #expect(await store.count - before == limit)
         let report = await session.report()
-        #expect(report.storage.droppedOutsideDownload == handshake + 130 - limit)
+        #expect(report.storage.droppedOutsideDownload == 130 - limit)
         #expect(report.log.filter { $0.contains("verworfen") }.count == 1)
+        try await Task.sleep(for: .milliseconds(500))
+        for _ in 0..<5 { session.receive(.event, event) }
+        try await Task.sleep(for: .milliseconds(100))
+        try await session.flush()
+        #expect(await store.count - before == limit + 5)
+    }
+
+    @Test("Antworten im Handshake zählen nicht mit, auch nach vielen Paketen davor")
+    func handshakeAnswersBypassLimit() async throws {
+        let (session, _, _) = makeSession(blocks: [])
+        let stream = Frame.build(type: PacketType.event.rawValue, seq: 0, cmd: 0, payload: [0x01])
+        for _ in 0..<200 { session.receive(.data, stream) }
+        try await session.prepare()
+        let report = await session.report()
+        #expect(report.storage.droppedOutsideDownload == 200 - SyncSession.outsideDownloadPerMinute)
+        // As without the stream: every command but SET_CLOCK has its answer.
+        #expect(report.connection.responses.count == 6)
+        #expect(report.connection.responses.filter { $0.response != nil }.count == 5)
     }
 
     @Test("Während eines Downloads gilt die Grenze nicht")

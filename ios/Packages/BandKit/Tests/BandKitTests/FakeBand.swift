@@ -196,10 +196,11 @@ func waitForFinish(_ session: SyncSession, timeout: Duration = .seconds(5)) asyn
     }
 }
 
-func makeSession(blocks: [[UInt32]], behaviour: FakeBand.Behaviour = .normal) -> (SyncSession, FakeBand, FakeStore) {
+func makeSession(blocks: [[UInt32]], behaviour: FakeBand.Behaviour = .normal,
+                 config: SyncConfig = fastConfig) -> (SyncSession, FakeBand, FakeStore) {
     let store = FakeStore()
     let band = FakeBand(blocks: blocks, store: store, behaviour: behaviour)
-    let session = SyncSession(transport: band, store: store, deviceName: "Testband", appVersion: "0.0.0", config: fastConfig)
+    let session = SyncSession(transport: band, store: store, deviceName: "Testband", appVersion: "0.0.0", config: config)
     band.session = session
     return (session, band, store)
 }

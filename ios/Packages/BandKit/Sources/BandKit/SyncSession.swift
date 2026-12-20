@@ -2,8 +2,9 @@
 // See docs/protokoll.md for the protocol. Rules enforced here:
 // - the handshake runs exactly once per connection (one session per connection),
 // - every notification is stored before it is parsed,
-// - outside a download at most `outsideDownloadPerMinute` packets per minute are kept;
-//   the rest is neither stored nor parsed, so a foreign device cannot fill the database,
+// - outside a download at most `outsideDownloadPerMinute` packets per minute are kept,
+//   answers the session waits for always; the rest is neither stored nor parsed, so a
+//   foreign device cannot fill the database,
 // - a block is acknowledged only after its notifications are durably committed.
 
 import Foundation
@@ -31,15 +32,19 @@ public struct SyncConfig: Sendable {
     public var flushInterval: Duration
     /// Minimum distance between two `SessionEvent.bandActivity`.
     public var activityInterval: Duration
+    /// Window of `SyncSession.outsideDownloadPerMinute`; shorter only in tests.
+    public var outsideDownloadWindow: Duration
 
     public init(responseTimeout: Duration, settleBeforeDownload: Duration, probeIdleTimeout: Duration,
-                fullIdleTimeout: Duration, flushInterval: Duration, activityInterval: Duration = .seconds(60)) {
+                fullIdleTimeout: Duration, flushInterval: Duration, activityInterval: Duration = .seconds(60),
+                outsideDownloadWindow: Duration = .seconds(60)) {
         self.responseTimeout = responseTimeout
         self.settleBeforeDownload = settleBeforeDownload
         self.probeIdleTimeout = probeIdleTimeout
         self.fullIdleTimeout = fullIdleTimeout
         self.flushInterval = flushInterval
         self.activityInterval = activityInterval
+        self.outsideDownloadWindow = outsideDownloadWindow
     }
 
     public static let standard = SyncConfig(
@@ -54,8 +59,9 @@ public struct SyncConfig: Sendable {
 public actor SyncSession {
     /// Finished downloads kept in the report. A connection can last for days with many downloads.
     public static let keptDownloads = 50
-    /// Packets kept per minute while no download runs (own choice). The handshake stops the
-    /// realtime stream, so the band only sends events and answers there.
+    /// Packets kept per minute while no download runs (own choice). After the handshake, which
+    /// stops the realtime stream, the band only sends events there. Answers the session waits
+    /// for do not count, so a stream before the end of the handshake cannot swallow them.
     public static let outsideDownloadPerMinute = 120
 
     public nonisolated let id: String
@@ -279,7 +285,7 @@ public actor SyncSession {
     }
 
     private func onNotification(_ characteristic: Characteristic, _ bytes: [UInt8], _ receivedAt: Date) async {
-        guard download != nil || admitOutsideDownload() else { return }
+        guard download != nil || awaitsAnswer(on: characteristic) || admitOutsideDownload() else { return }
         // Store first, then parse: a HISTORY_END is thus always queued before it is handled.
         pending.append(RawNotification(sessionID: id, characteristic: characteristic, receivedAt: receivedAt,
                                        block: download?.block, bytes: bytes))
@@ -293,11 +299,17 @@ public actor SyncSession {
         for frame in frames { await onFrame(characteristic, frame) }
     }
 
-    /// Counts a packet outside a download; false once the limit of the current minute is
-    /// reached. The first dropped packet of a minute is logged.
+    /// A command waits for its answer: only while bonding and in the handshake, each with a
+    /// timeout, so this cannot be used to bypass the limit for long.
+    private func awaitsAnswer(on characteristic: Characteristic) -> Bool {
+        characteristic == .cmd && !slots.isEmpty
+    }
+
+    /// Counts a packet outside a download; false once the limit of the current window is
+    /// reached. The first dropped packet of a window is logged.
     private func admitOutsideDownload() -> Bool {
         let now = clock.now
-        if let start = outsideWindowStart, now - start < .seconds(60) {
+        if let start = outsideWindowStart, now - start < config.outsideDownloadWindow {
             outsideInWindow += 1
         } else {
             outsideWindowStart = now
