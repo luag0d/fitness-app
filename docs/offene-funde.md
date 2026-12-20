@@ -2,6 +2,24 @@
 
 Funde aus Reviews und Prüfungen, die nicht sofort behoben wurden. Ist ein Fund behoben, wird er hier gestrichen. Die Behebung steht dann in der Commit-Message.
 
+## Security-Check vor 0.7.0: App
+
+**Gefunden:** 20.12.2026 im Security-Check vor dem ersten Release. Keiner der Funde ist hoch. Alle ändern die App und kommen deshalb erst nach dem Release, damit 0.7.0 genau der auf dem iPhone geprüfte Build bleibt.
+
+- **Zwischenablage:** „Messprotokoll kopieren“ legt den Bericht mit Gerätename, Akku und Puls des ersten Datensatzes in die allgemeine Zwischenablage. Universal Clipboard gibt ihn an andere Apple-Geräte weiter, andere Apps können ihn ohne Ablaufzeit lesen (`AppModel.swift`). Vorschlag: nur lokal und mit Ablaufzeit, über `UIPasteboard.general.setItems(…, options: [.localOnly: true, .expirationDate: …])`.
+- **Exportdatei:** Der Export liegt in `tmp/Export/` in der Standard-Schutzklasse und bleibt dort bis zum nächsten Export. Vorschlag: Schutzklasse „vollständig, außer wenn offen“ und den Ordner beim Start der App und beim Verlassen von „Daten und Export“ leeren.
+- **Dauerhaft speichern:** Auf Apple-Plattformen leert `synchronous=FULL` den Cache des Speichers nicht, das tut erst `PRAGMA fullfsync`. Bei echtem Stromverlust wäre ein quittierter Block nicht sicher gespeichert. Das Ergebnis von `journal_mode=WAL` wird außerdem nicht geprüft (`SQLiteStore.swift`). Vorschlag: `fullfsync` und `checkpoint_fullfsync` einschalten und `wal` prüfen.
+- **Auswahl des Armbands:** In der Suche erscheint jedes Gerät, dessen Name mit „WHOOP“ beginnt. Ein fremdes Gerät könnte nach der Wahl Datensätze einspeisen oder die Datenbank füllen, Befehle aber nicht einschleusen (`Transport.swift`, `SyncSession.swift`). Vorschlag: nur die Dienst-UUID oder `WHOOP` plus 9 Zeichen zulassen und Pakete außerhalb eines Downloads je Verbindung begrenzen.
+- **Einlesen von Exporten:** Ohne Grenze für die Zeilenlänge wächst der Aufwand bei einer Zeile ohne Umbruch quadratisch: 32 MB brauchen 5 s (`Exporter.swift`). Betroffen sind nur die Werkzeuge am PC und die Kontrolle der eigenen, gerade erzeugten Datei. Vorschlag: nur im neu gelesenen Teil nach dem Umbruch suchen, Zeilen über 1 MB als Fehler werten und beim ersten Fehler abbrechen.
+
+## Security-Check vor 0.7.0: Werkzeuge
+
+**Gefunden:** 20.12.2026 im Security-Check vor dem ersten Release.
+
+`scripts/swift.Dockerfile` bindet das Swift-Image per Tag ein, nicht per Digest, und `libsqlite3-dev` ohne feste Version. Der Container läuft ohne Netz, hat aber das Repo beschreibbar eingebunden. Den Digest konnte ich ohne Anmeldedaten für Docker nicht abfragen.
+
+Vorschlag: `FROM swift:6.3.3-noble@sha256:…` mit dem Digest, den `docker buildx imagetools inspect swift:6.3.3-noble` zeigt.
+
 ## Feld-Check mischt Formatversionen
 
 **Gefunden:** 19.12.2026 beim ersten Lauf.

@@ -58,6 +58,7 @@ Deployments löst ausschließlich der Mensch aus, siehe [docs/deployment-checkli
 
 ## Doku
 
+- [CHANGELOG.md](CHANGELOG.md): Änderungen je Version
 - [docs/fahrplan.md](docs/fahrplan.md): wie es weitergeht, Etappen bis 1.0.0 und was wovon abhängt
 - [docs/etappe-1-grundlage-und-oberflaeche.md](docs/etappe-1-grundlage-und-oberflaeche.md): Plan für Etappe 1, Grundlage aufräumen und Oberfläche „Höhenluft“ (0.7.0)
 - [docs/etappe-2-tragezeit-und-schlaf.md](docs/etappe-2-tragezeit-und-schlaf.md): Plan für Etappe 2, Tragezeit und Schlaf (0.8.0)
