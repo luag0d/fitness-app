@@ -18,10 +18,12 @@ public struct HeartMinute: Equatable, Sendable {
     public let samples: Int
 }
 
-/// Mean of the minute values of one hour; nil without minute values.
+/// Mean, lowest and highest minute value of one hour; all nil without minute values.
 public struct HeartHour: Equatable, Sendable {
     public let start: Date
     public let mean: Double?
+    public let low: Double?
+    public let high: Double?
 }
 
 public struct HeartDaySummary: Equatable, Sendable {
@@ -81,14 +83,19 @@ public enum HeartDay {
         }
         var sums = [Double](repeating: 0, count: hourStarts.count)
         var counts = [Int](repeating: 0, count: hourStarts.count)
+        var lows = [Double?](repeating: nil, count: hourStarts.count)
+        var highs = [Double?](repeating: nil, count: hourStarts.count)
         var index = 0
         for minute in minuteValues {
             while index + 1 < hourStarts.count && hourStarts[index + 1] <= minute.start { index += 1 }
             sums[index] += minute.median
             counts[index] += 1
+            lows[index] = min(lows[index] ?? minute.median, minute.median)
+            highs[index] = max(highs[index] ?? minute.median, minute.median)
         }
         let hours = hourStarts.enumerated().map { offset, start in
-            HeartHour(start: start, mean: counts[offset] > 0 ? sums[offset] / Double(counts[offset]) : nil)
+            HeartHour(start: start, mean: counts[offset] > 0 ? sums[offset] / Double(counts[offset]) : nil,
+                      low: lows[offset], high: highs[offset])
         }
 
         let medians = minuteValues.map(\.median)

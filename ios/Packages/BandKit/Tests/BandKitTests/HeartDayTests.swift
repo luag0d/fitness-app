@@ -48,6 +48,25 @@ struct HeartDayTests {
         #expect(summary.latest?.median == 90)
     }
 
+    @Test("Tief und Hoch je Stunde aus Minutenwerten, eine kurze Spitze bleibt sichtbar")
+    func hourRange() {
+        // 40 calm minutes and a run of 20 minutes in the same hour: the mean stays low,
+        // the high of the hour shows the run.
+        let calm = (0..<40).flatMap { samples(minute: 14 * 60 + $0, count: 60, values: [70]) }
+        let run = (40..<60).flatMap { samples(minute: 14 * 60 + $0, count: 60, values: [128]) }
+        let single = samples(minute: 16 * 60 + 30, count: 30, values: [65])
+        let summary = HeartDay.summary(samples: calm + run + single, dayStart: dayStart, calendar: calendar)
+        let afternoon = summary.hours[14]
+        #expect(afternoon.mean.map { ($0 * 100).rounded() / 100 } == 89.33)
+        #expect(afternoon.low == 70)
+        #expect(afternoon.high == 128)
+        #expect(summary.high == 128)
+        #expect(summary.hours[16].low == 65)
+        #expect(summary.hours[16].high == 65)
+        #expect(summary.hours[15].low == nil)
+        #expect(summary.hours[15].high == nil)
+    }
+
     @Test("Werte außerhalb des Tages zählen nicht")
     func dayBounds() {
         let yesterday = samples(minute: -10, count: 60, values: [100])
@@ -56,7 +75,7 @@ struct HeartDayTests {
         #expect(summary.minutes == 0)
         #expect(summary.low == nil)
         #expect(summary.latest == nil)
-        #expect(summary.hours.allSatisfy { $0.mean == nil })
+        #expect(summary.hours.allSatisfy { $0.mean == nil && $0.low == nil && $0.high == nil })
     }
 
     @Test("Am Tag der Zeitumstellung hat der Tag 23 oder 25 Stunden")

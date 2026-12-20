@@ -144,6 +144,7 @@ Grundlage aller Pulswerte ist der Minutenwert, nie die einzelne Sekunde (Abschni
 - **Sekundenwerte:** Nach jedem Download im Vordergrund, beim Öffnen und nach Mitternacht liest die App den Puls jedes Datensatzes aus den gespeicherten Originalpaketen und legt ihn je Sekunde ab. Puls 0 wird nicht übernommen, ebenso Datensätze einer anderen Formatversion als 24. Version 25 trägt an dieser Stelle keinen Puls (siehe [protokoll.md](protokoll.md)). Liefert das Armband eine Sekunde doppelt, gilt der zuletzt gelesene gültige Wert (Version 24, Puls über 0).
 - **Minutenwert:** Median der Sekunden einer Minute. Eine Minute zählt nur mit mindestens 20 Sekunden Daten. Weniger reicht nicht, um einzelne Ausreißer abzufangen. Die Zahl 20 ist eine eigene Festlegung.
 - **Stundenwert** im Diagramm „Puls heute“: Mittel der Minutenwerte der Stunde. Stunden ohne Minutenwert bleiben eine Lücke.
+- **Spanne je Stunde:** tiefster bis höchster Minutenwert der Stunde, hinter dem Stundenwert. Ein Lauf von 20 Minuten mit 128 in einer sonst ruhigen Stunde mit 70 ergibt ein Mittel von rund 89. Erst die Spanne zeigt die 128.
 - **Tief, Mittel, Hoch:** niedrigster Minutenwert, Mittel aller Minutenwerte und höchster Minutenwert des Tages.
 - **Jetzt:** der letzte Minutenwert, wenn er höchstens 15 Minuten alt ist. Sonst steht dort „um HH:MM“ mit der Uhrzeit dieser Minute.
 - **Tag:** 0 bis 24 Uhr nach dem Kalender des iPhones. Am Tag der Zeitumstellung hat er 23 oder 25 Stunden.
