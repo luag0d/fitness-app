@@ -99,13 +99,13 @@ Alle unter `ios/App/Design/`.
 | `SegmentedTabs` | `Controls.swift` | Reiter mit Unterstrich, für den Zeitraum auf Analyse |
 | `SegmentedControl` | `Controls.swift` | Segmente in einem Rahmen, für das Geschlecht im Profil |
 | `NumberField` | `Controls.swift` | Zahleneingabe in einer Zeile. Jeder gültige Wert gilt schon beim Tippen |
-| `TrendChart` | `Charts.swift` | Werte über Stunden oder Tage als Linie, optional mit Fläche, oder als Balken (Swift Charts). Gestrichelte Hilfslinien mit Werten rechts, Lücken bleiben Lücken. Optional Normalbereich als Band und Ziel als gestrichelte Linie. Antippen oder Ziehen zeigt Datum und Wert oder „Keine Daten“ (`chartXSelection`). Tage tragen die Beschriftung in der Tagesmitte, Stunden zur vollen Stunde (00:00, 06:00, 12:00, 18:00). Eine feste Skala wie 40 bis 140 beim Puls wächst in Fünfteln mit, wenn ein Wert darüber oder darunter liegt |
+| `TrendChart` | `Charts.swift` | Werte über Stunden oder Tage als Linie, optional mit Fläche, oder als Balken (Swift Charts). Gestrichelte Hilfslinien mit Werten rechts, Lücken bleiben Lücken. Optional Normalbereich als Band und Ziel als gestrichelte Linie. Antippen oder Ziehen zeigt Datum und Wert oder „Keine Daten“ (`chartXSelection`). Tage tragen die Beschriftung in der Tagesmitte, bei 28 und 90 Tagen rücken die äußeren nach innen, Stunden zur vollen Stunde (00:00, 06:00, 12:00, 18:00). Eine feste Skala wie 40 bis 140 beim Puls wächst in Fünfteln mit, wenn ein Wert darüber oder darunter liegt |
 | `RangeBar` | `Charts.swift` | Wert als Knopf auf dem eigenen Normalbereich |
 | `SleepTimeline` | `Charts.swift` | Nacht als Streifen: Schlaf unten in Himmel, wach oben in Bernstein |
 | `SleepWindowChart` | `Charts.swift` | Schlaffenster mehrerer Nächte von 22 bis 10 Uhr, die letzte Nacht in voller Farbe |
 | `ActivationStrip` | `Charts.swift` | Aktivierung in Ruhe, ein Feld pro halbe Stunde, mit Legende |
 | `Legend`, `AxisLabels` | `Charts.swift` | Legende mit farbigen Punkten, Beschriftungen unter einem Streifen |
-| `DisplayFormat` | `DisplayFormat.swift` | Zahlen, Dauern, Größen, Datum und Uhrzeit als Text |
+| `DisplayFormat` | `DisplayFormat.swift` | Zahlen, Dauern, Größen, Datum und Uhrzeit als Text. Uhrzeiten immer mit zwei Stellen, etwa 07:39 |
 
 **Neuen Abschnitt bauen:** `Block` mit `TopicTag(topic:text:)` in der ersten Zeile, darunter `ValueText` und bei Verläufen ein `TrendChart`. Steht rechts oben ein `ChartModeToggle`, bekommt der Block `hasTool: true`. Neue Farben kommen nur über `Theme`, `Palette` oder `Topic` dazu, nicht als Einzelwert in einer Ansicht.
 
