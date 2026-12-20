@@ -93,6 +93,7 @@ Vom Verbinden bis „bereit“ vergingen 8,3 s, davon 1,8 s GATT-Verbindung. Den
 - HISTORY_END-Payload: `unix u32 | subsec u16 | unbekannt u32 | trim u32 | u32 …`. Die Quittungsbytes sind Payload-Offset 10 bis 17, also Frame-Offset 17 bis 24. 🟢
 - Ein Block mit Daten enthält rund 50 Datensätze. Blöcke nur mit Firmware-Logs (Typ 50) sind ebenfalls häufig. 🟢
 - **Erst speichern, dann quittieren.** Nach der Quittung gibt das Armband den Block frei.
+- **Außerhalb eines Downloads** speichert die App höchstens 120 Pakete pro Minute (eigene Festlegung). Weil der Handshake den Realtime-Strom stoppt, kommen dort nur Ereignisse und Antworten. Was darüber liegt, wird weder gespeichert noch verarbeitet und im Messprotokoll als `droppedOutsideDownload` gezählt. So kann ein fremdes Gerät die Datenbank nicht füllen.
 - **Ohne Quittung lässt sich nur der erste Block lesen.** Abbrechen und neu starten liefert immer wieder denselben Block. 🟢
 - Durchsatz in Phase 1 mit Bluefy: konstant **etwa 7,1–7,5 KB/s**, rund 65 Datensätze pro Sekunde. Die iOS-App ist gleich schnell. 🟢
 

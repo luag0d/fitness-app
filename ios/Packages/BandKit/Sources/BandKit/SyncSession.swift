@@ -2,6 +2,8 @@
 // See docs/protokoll.md for the protocol. Rules enforced here:
 // - the handshake runs exactly once per connection (one session per connection),
 // - every notification is stored before it is parsed,
+// - outside a download at most `outsideDownloadPerMinute` packets per minute are kept;
+//   the rest is neither stored nor parsed, so a foreign device cannot fill the database,
 // - a block is acknowledged only after its notifications are durably committed.
 
 import Foundation
@@ -52,6 +54,9 @@ public struct SyncConfig: Sendable {
 public actor SyncSession {
     /// Finished downloads kept in the report. A connection can last for days with many downloads.
     public static let keptDownloads = 50
+    /// Packets kept per minute while no download runs (own choice). The handshake stops the
+    /// realtime stream, so the band only sends events and answers there.
+    public static let outsideDownloadPerMinute = 120
 
     public nonisolated let id: String
     /// Log lines and state changes for the UI. Single consumer.
@@ -91,6 +96,9 @@ public actor SyncSession {
     private var downloadsTotal = 0
     private var recordsTotal = 0
     private var lastActivityAt: ContinuousClock.Instant?
+    private var outsideWindowStart: ContinuousClock.Instant?
+    private var outsideInWindow = 0
+    private var droppedOutsideDownload = 0
     private var pending: [RawNotification] = []
     private var written = 0
     private var writtenBytes = 0
@@ -185,7 +193,8 @@ public actor SyncSession {
             downloadsTotal: downloadsTotal,
             recordsTotal: recordsTotal,
             current: download?.summary(at: Date()),
-            storage: StorageCounts(written: written, writtenBytes: writtenBytes, pending: pending.count),
+            storage: StorageCounts(written: written, writtenBytes: writtenBytes, pending: pending.count,
+                                   droppedOutsideDownload: droppedOutsideDownload),
             reassembler: Dictionary(uniqueKeysWithValues: reassemblers.map { ($0.key.rawValue, $0.value.stats) }),
             log: Array(logLines.suffix(300))
         )
@@ -270,6 +279,7 @@ public actor SyncSession {
     }
 
     private func onNotification(_ characteristic: Characteristic, _ bytes: [UInt8], _ receivedAt: Date) async {
+        guard download != nil || admitOutsideDownload() else { return }
         // Store first, then parse: a HISTORY_END is thus always queued before it is handled.
         pending.append(RawNotification(sessionID: id, characteristic: characteristic, receivedAt: receivedAt,
                                        block: download?.block, bytes: bytes))
@@ -281,6 +291,24 @@ public actor SyncSession {
         let frames = reassembler.push(bytes)
         reassemblers[characteristic] = reassembler
         for frame in frames { await onFrame(characteristic, frame) }
+    }
+
+    /// Counts a packet outside a download; false once the limit of the current minute is
+    /// reached. The first dropped packet of a minute is logged.
+    private func admitOutsideDownload() -> Bool {
+        let now = clock.now
+        if let start = outsideWindowStart, now - start < .seconds(60) {
+            outsideInWindow += 1
+        } else {
+            outsideWindowStart = now
+            outsideInWindow = 1
+        }
+        guard outsideInWindow > Self.outsideDownloadPerMinute else { return true }
+        droppedOutsideDownload += 1
+        if outsideInWindow == Self.outsideDownloadPerMinute + 1 {
+            log("Mehr als \(Self.outsideDownloadPerMinute) Pakete pro Minute außerhalb eines Downloads, der Rest der Minute wird verworfen")
+        }
+        return false
     }
 
     private func onFrame(_ characteristic: Characteristic, _ frame: Frame) async {

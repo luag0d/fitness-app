@@ -24,6 +24,9 @@ public struct StorageCounts: Codable, Equatable, Sendable {
     public var written: Int
     public var writtenBytes: Int
     public var pending: Int
+    /// Packets outside a download over the limit per minute, neither stored nor parsed.
+    /// Missing in reports before 0.8.0.
+    public var droppedOutsideDownload: Int?
 }
 
 /// Measurements of one connection: what the app shows and what the report contains.

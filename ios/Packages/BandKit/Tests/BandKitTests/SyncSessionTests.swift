@@ -185,6 +185,41 @@ struct SyncSessionTests {
         #expect(await store.count >= 2)
     }
 
+    @Test("Außerhalb eines Downloads höchstens 120 Pakete pro Minute, der Rest wird gezählt")
+    func limitOutsideDownload() async throws {
+        let (session, _, store) = makeSession(blocks: [])
+        try await session.prepare()
+        try await Task.sleep(for: .milliseconds(100))
+        try await session.flush()
+        let handshake = await store.count
+        let event = Frame.build(type: PacketType.event.rawValue, seq: 0, cmd: 0, payload: [0x01])
+        for _ in 0..<130 { session.receive(.event, event) }
+        try await Task.sleep(for: .milliseconds(200))
+        try await session.flush()
+        let limit = SyncSession.outsideDownloadPerMinute
+        #expect(await store.count == limit)
+        let report = await session.report()
+        #expect(report.storage.droppedOutsideDownload == handshake + 130 - limit)
+        #expect(report.log.filter { $0.contains("verworfen") }.count == 1)
+    }
+
+    @Test("Während eines Downloads gilt die Grenze nicht")
+    func noLimitDuringDownload() async throws {
+        let (session, _, store) = makeSession(blocks: [records(from: 1_765_000_000, count: 5)], behaviour: .silent)
+        try await session.prepare()
+        try await session.startDownload(.full)
+        try await Task.sleep(for: .milliseconds(100))
+        try await session.flush()
+        let before = await store.count
+        let event = Frame.build(type: PacketType.event.rawValue, seq: 0, cmd: 0, payload: [0x01])
+        for _ in 0..<300 { session.receive(.event, event) }
+        try await Task.sleep(for: .milliseconds(200))
+        try await session.flush()
+        #expect(await store.count == before + 300)
+        #expect(await session.report().storage.droppedOutsideDownload == 0)
+        await session.abortDownload()
+    }
+
     @Test("Während eines Downloads gibt es keine Aktivitätsmeldung")
     func noBandActivityDuringDownload() async throws {
         let (session, _, _) = makeSession(blocks: [records(from: 1_765_000_000, count: 5)], behaviour: .silent)
