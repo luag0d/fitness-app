@@ -4,7 +4,7 @@ Stand 19.12.2026. Das Wissen stammt aus den Mitschnitten von bWanShiTong/reverse
 
 Legende:
 - ✅ von beiden Quellen bestätigt
-- 🟢 am eigenen Gerät bestätigt: WHOOP 4.0, Bluefy 3.9.3, iOS 18.7, Phase 1 am 06.12.2026, oder im Feld-Check am 19.12.2026 mit Exporten der iOS-App ([feldcheck.md](feldcheck.md))
+- 🟢 am eigenen Gerät bestätigt: WHOOP 4.0, iOS 18.7, Phase 1 am 06.12.2026 mit der früheren Web-App in Bluefy 3.9.3, oder im Feld-Check am 19.12.2026 mit Exporten der iOS-App ([feldcheck.md](feldcheck.md))
 - 🔸 nur aus wearable, noch nicht geprüft
 
 ## GATT
@@ -18,7 +18,7 @@ Legende:
 | Daten (Notify) | `61080005-…` | 🟢 |
 | Standard-Akku | `0x180F` / `0x2A19` | 🟢 lesbar, aber **unzuverlässig**: 10 % bei tatsächlich 99,7 % |
 
-Das Armband erscheint im Auswahldialog von Web Bluetooth als `WHOOP <Seriennummer>`. 🟢
+Das Armband erschien in Phase 1 im Auswahldialog von Web Bluetooth als `WHOOP <Seriennummer>`. 🟢
 
 **Gekoppelt wird über einen bestätigten Schreibzugriff** (`writeValueWithResponse`) auf `…0002` mit `GET_BATTERY_LEVEL` (26). iOS zeigt dabei keinen eigenen Kopplungsdialog. Der Schreibzugriff war nach 0,7 s bestätigt. 🟢
 
@@ -57,14 +57,14 @@ Payload-Byte 0 wiederholt die `seq` des Befehls, Byte 1 ist der Status (`01` = o
 | 26 | GET_BATTERY_LEVEL | `00` | Koppeln und Akku. u16 an Payload-Offset 2, geteilt durch 10. 🟢 |
 | 35 | GET_HELLO_HARVARD | `00` | Begrüßung. Die Antwort enthält unter anderem die Seriennummer als Text. 🟢 |
 | 76 | GET_ADVERTISING_NAME_HARVARD | `00` | Name 🟢 |
-| 10 | SET_CLOCK | Unix u32 LE + 5 × `00` | Uhrzeit setzen ✅, bei jeder Verbindung im Handshake. Antwortet mit Status `01` und stellt die Uhr. 🟢 Die frühere Form mit 4 × `00` **antwortete nie und stellte die Uhr nicht** 🟢, die Web-App sendet sie noch. Siehe [Uhrzeit des Armbands](#uhrzeit-des-armbands). |
+| 10 | SET_CLOCK | Unix u32 LE + 5 × `00` | Uhrzeit setzen ✅, bei jeder Verbindung im Handshake. Antwortet mit Status `01` und stellt die Uhr. 🟢 Die frühere Form mit 4 × `00` **antwortete nie und stellte die Uhr nicht** 🟢, die frühere Web-App sandte sie bis zuletzt. Siehe [Uhrzeit des Armbands](#uhrzeit-des-armbands). |
 | 63 | SEND_R10_R11_REALTIME | `00` | stoppt den Realtime-Rohdatenstrom 🟢. Beim Download kam danach kein Typ 43 mehr. |
 | 34 | GET_DATA_RANGE | `00` | Umfang der gespeicherten Daten. Enthält unter anderem den aktuellen Lese-Cursor, der dem Trim-Wert des nächsten Blockendes entspricht. 🟢 |
 | 22 | SEND_HISTORICAL_DATA | `00` | startet den Download ✅ 🟢 |
 | 23 | HISTORICAL_DATA_RESULT | `01` + 8 Bytes | Quittung, **löscht den Block auf dem Armband**. Danach folgt der nächste Block, der Trim-Wert steigt. 🟢 |
 | 20 | ABORT_HISTORICAL_TRANSMITS | `00` | bricht den Download ab, ohne zu löschen. Der nächste Download beginnt wieder beim selben Block. 🟢 |
 
-Andere Befehle gibt es im `enum Command` (`ios/Packages/BandKit/Sources/BandKit/Commands.swift`) gar nicht, die Web-App verweigert sie in `app/js/protocol/commands.js`. Bewusst nie gesendet: 25 Force Trim (löscht den Verlauf), 29 Reboot, 32 Power Cycle, 36–38/83/142–144 Firmware, 45 BLE-DFU, 96 High-Freq-Sync (liefert laut wearable keine Daten).
+Andere Befehle gibt es im `enum Command` (`ios/Packages/BandKit/Sources/BandKit/Commands.swift`) gar nicht. Bewusst nie gesendet: 25 Force Trim (löscht den Verlauf), 29 Reboot, 32 Power Cycle, 36–38/83/142–144 Firmware, 45 BLE-DFU, 96 High-Freq-Sync (liefert laut wearable keine Daten).
 
 ## Handshake
 
@@ -94,7 +94,7 @@ Vom Verbinden bis „bereit“ vergingen 8,3 s, davon 1,8 s GATT-Verbindung. Den
 - Ein Block mit Daten enthält rund 50 Datensätze. Blöcke nur mit Firmware-Logs (Typ 50) sind ebenfalls häufig. 🟢
 - **Erst speichern, dann quittieren.** Nach der Quittung gibt das Armband den Block frei.
 - **Ohne Quittung lässt sich nur der erste Block lesen.** Abbrechen und neu starten liefert immer wieder denselben Block. 🟢
-- Durchsatz in Bluefy: konstant **etwa 7,1–7,5 KB/s**, rund 65 Datensätze pro Sekunde. 🟢
+- Durchsatz in Phase 1 mit Bluefy: konstant **etwa 7,1–7,5 KB/s**, rund 65 Datensätze pro Sekunde. Die iOS-App ist gleich schnell. 🟢
 
 ## Historische Datensätze (Typ 47)
 
@@ -127,13 +127,13 @@ Ein Armband ohne gültige Uhrzeit zeichnet **keine Biometrie** auf, wie wearable
 
 **Verlust:** In der Nacht zum 18.12. meldete das Armband 0,1 % Akku und ging aus. Am 19.12. startete es am Ladegerät neu (Ereignis 15), meldete 18 Sekunden später den Verlust der Uhr (13) und zählte ab dem 01.01.1971, 00:00 UTC (Unix 31.536.000). 🟢 Diese Uhr steht in der Antwort auf GET_HELLO_HARVARD an Payload-Offset 8 (u32 LE). 🟢 Im Speicher stempelt das Armband Ereignisse und Logs dagegen mit der zuletzt bekannten Zeit plus der Zeit seit dem Start. Am Abend des 19.12. trugen sie deshalb Zeiten vom Vormittag des 18.12., und die Zeitstempel in der Antwort auf GET_DATA_RANGE liefen von dort in Echtzeit weiter. Sie zeigen weder die echte Zeit noch das Ende der Aufzeichnung. 🟢
 
-**Stellen:** Wird die Uhr gestellt, schreibt das Armband Ereignis 16 mit der neuen Zeit. In allen Exporten kam es genau einmal vor: am 06.12., fünf Sekunden nachdem sich ein Gerät verbunden hatte, das zu keiner Sitzung der App gehörte. Es war zweimal kurz verbunden, in dieser Zeit stieg auch der Trim-Wert ohne Quittung der App. Ab diesem Moment zeichnete das Armband wieder auf. 🟢 Welches Gerät das war, ist offen.
+**Stellen:** Wird die Uhr gestellt, schreibt das Armband Ereignis 16 mit der neuen Zeit. In allen Exporten kam es genau einmal vor: am 06.12., fünf Sekunden nachdem sich ein Gerät verbunden hatte, das zu keiner Sitzung der App gehörte. Es war zweimal kurz verbunden, in dieser Zeit stieg auch der Trim-Wert ohne Quittung der App. Ab diesem Moment zeichnete das Armband wieder auf. 🟢 Vermutlich war es die offizielle WHOOP-App: Laut [phase-1-verbindungstest.md](phase-1-verbindungstest.md) war sie damals noch auf dem iPhone installiert, nur geschlossen.
 
 **Die 8-Byte-Form stellt die Uhr nicht:** Bis zum 19.12.2026 schickte die App im Handshake Unix u32 LE + 4 × `00`, also 8 Bytes. Darauf kam nie eine Antwort und nie Ereignis 16. Am 06.12. stand die Uhr nach dem SET_CLOCK der Web-App beim folgenden Download noch auf 1971. Am 19.12. blieb sie dort, in derselben Verbindung 25 Minuten lang und nach neuem Verbinden. 🟢 Solange die Uhr stimmte, fiel das nicht auf.
 
 **Andere Projekte:** [poop](https://docs.rs/crate/poop/0.0.2) (Rust) kennt für das WHOOP 4.0 zwei Formen von Befehl 10: Unix u32 LE mit 4 oder mit 5 × `00`, also 8 oder 9 Bytes. Bei manchen Armbändern greife nur eine davon, man solle die Uhr deshalb zurücklesen, statt der Antwort zu trauen. [gowhoop](https://github.com/cs-balazs/gowhoop) (Go) schickt die 9-Byte-Form. Am eigenen Gerät greift nur die 9-Byte-Form. 🟢 Laut [noop, Issue 324](https://github.com/ryanbr/noop/issues/324) übernimmt das Armband nach vollständigem Aus- und Einschalten wieder eine richtige Zeit, belegt ist das dort nicht. Zu den eigenen Daten passt es nicht: Der Neustart nach leerem Akku war genau der Moment, in dem die Uhr auf 1971 fiel.
 
-Seitdem schickt die iOS-App bei jeder Verbindung die 9-Byte-Form, die Web-App weiter die 8-Byte-Form. Da jede Verbindung den Handshake durchläuft, bekommt das Armband die Zeit auch nach dem Start der App, nach einem Neustart durch iOS und nach einem leeren Akku, sobald es wieder verbunden ist.
+Seitdem schickt die iOS-App bei jeder Verbindung die 9-Byte-Form. Die frühere Web-App sandte bis zuletzt die 8-Byte-Form. Da jede Verbindung den Handshake durchläuft, bekommt das Armband die Zeit auch nach dem Start der App, nach einem Neustart durch iOS und nach einem leeren Akku, sobald es wieder verbunden ist.
 
 **Die 9-Byte-Form stellt die Uhr:** Mit dem ersten Build, der sie sendet, zeichnete das Armband am Abend des 19.12. wieder auf. Beim Verbinden eine Minute später zeigte die HELLO-Antwort schon die richtige Zeit, und SET_CLOCK antwortete zum ersten Mal, mit Status `01` (Payload `seq 01 00 00 00`). Auch die Zeitstempel in der Antwort auf GET_DATA_RANGE stimmten wieder. 🟢 Ereignis 16 aus diesem Moment ist noch in keinem Export geprüft.
 

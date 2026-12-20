@@ -76,9 +76,9 @@ Folgen für Schritt 4:
 - 22 Minuten Sync pro Tag am Stück sind unpraktisch. Der Sync im Hintergrund sollte über den Tag verteilt in kleinen Stücken laden.
 - Die App soll von selbst verbunden bleiben und nach einem Abbruch wieder verbinden, ohne dass jemand „Verbinden“ tippt.
 
-Die Daten in der nativen App beginnen am 07.12. Alles davor hat die Web-App schon quittiert. Es liegt nur noch in Bluefy und muss vor Schritt 3a exportiert werden.
+Die Daten in der nativen App beginnen am 07.12. Alles davor hat die Web-App schon quittiert, es lag nur in Bluefy. Ein letzter Export von dort entfiel: Die Daten waren nicht wichtig, und Bluefy ist gelöscht (Micha, 19.12.).
 
 ## Danach
 
-- Klappt der Voll-Download: einen **letzten Export aus Bluefy** in der Dateien-App sichern und Bescheid geben. Dann wird die Web-App entfernt (Schritt 3a).
+- Schritt 3a ist erledigt: Die Web-App ist seit Version 0.7.0 entfernt.
 - Schritt 4 bringt den Sync im Hintergrund.

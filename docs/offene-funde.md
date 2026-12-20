@@ -14,7 +14,7 @@ Vorschlag: Die Abschnitte 3 bis 7 und die Stichprobe rechnen nur mit Version 24,
 
 ## Feld-Check meldet eine längste Lücke, wenn es keine gibt
 
-**Gefunden:** 19.12.2026 beim Lauf mit dem Export der Web-App.
+**Gefunden:** 19.12.2026 beim Lauf mit dem Export der früheren Web-App.
 
 Gibt es keine Lücke über 5 s, steht in Abschnitt 2 „längste: 0.0 min ab 01.01. 01:00“. Gemeint ist der Unix-Zeitpunkt 0.
 

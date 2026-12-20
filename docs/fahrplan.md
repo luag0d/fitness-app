@@ -22,7 +22,7 @@ Jede Etappe läuft gleich ab: Plan, Umsetzung in kleinen Commits, Tests in BandK
 
 - **Prüfung auf dem iPhone:** Build 6b3717a läuft, Datum und Zahlen erscheinen deutsch. Den Hintergrund-Sync über Nacht behält Micha im Blick (19.12.).
 - **Feld-Check:** erledigt am 19.12. mit dem Export vom 10.12., Ergebnis in [feldcheck.md](feldcheck.md), [protokoll.md](protokoll.md) und [berechnungsgrundlagen.md](berechnungsgrundlagen.md), Abschnitt 2.
-- **Uhrzeit des Armbands:** erledigt am 19.12. Nach leerem Akku verliert das Armband die Uhrzeit und zeichnet nichts auf, so vom 18.12. bis zum Abend des 19.12. Das alte SET_CLOCK mit 8 Bytes hat die Uhr nie gestellt, am 06.12. tat das ein anderes Gerät. Seit Build 6b3717a sendet die iOS-App bei jeder Verbindung die 9-Byte-Form aus poop und gowhoop (Entscheidung von Micha am 19.12.). Das Armband antwortet darauf und zeichnet wieder auf. Der Reboot bleibt gesperrt. Einzelheiten in [protokoll.md](protokoll.md#uhrzeit-des-armbands).
+- **Uhrzeit des Armbands:** erledigt am 19.12. Nach leerem Akku verliert das Armband die Uhrzeit und zeichnet nichts auf, so vom 18.12. bis zum Abend des 19.12. Das alte SET_CLOCK mit 8 Bytes hat die Uhr nie gestellt, am 06.12. tat das ein anderes Gerät, vermutlich die offizielle WHOOP-App. Seit Build 6b3717a sendet die iOS-App bei jeder Verbindung die 9-Byte-Form aus poop und gowhoop (Entscheidung von Micha am 19.12.). Das Armband antwortet darauf und zeichnet wieder auf. Der Reboot bleibt gesperrt. Einzelheiten in [protokoll.md](protokoll.md#uhrzeit-des-armbands).
 - **Daten auf dem iPhone:** Die App war zwischen dem 10. und 19.12. gelöscht. Auf dem iPhone liegen deshalb erst Daten ab dem 19.12., die vom 07. bis 10.12. nur im Export vom 10.12.
 - `feature/ios-layout` und `feature/auswertung-puls` nach `develop` mergen. Beide sind geprüft (Code-Review mit behobenen Funden).
 - Schlafziel 6 h und Bewegungsziel 50 min pro Woche sind bewusst so eingestellt (Micha, 19.12.).
@@ -31,7 +31,9 @@ Jede Etappe läuft gleich ab: Plan, Umsetzung in kleinen Commits, Tests in BandK
 
 ## Etappe 1: Grundlage aufräumen (0.7.0)
 
-- **Schritt 3a:** die Web-App mit Tests, Pages-Workflow und Doku entfernen. Die native App kann alles, was die Web-App konnte. Ein letzter Export aus Bluefy entfällt: Die Daten dort sind nicht wichtig, und Bluefy ist gelöscht (Micha, 19.12.).
+Der Plan, mit der neuen Oberfläche „Höhenluft“, steht in [etappe-1-grundlage-und-oberflaeche.md](etappe-1-grundlage-und-oberflaeche.md).
+
+- **Schritt 3a:** erledigt am 20.12. Die Web-App ist mit Tests, Pages-Workflow und Doku entfernt, ihr Code liegt in der Git-Historie. Ein letzter Export aus Bluefy entfiel: Die Daten dort waren nicht wichtig, und Bluefy ist gelöscht (Micha, 19.12.). Die alte Seite auf GitHub Pages schaltet Micha in den Einstellungen des Repos ab.
 - **Speicherplatz:** Die Originalpakete wachsen um rund 9 MB pro Tag, also gut 3 GB im Jahr. Sie liegen nur auf dem iPhone und sind von Backups ausgenommen, gesichert wird nur über den Export. Dazu gehören:
   - Größe in MB im Tab Armband der App statt der Zahl der Pakete.
   - Hinweis, wann der letzte Export war.

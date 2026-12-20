@@ -1,5 +1,7 @@
 # Phase 1: Verbindungstest
 
+Die Web-App ist seit Version 0.7.0 entfernt, ihr Code liegt in der Git-Historie.
+
 Ziel: klären, ob der Weg über Web Bluetooth in Bluefy trägt. Erst danach steckt Arbeit in Auswertung und Oberfläche.
 
 ## Vorbereitung
