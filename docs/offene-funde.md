@@ -30,6 +30,8 @@ Vorschlag: Die Schwelle ohne und mit Begrenzung mitschreiben und an eigenen Näc
 
 **Stand 20.12.2026:** So umgesetzt. Die App schreibt die Schwelle roh, begrenzt und angewandt mit und wendet nur die Untergrenze an. Dabei fiel auf: Ohne Obergrenze wächst die Schwelle an einem durchweg unruhigen Tag mit, dann entsteht trotzdem ein Fenster. Der Schlaf-Check zählt, wie oft die Grenzen greifen.
 
+**Review vom 20.12.2026:** Tage ganz ohne Schlafabschnitt ergeben inzwischen keine Nacht mehr. Offen bleibt ein Folgefall: Schläft Micha bis nach 12 Uhr und trägt das Armband in der nächsten Nacht nicht, kann das Fenster des nächsten Morgens am Mittag davor liegen und Schlaf enthalten, der schon zur Nacht davor zählt. Die Obergrenze 0,50° würde das verhindern.
+
 ## Lage des Armbands kalibrieren
 
 **Gefunden:** 20.12.2026 beim Gegencheck der Berechnungsgrundlagen.
@@ -241,3 +243,25 @@ Vorschlag: Am Originaltext prüfen, bevor die Grenze für „unsicher“ endgül
 Der Armwinkel nach van Hees braucht die Achse senkrecht zur Haut. Welche der drei Achsen des Armbands das ist, ist unbekannt. Die App rechnet vorerst mit z.
 
 Vorschlag: Der Schlaf-Check rechnet jede Nacht mit allen drei Achsen. Die Achse mit der kleinsten Abweichung von den Notizen wird festgelegt.
+
+## Lage mit Betrag nahe 0
+
+**Gefunden:** 20.12.2026 im Review von Etappe 2.
+
+Ein Nullvektor (0, 0, 0) gilt als gültige Lage, also als getragen und völlig ruhig. Ein getragener Sensor misst aber immer etwa 1 g. Ob das Armband solche Werte schickt, etwa im ersten Datensatz nach dem Laden, ist offen.
+
+Vorschlag: Der Schlaf-Check zählt Sekunden mit einem Betrag unter 0,5 g. Kommen sie vor, verlangt die App beim Lesen einen Mindestbetrag.
+
+## Fehlende Tests der Schlaferkennung
+
+**Gefunden:** 20.12.2026 im Review von Etappe 2.
+
+Nicht abgedeckt sind:
+- die Grenze 11:00 Uhr für die Regel 18 bis 18 Uhr und der Rückfall, wenn der Tag von 18 bis 18 Uhr kein Fenster findet
+- bei der Gegenprobe über den Puls zwei gleich lange Fenster, sich kreuzende Ränder und die Grenze 90/91 Minuten
+- der SRI über die Zeitumstellung
+
+Außerdem bliebe `DeriveTests` beim Upgrade von Schema 2 auf 3 grün, wenn der Puls dabei neu abgeleitet würde (`heartSamples(...).count == 3`).
+
+Vorschlag: Mit Teil D ergänzen, bevor die Seite Nacht echte Werte zeigt.
+
