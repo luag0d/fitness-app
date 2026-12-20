@@ -199,7 +199,8 @@ Den Faktor 15 haben die Autoren durch Sichtprüfung gefunden, nicht durch Optimi
 
 - Der gleitende Median über 5 Minuten reicht von 30 Epochen davor bis 29 danach und nimmt nur vorhandene Werte. Das Perzentil wird linear interpoliert.
 - Die Schwelle wird dreifach mitgeschrieben: roh, begrenzt auf 0,13 bis 0,50° und angewandt. Angewandt wird vorerst nur die Untergrenze 0,13°, damit eine Schwelle von 0 nicht jedes Fenster verhindert. Ohne Obergrenze wächst die Schwelle an einem durchweg unruhigen Tag mit, dann entsteht trotzdem ein Fenster. Ob das vorkommt, zeigt der Schlaf-Check.
-- Epochen ohne Daten sind nie ruhig und zählen nicht für die Schwelle. Lücken sind deshalb nie Schlaf.
+- Aussetzer bis 60 Sekunden gelten wie bei der Tragezeit als getragen: Ihre Epochen behalten den Winkel davor. Epochen in längeren Lücken sind nie ruhig und zählen nicht für die Schwelle. Lücken sind deshalb nie Schlaf.
+- Liegt im Fenster kein einziger Schlafabschnitt, gibt es keine Nacht. Das fängt Tage ohne Schlaf oder mit abgelegtem Armband ab.
 - Bei gleich langen Blöcken gilt der erste.
 - Endet das Fenster zwischen 11 und 12 Uhr, rechnet die App den Tag von 18 bis 18 Uhr neu, mit eigener Schwelle (Praxis von GGIR). Findet sich dort kein Fenster, bleibt das von 12 bis 12 Uhr.
 

@@ -198,6 +198,36 @@ struct SleepDetectionTests {
         #expect(abs(night.sleepMinutes - 460) <= 10)
     }
 
+    @Test("Aussetzer bis 60 s in der Nacht unterbrechen weder Fenster noch Schlaf")
+    func shortDropouts() throws {
+        let from = UInt32(Self.at(-1, 23).timeIntervalSince1970), to = UInt32(Self.at(0, 7).timeIntervalSince1970)
+        // 10 s without data every 10 minutes, and once 60 s.
+        let samples = Self.quietNight().filter { sample in
+            guard sample.unix >= from, sample.unix < to else { return true }
+            let offset = sample.unix - from
+            return offset % 600 >= 10 && !(10_900..<10_960).contains(offset)
+        }
+        let night = try #require(SleepDetection.night(motion: samples, morning: Self.morning,
+                                                      calendar: Self.calendar, pulseWindow: nil))
+        #expect(near(night.window.start, Self.at(-1, 23)))
+        #expect(near(night.window.end, Self.at(0, 7)))
+        #expect(abs(night.sleepMinutes - 480) <= 10)
+        #expect(night.awakenings == 0)
+        #expect(night.gaps.isEmpty)
+    }
+
+    @Test("Ein unruhiger Tag ohne Schlaf ergibt keine Nacht, auch wenn die Schwelle mitwächst")
+    func restlessDay() {
+        let active = Self.series([(Self.at(-1, 12), .active)], until: Self.at(0, 18))
+        #expect(SleepDetection.night(motion: active, morning: Self.morning, calendar: Self.calendar,
+                                     pulseWindow: nil) == nil)
+        // Band off for the night, e.g. while charging.
+        let charging = Self.series([(Self.at(-1, 12), .active), (Self.at(-1, 22), .off), (Self.at(0, 7), .active)],
+                                   until: Self.at(0, 18))
+        #expect(SleepDetection.night(motion: charging, morning: Self.morning, calendar: Self.calendar,
+                                     pulseWindow: nil) == nil)
+    }
+
     @Test("Blöcke bis 30 min fallen weg, Lücken unter 60 min werden überbrückt")
     func blocks() {
         // In epochs of 5 s: 12 per minute.

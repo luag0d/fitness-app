@@ -197,7 +197,8 @@ public enum SleepDetection {
     /// more than this. Own choice, docs/berechnungsgrundlagen.md 4.2 ("Gegenprobe über den Puls").
     public static let uncertainOffset: TimeInterval = 60 * 60
 
-    /// The night that ends on the day of `morning`; nil if no window is found. `motion` may
+    /// The night that ends on the day of `morning`; nil if no window is found or the window
+    /// holds no sleep, e.g. on a restless day when the threshold grows with it. `motion` may
     /// hold more than that: only 12:00 of the day before to 18:00 of `morning` counts, the
     /// later hours for the day from 18:00 to 18:00. If that day finds no window, the one from
     /// 12:00 to 12:00 stays (own choice, 4.2).
@@ -210,7 +211,8 @@ public enum SleepDetection {
         else { return nil }
         let from = noonDay.start.timeIntervalSince1970, to = eveningDay.end.timeIntervalSince1970
         let samples = motion.filter { TimeInterval($0.unix) >= from && TimeInterval($0.unix) < to }
-        let epochs = ArmAngle.epochs(samples, perpendicular: perpendicular)
+        let worn = WearTime.segments(samples)
+        let epochs = bridged(ArmAngle.epochs(samples, perpendicular: perpendicular), worn: worn)
 
         guard var found = window(epochs, in: noonDay) else { return nil }
         var fromEveningDay = false
@@ -232,6 +234,7 @@ public enum SleepDetection {
                 sleep.append(clipped)
             }
         }
+        guard !sleep.isEmpty else { return nil }
         let window = found.window
         let sleepIntervals = sleep.map(found.grid.interval)
         let sleepSeconds = sleepIntervals.reduce(0) { $0 + $1.duration }
@@ -243,7 +246,7 @@ public enum SleepDetection {
             morning: morning,
             window: window,
             sleep: sleepIntervals,
-            gaps: gaps(in: window, worn: WearTime.segments(samples)),
+            gaps: gaps(in: window, worn: worn),
             sleepMinutes: sleepMinutes,
             wakeMinutes: Int((window.duration / 60).rounded()) - sleepMinutes,
             awakenings: awakenings,
@@ -253,6 +256,27 @@ public enum SleepDetection {
             pulseWindow: pulseWindow,
             uncertain: isUncertain(window, pulseWindow: pulseWindow)
         )
+    }
+
+    /// Epochs without data within a worn stretch, that is in a gap of at most
+    /// `WearTime.bridgedGap`, keep the angle before them, so that a short dropout ends neither a
+    /// quiet block nor a sleep run. Longer gaps stay without data (own choice, 4.2).
+    static func bridged(_ epochs: [AngleEpoch], worn: [DateInterval]) -> [AngleEpoch] {
+        var result = epochs
+        var segment = 0
+        var previous: Double?
+        for (index, epoch) in epochs.enumerated() {
+            if let angle = epoch.angle {
+                previous = angle
+                continue
+            }
+            let end = epoch.start.addingTimeInterval(TimeInterval(ArmAngle.epochLength))
+            while segment < worn.count && worn[segment].end < end { segment += 1 }
+            if segment < worn.count, worn[segment].start <= epoch.start, let previous {
+                result[index] = AngleEpoch(start: epoch.start, angle: previous)
+            }
+        }
+        return result
     }
 
     /// Evaluation day from `hour` on the day before `morning` to `hour` on `morning`, from the
