@@ -464,7 +464,7 @@ Die Exponenten B stimmen in allen gefundenen Fassungen überein, der Vorfaktor A
 - Das Original rechnet mit dem mittleren Puls einer Trainingseinheit. Die App summiert pro Minute. Bei 17 Leistungsschwimmern lag die Summe über Teilstücke (je 50 m und Pause) im Mittel etwa 9 % über dem Wert aus dem mittleren Puls, bei höherer Intensität mehr, weil der Mittelwert wechselnde Intensität unterschätzt (García-Ramos 2015). Auf eine Minutensumme über den Tag lässt sich die Zahl nicht übertragen.
 - Die App rechnet über den ganzen Tag statt je Einheit. Gezählt werden nur Minuten ab 40 % der Herzfrequenzreserve und mit Bewegung. Sonst machten die vielen Minuten knapp über dem Ruhepuls einen großen Teil der Tagessumme aus. Für solche Pulswerte außerhalb von Trainingseinheiten war Banisters Formel nicht gedacht (Phillips 2025). Eine begutachtete Schwelle dafür gibt es nicht. Die einzige gefundene Beschreibung einer Ganztags-Variante zählt ab 30 %, gewichtet 30 bis 40 % vermindert und erst ab 40 % voll (Phillips 2025, nicht begutachtet). Die App lässt den leichten Bereich ganz weg.
 - Der Wert ist damit ein eigener Index und nicht mit TRIMP-Werten aus der Literatur vergleichbar.
-- Für den Tageswert gibt es keinen wissenschaftlichen Zielwert. Angezeigt wird er im Vergleich mit dem eigenen Schnitt der letzten Wochen.
+- Für den Tageswert gibt es keinen wissenschaftlichen Zielwert. Angezeigt wird er im Vergleich mit dem eigenen Schnitt der letzten Wochen. Die Empfehlung für den Tag setzt darauf einen eigenen Rahmen (5.6).
 
 ### 5.4 Was die App bewusst nicht zeigt
 
@@ -480,6 +480,42 @@ Stattdessen zeigt die App die Summe der Belastung über 7 und über 28 Tage als 
 ### 5.5 WHOOP Strain
 
 WHOOP beschreibt Strain als Zahl von 0 bis 21, angelehnt an die Borg-Skala und nicht linear. Nach Frey 2026 fasst sie kardiovaskuläre, muskuläre und kognitive Last zusammen. Eine veröffentlichte Formel oder unabhängige Prüfung wurde nicht gefunden. In einer kleinen Studie hängt der Wert nur schwach mit dem Belastungsempfinden zusammen (Frey 2026, 11 Personen, r = 0,29). Die App bildet die Skala nicht nach.
+
+### 5.6 Empfehlung für den Tag (eigene Festlegung, geplant für Etappe 4)
+
+Wunsch von Micha (20.12.2026): Die App zeigt, wie viel Belastung heute sinnvoll ist, mit Zahl und dem Rest, der heute noch offen ist. Ein geprüftes Verfahren dafür gibt es nicht. WHOOP beschreibt sein Belastungsziel nur allgemein als Bereich „based on your Recovery score“, ohne Formel und ohne unabhängige Prüfung. Die App setzt die Empfehlung deshalb aus belegten Bausteinen zusammen. Die Verknüpfung und alle Faktoren sind eigene Festlegungen.
+
+**Belegte Bausteine:**
+
+- **Training nach der HRV:** In den Trainingsstudien entscheidet das 7-Tage-Mittel der HRV gegen den eigenen Normalbereich (Mittelwert ± 0,5 Standardabweichungen über 4 Wochen, 6.2):
+  - Im Bereich: moderat oder intensiv.
+  - Außerhalb, **darunter wie darüber**: nur leicht oder Pause, bis der Wert die Mitte des Bereichs wieder erreicht. Einen Wert darüber deutet Vesterinen 2016 als mögliche Überlastung, Nuuttila 2022 wertet ihn ebenfalls als negativ. Kiviniemi 2007 erlaubte bei höheren Werten intensives Training, mit anderer Messung (morgens im Stehen, Grenze Mittelwert − 1 Standardabweichung).
+  - Nuuttila 2022 steuerte den Laufumfang in Stufen: alle drei Marker normal ergibt +5 %, zwei halten, höchstens einer −25 % und keine Intervalle.
+  - Den Ruhepuls nutzt keine dieser Regeln.
+  - Im Mittel verbessert die Steuerung die Leistung nicht nachweisbar (6.6). Belegt ist die Richtung, nicht die Höhe.
+- **Kurzer Schlaf:** Eine einzelne Nacht mit höchstens 6 Stunden Schlaf, verglichen mit mehr als 6, senkt die Leistung im Mittel um 7,6 %: Ausdauer −5,6 %, Kraft −2,9 %, anaerob −6,3 % (Craven 2022, 69 Studien, 89 % Männer, sehr uneinheitlich).
+  - Früh aufstehen wirkt stärker als spät ins Bett gehen, nachmittags stärker als morgens.
+  - Das Belastungsempfinden steigt (Kong 2025).
+  - Bei Ausdauer hing die Wirkung nicht vom Ausmaß des Schlafverlusts ab, längere Einheiten litten stärker (Lopes 2023).
+  - Eine geprüfte Schwelle gibt es nicht, 6 Stunden ist die Einschlussgrenze von Craven.
+  - Ein höheres Verletzungsrisiko nach kurzem Schlaf ist bei Erwachsenen nicht belegt (Dobrosielski 2021).
+- **Sprung in der Tageslast:** Bei 5.205 Läufern erhöhte ein einzelner Lauf, der mehr als 10 % länger war als der längste der letzten 30 Tage, die Verletzungsrate: um das 1,64-Fache bei 10 bis 30 % mehr, um das 2,28-Fache bei mehr als dem Doppelten. Der Vergleich mit der Vorwoche und das Verhältnis von akuter zu chronischer Last trugen nicht (Frandsen 2025, Beobachtungsstudie, Laufstrecke statt Pulslast).
+
+**Vorläufige Regel (eigene Festlegung, Faktoren werden im Plan zu Etappe 4 an eigenen Daten festgelegt):**
+
+| Stufe | Wann | Pulsbereich | Rahmen für die Tagesbelastung |
+|---|---|---|---|
+| Intensiv möglich | Erholung „Normal“ und letzte Nacht mindestens 6 h Schlaf | moderat und intensiv, 40 bis 89 % der Herzfrequenzreserve | bis zu einem eigenen harten Tag |
+| Moderat | Erholung „Normal“, aber unter 6 h Schlaf | moderat, 40 bis 59 % | bis zu einem eigenen gewöhnlichen Trainingstag |
+| Leicht oder Pause | Erholung „Unter Normal“ oder „Über Normal“ | höchstens moderat, keine intensiven Minuten | höchstens drei Viertel eines gewöhnlichen Trainingstags (−25 % nach Nuuttila 2022) |
+
+- Die Erholung gilt hier mit dem 7-Nächte-Mittel der HRV, wie in den Trainingsstudien (offener Fund „HRV als Nachtwert oder 7-Nächte-Mittel“).
+- Der Pulsbereich steht in Schlägen pro Minute, gerechnet aus Ruhe- und Maximalpuls wie in 5.1.
+- **Der Rahmen bezieht sich nicht auf den einfachen Schnitt.** Der enthält Ruhetage, ein gewöhnlicher Trainingstag liegt weit darüber. Grundlage sind die Tage mit Belastung der letzten 28 Tage, etwa ihr Median als gewöhnlicher und ein hohes Perzentil als harter Tag.
+- **Obergrenze:** nie mehr als 10 % über dem höchsten Tag der letzten 30 Tage, in Anlehnung an Frandsen 2025.
+- **Heute noch offen** = Rahmen minus bisherige Belastung des Tages. Ist der Rahmen erreicht, steht dort „Rahmen erreicht“.
+- Ohne 28 Tage Daten gibt es keine Zahl, nur die Richtung.
+- Die Empfehlung ist eine Orientierung, kein optimaler Wert und kein Schutz vor Verletzungen. Krafttraining und kurze Intervalle bildet die Pulslast schlecht ab (5.3).
 
 ## 6. Erholung
 
@@ -545,7 +581,7 @@ Die beiden Bausteine sind veröffentlicht, ihre Verknüpfung zu drei Stufen ist 
 | Über Normal | HRV über dem Normalbereich und Ruhepuls nicht erhöht |
 
 - Das brauchbarste Warnsignal ist ein über mehrere Nächte erhöhter Ruhepuls bei gesunkener HRV, zum Beispiel bei einem Infekt oder zu viel Training.
-- Eine ungewöhnlich hohe HRV ist nicht automatisch gut, sie kann auf übermäßige parasympathische Aktivität hinweisen (Buchheit 2014). Die Stufe wird nur als Abweichung gezeigt.
+- Eine ungewöhnlich hohe HRV ist nicht automatisch gut, sie kann auf übermäßige parasympathische Aktivität hinweisen (Buchheit 2014). Die Stufe wird nur als Abweichung gezeigt. In den Trainingsstudien zählt ein Wert über dem Bereich wie einer darunter (5.6).
 - Bei niedrigem Puls, also einem Schlagabstand über 1000 ms, kann die HRV trotz hoher Vagusaktivität sinken (Sättigung). Sinkt die HRV zusammen mit dem Ruhepuls, deutet Buchheit 2014 das bei guter Anpassung nicht als Warnzeichen. Die Stufe „Unter Normal“ berücksichtigt das bisher nicht.
 - Zur Stufe zeigt die App immer die beiden Werte, aus denen sie entsteht.
 
@@ -741,7 +777,7 @@ Die Recherche vom 07.12.2026 hat jede Angabe einer von vier Stufen zugeordnet. G
 
 - **Messung:** Miller 2022, Bellenger 2021 mit Korrektur, Dial 2025, Moghaddam 2025, Van Oost 2025, Peltola 2012, Shaffer & Ginsberg 2017, Shaffer 2020, Munoz 2015, Billman 2013, Herzig 2017, Voss 2015, Quer 2020, Miller 2020 (Atemfrequenz), Costa 2019, Mishica 2022, Morelli 2019
 - **Schlaf:** van Hees 2015, van Hees 2018, Patterson 2023, Perez-Pozuelo 2022, Phillips 2017, Lunsford-Avery 2018, Windred 2024, Ohayon 2017, Watson 2015, Miller 2021, Schyvens 2025, Walch 2019, Birrer 2024, Ohayon 2004, Sansom 2023, Lee 2025, Hirshkowitz 2015, Kitamura 2016, Huang 2020, Cribb 2023, Fischer 2021, Radha 2019
-- **Belastung:** WHO 2020 (Bull), Ekelund 2019, Warner 2025, Clemente 2025, Shaw 2020, Kasiak 2023, Gabbett 2016, Shcherbina 2017, Tanaka 2001, Garber 2011, Peters 2021, Arem 2015, Hellard 2006, Schumann 2025 (INTERLIVE), Fridolfsson 2023, Speed 2023, Matsuura 2019, Phillips 2025 (nicht begutachtet)
+- **Belastung:** WHO 2020 (Bull), Ekelund 2019, Warner 2025, Clemente 2025, Shaw 2020, Kasiak 2023, Gabbett 2016, Shcherbina 2017, Tanaka 2001, Garber 2011, Peters 2021, Arem 2015, Hellard 2006, Schumann 2025 (INTERLIVE), Fridolfsson 2023, Speed 2023, Matsuura 2019, Phillips 2025 (nicht begutachtet), Craven 2022, Frandsen 2025
 - **Erholung:** Buchheit 2014, Nuuttila 2022 (Trainingsstudie), Nuuttila 2022 (Wiederholbarkeit), Vesterinen 2016, Mishra 2020, Manresa-Rocamora 2021, Carrasco-Poyatos 2020, Alavi 2022, Pietilä 2018, Leota 2025, Faust 2020, de Jager 2026, Natarajan 2021, Charlton 2016
 - **Aktivierung:** Presby 2023, Martinez 2022, Rosenbach 2025, van de Ven 2024, Kim 2018, Castaldo 2015, Verkuil 2016, Brown 2020, Teisala 2014, Tutunji 2023
 
@@ -749,7 +785,7 @@ Die Recherche vom 07.12.2026 hat jede Angabe einer von vier Stufen zugeordnet. G
 
 ### 9.2 Nur als Zusammenfassung (Abstract) gelesen
 
-Miller 2020 (Schlaf), Berryhill 2020, Yin 2017, Van Dongen 2003, Boulos 2019, Beattie 2017, Fonseca 2017 und 2020, Plekhanova 2023, Nes 2013, Boudet 2002, Swain & Leutholtz 1997, Ferri Marini 2021, Gulati 2010, Stamatakis 2022, Wallace 2014, García-Ramos 2015, Manzi 2009, Lucia 2003, Stagno 2007, Impellizzeri 2020, Wang 2020, Foster 1998, Keytel 2005, Mifflin 1990, Cole 1999, Javaloyes 2019, Düking 2021, Doherty 2025, Schäfer & Vagedes 2013, Menghini 2019, Lipponen & Tarvainen 2019, Vaessen 2021, Siepe 2025, Pieper 2007 und 2010, Schwerdtfeger & Gerteis 2014, Stanley 2013, Waaler 1991, Myrtek 1999, Hall 2004, Brosschot 2007.
+Miller 2020 (Schlaf), Berryhill 2020, Yin 2017, Van Dongen 2003, Boulos 2019, Beattie 2017, Fonseca 2017 und 2020, Plekhanova 2023, Nes 2013, Boudet 2002, Swain & Leutholtz 1997, Ferri Marini 2021, Gulati 2010, Stamatakis 2022, Wallace 2014, García-Ramos 2015, Manzi 2009, Lucia 2003, Stagno 2007, Impellizzeri 2020, Wang 2020, Foster 1998, Keytel 2005, Mifflin 1990, Cole 1999, Javaloyes 2019, Düking 2021, Doherty 2025, Schäfer & Vagedes 2013, Menghini 2019, Lipponen & Tarvainen 2019, Vaessen 2021, Siepe 2025, Pieper 2007 und 2010, Schwerdtfeger & Gerteis 2014, Stanley 2013, Waaler 1991, Myrtek 1999, Hall 2004, Brosschot 2007, Lopes 2023, Kong 2025, Dobrosielski 2021, Kiviniemi 2007 (Einzelheiten der Regel aus zweiter Hand bei Manresa-Rocamora 2021).
 
 ### 9.3 Aus zweiter Hand
 
@@ -948,6 +984,11 @@ Die Links führen über die DOI zur Seite des Verlags. Viele Arbeiten sind dort 
 - Stamatakis et al. 2022, Nature Medicine: [kurze intensive Phasen im Alltag](https://doi.org/10.1038/s41591-022-02100-x)
 - Gabbett 2016, BJSM: [Verhältnis von akuter zu chronischer Last](https://doi.org/10.1136/bjsports-2015-095788)
 - Impellizzeri et al. 2020: [Kritik daran](https://doi.org/10.1123/ijspp.2019-0864)
+- Craven et al. 2022, Sports Medicine: [Akuter Schlafverlust und körperliche Leistung, Metaanalyse](https://doi.org/10.1007/s40279-022-01706-y)
+- Lopes et al. 2023, European Journal of Sport Science: [Schlafmangel und Ausdauerleistung](https://doi.org/10.1080/17461391.2022.2155583)
+- Kong et al. 2025, Frontiers in Physiology: [Schlafmangel und Belastungsempfinden](https://doi.org/10.3389/fphys.2025.1544286)
+- Dobrosielski et al. 2021, Sports Medicine: [Schlaf und Verletzungen bei Erwachsenen](https://doi.org/10.1007/s40279-020-01416-3)
+- Frandsen et al. 2025, BJSM: [Sprünge in der Laufstrecke und Verletzungen](https://doi.org/10.1136/bjsports-2024-109380)
 - Wang et al. 2020, Sports Medicine: [weitere Kritik](https://doi.org/10.1007/s40279-020-01280-1)
 - Foster 1998: [Monotonie und Strain](https://pubmed.ncbi.nlm.nih.gov/9662690/)
 - Hellard et al. 2006: [Grenzen des Fitness-Ermüdungs-Modells](https://doi.org/10.1080/02640410500244697)
@@ -965,6 +1006,7 @@ Die Links führen über die DOI zur Seite des Verlags. Viele Arbeiten sind dort 
 - Manresa-Rocamora et al. 2021: [Metaanalyse zu HRV-gesteuertem Training](https://doi.org/10.3390/ijerph181910299)
 - Vesterinen et al. 2016, MSSE: [Ausdauertraining nach HRV steuern](https://doi.org/10.1249/MSS.0000000000000910)
 - Javaloyes et al. 2019, IJSPP: [Training nach HRV im Radsport](https://doi.org/10.1123/ijspp.2018-0122)
+- Kiviniemi et al. 2007, EJAP: [Training nach HRV, erste Studie](https://doi.org/10.1007/s00421-007-0552-2)
 - Düking et al. 2021: [zweite Metaanalyse](https://doi.org/10.1016/j.jsams.2021.04.012)
 - Alavi et al. 2022, Nature Medicine: [Ruhepuls-Regel „NightSignal“](https://doi.org/10.1038/s41591-021-01593-2)
 - Mishra et al. 2020, Nature Biomedical Engineering: [Infekte vor den Symptomen erkennen](https://doi.org/10.1038/s41551-020-00640-6)
@@ -1019,3 +1061,4 @@ Die Links führen über die DOI zur Seite des Verlags. Viele Arbeiten sind dort 
 - [So funktioniert Strain](https://www.whoop.com/us/en/thelocker/how-does-whoop-strain-work-101/)
 - [So funktioniert Recovery](https://whoop.com/thelocker/how-does-whoop-recovery-work-101)
 - [Stress Monitor](https://www.whoop.com/ca/en/thelocker/introducing-stress-monitor-a-new-way-to-monitor-manage-stress/)
+- [Belastungsziel „Strain Target“ im App Store](https://apps.apple.com/us/app/id933944389)

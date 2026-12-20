@@ -73,6 +73,12 @@ Braucht Bewegung aus der Lage und den Ruhepuls aus Etappe 3.
 - Maximalpuls aus eigenen Höchstwerten als Minutenmedian, wenn er mehrfach erreicht wurde (5.1).
 - Bewegungsminuten pro Woche ab 40 % der Pulsreserve, intensive doppelt, nur bei Bewegung des Armbands (5.2). Karte „Bewegung diese Woche“ echt.
 - Tagesbelastung als TRIMP (5.3), Summe über 7 und 28 Tage im Verlauf, Kachel Belastung.
+- **Empfehlung für den Tag** (5.6, Wunsch von Micha am 20.12.2026, mit Zahl):
+  - Richtung aus der Erholung: leicht oder Pause, normal, intensiv möglich.
+  - Pulsbereich in Schlägen pro Minute aus den Zonen.
+  - Rahmen für die Tagesbelastung aus den eigenen Trainingstagen der letzten 4 Wochen, höchstens 10 % über dem höchsten Tag. Nach weniger als 6 h Schlaf eine Stufe tiefer, bei HRV unter oder über dem Normalbereich leicht oder Pause.
+  - „Heute noch offen“: Rahmen minus bisherige Belastung.
+  - Eigener Plan vor der Umsetzung. Braucht echte Werte aus Etappe 3 (HRV, Ruhepuls) und der Tagesbelastung.
 
 ## Etappe 5: Aktivierung in Ruhe (0.11.0)
 
