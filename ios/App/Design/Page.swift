@@ -240,7 +240,9 @@ struct SheetHeader: View {
             }
         }
         .frame(minHeight: 44)
-        .padding(.top, 14)
+        // At the top of a sheet the title sits under the grabber, which does not count as
+        // safe area; on a pushed page it sits under the bar.
+        .padding(.top, onClose == nil ? 14 : 30)
     }
 }
 

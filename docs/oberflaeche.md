@@ -79,7 +79,7 @@ Alle unter `ios/App/Design/`.
 | `CoverLead` | `Page.swift` | kleine Zeile in Großbuchstaben mit Pfeil, darunter der Titel. Mit Aktion ist alles ein Knopf |
 | `PageHeader` | `Page.swift` | Kopfzeile: Datum, Hinweis auf Beispielwerte, Knöpfe Armband und Profil |
 | `PageFooter` | `Page.swift` | letzte Zeile, sonst „Eigene Näherungen, kein Medizinprodukt.“ |
-| `SheetHeader` | `Page.swift` | Titel eines Blatts in Serifenschrift mit Schließen-Knopf. Auf einer Unterseite im Blatt nur der Titel, zurück geht es über die Leiste |
+| `SheetHeader` | `Page.swift` | Titel eines Blatts in Serifenschrift mit Schließen-Knopf, 30 Punkte unter der Oberkante, damit er Abstand zum Griff hat. Auf einer Unterseite im Blatt nur der Titel, 14 Punkte unter der Leiste, zurück geht es über die Leiste |
 | `sheetStyle()` | `Page.swift` | dunkles Blatt: Palette `sheet`, dunkles Farbschema, eigener Grund, sichtbarer Griff |
 | `Block` | `Blocks.swift` | Abschnitt mit Haarlinie oben, ohne Karte. Mit Aktion ist der ganze Abschnitt ein Knopf |
 | `Hairline` | `Blocks.swift` | Linie von 1 pt in der Linienfarbe der Palette |
